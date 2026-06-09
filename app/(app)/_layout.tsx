@@ -1,6 +1,8 @@
-import { Redirect, Slot } from 'expo-router';
+import { Tabs } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { View, ActivityIndicator } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function AppLayout() {
   const { session, loading } = useAuth();
@@ -17,5 +19,46 @@ export default function AppLayout() {
     return <Redirect href="/(auth)/login" />;
   }
 
-  return <Slot />;
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: '#16213e',
+          borderTopColor: '#0f3460',
+          borderTopWidth: 2,
+          height: 60,
+        },
+        tabBarActiveTintColor: '#ffd700',
+        tabBarInactiveTintColor: '#888888',
+        tabBarLabelStyle: {
+          fontFamily: 'PressStart2P_400Regular',
+          fontSize: 7,
+          marginBottom: 4,
+        },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'HOME',
+          tabBarIcon: ({ color }) => <Ionicons name="home" size={20} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="habits"
+        options={{
+          title: 'HABITS',
+          tabBarIcon: ({ color }) => <Ionicons name="repeat" size={20} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="todos"
+        options={{
+          title: 'TASKS',
+          tabBarIcon: ({ color }) => <Ionicons name="checkmark-done" size={20} color={color} />,
+        }}
+      />
+    </Tabs>
+  );
 }
