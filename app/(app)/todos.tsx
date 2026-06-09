@@ -17,6 +17,10 @@ export default function TodosScreen() {
   async function handleComplete(todo: typeof todos[0]) {
     const result = await complete(todo);
     setLastReward(result.reward);
+    if (result.newAchievements.length > 0) {
+      const names = result.newAchievements.map(a => a.name).join(', ');
+      Alert.alert('Conquista desbloqueada!', names);
+    }
   }
 
   async function handleDelete(todoId: string) {

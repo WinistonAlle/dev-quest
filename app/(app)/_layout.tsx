@@ -66,6 +66,13 @@ export default function AppLayout() {
           tabBarIcon: ({ color }) => <Ionicons name="cart-outline" size={20} color={color} />,
         }}
       />
+      <Tabs.Screen
+        name="achievements"
+        options={{
+          title: 'FEITOS',
+          tabBarIcon: ({ color }) => <Ionicons name="trophy-outline" size={20} color={color} />,
+        }}
+      />
     </Tabs>
   );
 }

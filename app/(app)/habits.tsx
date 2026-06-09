@@ -21,6 +21,10 @@ export default function HabitsScreen() {
       return;
     }
     setLastReward(result.reward);
+    if (result.newAchievements.length > 0) {
+      const names = result.newAchievements.map(a => a.name).join(', ');
+      Alert.alert('Conquista desbloqueada!', names);
+    }
   }
 
   async function handleDelete(habitId: string) {
