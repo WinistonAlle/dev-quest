@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { completeTodo, CompleteTodoResult } from '@/lib/game/completion';
-import type { Todo, Difficulty } from '@/lib/game/types';
+import { checkAndUnlockAchievements } from '@/lib/hooks/useAchievements';
+import type { Todo, Difficulty, Achievement } from '@/lib/game/types';
 
 interface TodosState {
   todos: Todo[];
@@ -10,7 +11,7 @@ interface TodosState {
 }
 
 interface UseTodosReturn extends TodosState {
-  complete: (todo: Todo) => Promise<CompleteTodoResult>;
+  complete: (todo: Todo) => Promise<CompleteTodoResult & { newAchievements: Achievement[] }>;
   create: (name: string, difficulty: Difficulty) => Promise<void>;
   remove: (todoId: string) => Promise<void>;
   refresh: () => Promise<void>;
@@ -38,10 +39,11 @@ export function useTodos(userId: string | undefined): UseTodosReturn {
   useEffect(() => { fetchTodos(); }, [fetchTodos]);
 
   const complete = useCallback(async (todo: Todo) => {
-    if (!userId) return { reward: { coins: 0, xp: 0, streakBonus: false } };
+    if (!userId) return { reward: { coins: 0, xp: 0, streakBonus: false }, newAchievements: [] as Achievement[] };
     const result = await completeTodo(supabase, userId, todo.id, todo.difficulty);
     setState(s => ({ ...s, todos: s.todos.filter(t => t.id !== todo.id) }));
-    return result;
+    const newAchievements = await checkAndUnlockAchievements(userId);
+    return { ...result, newAchievements };
   }, [userId]);
 
   const create = useCallback(async (name: string, difficulty: Difficulty) => {

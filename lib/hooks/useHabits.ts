@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { completeHabit, CompleteHabitResult } from '@/lib/game/completion';
-import type { Habit, Difficulty } from '@/lib/game/types';
+import { checkAndUnlockAchievements } from '@/lib/hooks/useAchievements';
+import type { Habit, Difficulty, Achievement } from '@/lib/game/types';
 
 function todayISO(): string {
   return new Date().toISOString().split('T')[0];
@@ -16,7 +17,7 @@ interface HabitsState {
 }
 
 interface UseHabitsReturn extends HabitsState {
-  complete: (habit: Habit) => Promise<CompleteHabitResult>;
+  complete: (habit: Habit) => Promise<CompleteHabitResult & { newAchievements: Achievement[] }>;
   create: (name: string, frequency: 'daily' | 'weekly', difficulty: Difficulty) => Promise<void>;
   remove: (habitId: string) => Promise<void>;
   refresh: () => Promise<void>;
@@ -77,7 +78,8 @@ export function useHabits(userId: string | undefined): UseHabitsReturn {
         lastCompletionDateMap: new Map([...s.lastCompletionDateMap, [habit.id, todayISO()]]),
       }));
     }
-    return result;
+    const newAchievements = result.alreadyDoneToday ? [] : await checkAndUnlockAchievements(userId);
+    return { ...result, newAchievements };
   }, [userId, state.lastCompletionDateMap]);
 
   const create = useCallback(async (name: string, frequency: 'daily' | 'weekly', difficulty: Difficulty) => {

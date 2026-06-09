@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { buildEquippedMap } from '@/lib/hooks/useEquipped';
-import type { Item, Slot } from '@/lib/game/types';
+import { checkAndUnlockAchievements } from '@/lib/hooks/useAchievements';
+import type { Item, Slot, Achievement } from '@/lib/game/types';
 
 export function canAfford(coins: number, item: Item): boolean {
   return coins >= item.price_coins;
@@ -17,7 +18,7 @@ interface UseShopReturn {
   equippedMap: Map<Slot, string>;
   loading: boolean;
   error: string | null;
-  buy: (item: Item, currentCoins: number) => Promise<{ success: boolean; error?: string }>;
+  buy: (item: Item, currentCoins: number) => Promise<{ success: boolean; error?: string; newAchievements?: Achievement[] }>;
   equip: (item: Item) => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -77,7 +78,8 @@ export function useShop(userId: string | undefined): UseShopReturn {
         .from('user_items').select('item_id').eq('user_id', userId);
       setUserItemIds(buildUserItemIds((data ?? []) as { item_id: string }[]));
 
-      return { success: true };
+      const newAchievements = await checkAndUnlockAchievements(userId);
+      return { success: true, newAchievements };
     },
     [userId],
   );
