@@ -1,0 +1,75 @@
+import { useState } from 'react';
+import { View, TouchableOpacity, ScrollView } from 'react-native';
+import { router } from 'expo-router';
+import { Button } from '@/components/ui/Button';
+import { PixelText } from '@/components/ui/PixelText';
+import { onboardingStore } from '@/lib/onboarding/store';
+
+const GOALS = [
+  { key: 'learn_coding', label: 'Aprender programacao' },
+  { key: 'be_productive', label: 'Ser mais produtivo' },
+  { key: 'healthy_habits', label: 'Habitos saudaveis' },
+  { key: 'work_life_balance', label: 'Equilibrio trabalho/vida' },
+  { key: 'all', label: 'Tudo acima' },
+];
+
+export default function GoalsScreen() {
+  const [selected, setSelected] = useState<string[]>([]);
+
+  function toggle(key: string) {
+    if (key === 'all') {
+      setSelected(['all']);
+      return;
+    }
+    setSelected(prev =>
+      prev.includes(key)
+        ? prev.filter(k => k !== key)
+        : [...prev.filter(k => k !== 'all'), key]
+    );
+  }
+
+  function handleNext() {
+    if (selected.length === 0) return;
+    onboardingStore.setGoals(selected);
+    router.push('/(auth)/onboarding/level');
+  }
+
+  return (
+    <ScrollView
+      style={{ flex: 1, paddingHorizontal: 24 }}
+      contentContainerStyle={{ paddingVertical: 48 }}
+    >
+      <PixelText size="xs" style={{ color: '#888888', marginBottom: 8 }}>PASSO 1 DE 4</PixelText>
+      <PixelText size="md" style={{ color: '#ffd700', marginBottom: 32 }}>
+        O QUE VOCE QUER MELHORAR?
+      </PixelText>
+
+      <View style={{ gap: 12, marginBottom: 32 }}>
+        {GOALS.map(goal => (
+          <TouchableOpacity
+            key={goal.key}
+            onPress={() => toggle(goal.key)}
+            style={{
+              paddingHorizontal: 16,
+              paddingVertical: 16,
+              borderWidth: 2,
+              borderColor: selected.includes(goal.key) ? '#ffd700' : '#e0e0e0',
+              backgroundColor: selected.includes(goal.key) ? '#0f3460' : '#16213e',
+            }}
+          >
+            <PixelText size="xs" style={{ color: selected.includes(goal.key) ? '#ffd700' : '#e0e0e0' }}>
+              {selected.includes(goal.key) ? '> ' : '  '}{goal.label}
+            </PixelText>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <Button
+        label="PROXIMO >"
+        onPress={handleNext}
+        disabled={selected.length === 0}
+        variant="gold"
+      />
+    </ScrollView>
+  );
+}
