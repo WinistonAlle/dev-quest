@@ -73,6 +73,10 @@ export default function AppLayout() {
           tabBarIcon: ({ color }) => <Ionicons name="trophy-outline" size={20} color={color} />,
         }}
       />
+      <Tabs.Screen
+        name="profile"
+        options={{ href: null }}
+      />
     </Tabs>
   );
 }

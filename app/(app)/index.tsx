@@ -40,9 +40,14 @@ export default function HomeScreen() {
       {/* Header */}
       <View style={{ paddingTop: 48, paddingHorizontal: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
         <PixelText size="xs" style={{ color: '#ffd700' }}>DEV QUEST</PixelText>
-        <TouchableOpacity onPress={handleSignOut} style={{ padding: 8 }}>
-          <PixelText size="xs" style={{ color: '#666666' }}>SAIR</PixelText>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 4 }}>
+          <TouchableOpacity onPress={() => router.push('/(app)/profile')} style={{ padding: 8 }}>
+            <PixelText size="xs" style={{ color: '#888888' }}>PERFIL</PixelText>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleSignOut} style={{ padding: 8 }}>
+            <PixelText size="xs" style={{ color: '#666666' }}>SAIR</PixelText>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Stats */}
