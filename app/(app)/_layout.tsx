@@ -59,6 +59,13 @@ export default function AppLayout() {
           tabBarIcon: ({ color }) => <Ionicons name="checkmark-done" size={20} color={color} />,
         }}
       />
+      <Tabs.Screen
+        name="shop"
+        options={{
+          title: 'LOJA',
+          tabBarIcon: ({ color }) => <Ionicons name="cart-outline" size={20} color={color} />,
+        }}
+      />
     </Tabs>
   );
 }
