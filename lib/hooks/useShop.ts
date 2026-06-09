@@ -1,0 +1,99 @@
+import { useEffect, useState, useCallback } from 'react';
+import { supabase } from '@/lib/supabase';
+import { buildEquippedMap } from '@/lib/hooks/useEquipped';
+import type { Item, Slot } from '@/lib/game/types';
+
+export function canAfford(coins: number, item: Item): boolean {
+  return coins >= item.price_coins;
+}
+
+export function buildUserItemIds(rows: { item_id: string }[]): Set<string> {
+  return new Set(rows.map(r => r.item_id));
+}
+
+interface UseShopReturn {
+  items: Item[];
+  userItemIds: Set<string>;
+  equippedMap: Map<Slot, string>;
+  loading: boolean;
+  error: string | null;
+  buy: (item: Item, currentCoins: number) => Promise<{ success: boolean; error?: string }>;
+  equip: (item: Item) => Promise<void>;
+  refresh: () => Promise<void>;
+}
+
+export function useShop(userId: string | undefined): UseShopReturn {
+  const [items, setItems] = useState<Item[]>([]);
+  const [userItemIds, setUserItemIds] = useState<Set<string>>(new Set());
+  const [equippedMap, setEquippedMap] = useState<Map<Slot, string>>(new Map());
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchAll = useCallback(async () => {
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+
+    const [itemsRes, userItemsRes, equippedRes] = await Promise.all([
+      supabase.from('items').select('*').order('slot').order('sort_order'),
+      supabase.from('user_items').select('item_id').eq('user_id', userId),
+      supabase.from('equipped_items').select('slot, item_id').eq('user_id', userId),
+    ]);
+
+    if (itemsRes.error) {
+      setError(itemsRes.error.message);
+      setLoading(false);
+      return;
+    }
+
+    setItems((itemsRes.data ?? []) as Item[]);
+    setUserItemIds(buildUserItemIds((userItemsRes.data ?? []) as { item_id: string }[]));
+    setEquippedMap(buildEquippedMap((equippedRes.data ?? []) as { slot: Slot; item_id: string }[]));
+    setLoading(false);
+  }, [userId]);
+
+  useEffect(() => { fetchAll(); }, [fetchAll]);
+
+  const buy = useCallback(
+    async (item: Item, currentCoins: number): Promise<{ success: boolean; error?: string }> => {
+      if (!userId) return { success: false, error: 'Usuário não autenticado' };
+      if (!canAfford(currentCoins, item)) return { success: false, error: 'Moedas insuficientes' };
+
+      const { error: profileErr } = await supabase
+        .from('profiles')
+        .update({ coins: currentCoins - item.price_coins })
+        .eq('id', userId);
+      if (profileErr) return { success: false, error: profileErr.message };
+
+      const { error: invErr } = await supabase
+        .from('user_items')
+        .insert({ user_id: userId, item_id: item.id });
+      if (invErr) return { success: false, error: invErr.message };
+
+      const { data } = await supabase
+        .from('user_items').select('item_id').eq('user_id', userId);
+      setUserItemIds(buildUserItemIds((data ?? []) as { item_id: string }[]));
+
+      return { success: true };
+    },
+    [userId],
+  );
+
+  const equip = useCallback(
+    async (item: Item): Promise<void> => {
+      if (!userId) return;
+      await supabase
+        .from('equipped_items')
+        .upsert({ user_id: userId, slot: item.slot, item_id: item.id });
+      const { data } = await supabase
+        .from('equipped_items').select('slot, item_id').eq('user_id', userId);
+      setEquippedMap(buildEquippedMap((data ?? []) as { slot: Slot; item_id: string }[]));
+    },
+    [userId],
+  );
+
+  return { items, userItemIds, equippedMap, loading, error, buy, equip, refresh: fetchAll };
+}
