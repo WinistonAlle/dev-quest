@@ -4,8 +4,9 @@ import { router } from 'expo-router';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useProfile } from '@/lib/hooks/useProfile';
 import { useHabits } from '@/lib/hooks/useHabits';
+import { useEquipped } from '@/lib/hooks/useEquipped';
 import { StatsBar } from '@/components/game/StatsBar';
-import { AvatarPlaceholder } from '@/components/game/AvatarPlaceholder';
+import { AvatarRenderer } from '@/components/avatar/AvatarRenderer';
 import { RewardToast } from '@/components/game/RewardToast';
 import { PixelText } from '@/components/ui/PixelText';
 import type { RewardResult } from '@/lib/game/types';
@@ -14,6 +15,7 @@ export default function HomeScreen() {
   const { user, signOut } = useAuth();
   const { profile, level, xpProgress, loading: profileLoading } = useProfile(user?.id);
   const { habits, completedTodayIds, complete } = useHabits(user?.id);
+  const { equippedMap } = useEquipped(user?.id);
   const [lastReward, setLastReward] = useState<RewardResult | null>(null);
 
   const todayHabits = habits.slice(0, 3);
@@ -57,7 +59,7 @@ export default function HomeScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
         {/* Avatar section */}
         <View style={{ alignItems: 'center', paddingVertical: 24 }}>
-          <AvatarPlaceholder size="md" />
+          <AvatarRenderer equippedMap={equippedMap} size="md" />
           <PixelText size="xs" style={{ color: '#666666', marginTop: 12 }}>SEU DEV SETUP</PixelText>
         </View>
 
