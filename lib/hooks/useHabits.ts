@@ -70,7 +70,7 @@ export function useHabits(userId: string | undefined): UseHabitsReturn {
   const complete = useCallback(async (habit: Habit) => {
     if (!userId) return { reward: { coins: 0, xp: 0, streakBonus: false }, alreadyDoneToday: true, newStreak: 0, newAchievements: [] as Achievement[] };
     const lastCompletionDate = state.lastCompletionDateMap.get(habit.id) ?? null;
-    const result = await completeHabit(supabase, userId, habit.id, habit.difficulty, habit.current_streak, lastCompletionDate);
+    const result = await completeHabit(supabase, userId, habit.id, habit.difficulty, habit.current_streak, habit.longest_streak, lastCompletionDate);
     if (!result.alreadyDoneToday) {
       setState(s => ({
         ...s,
