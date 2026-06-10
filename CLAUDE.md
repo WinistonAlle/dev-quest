@@ -19,6 +19,14 @@ Habit tracker + to-do list com tema dev, estética pixel art 8-bit. O usuário c
 **Plano 1 (Foundation) — COMPLETO**
 **Plano 2 (Core Loop) — COMPLETO**
 **Plano 3 (Visual System) — COMPLETO**
+**Passada de Qualidade (2026-06-10) — COMPLETA**
+- Suite jest-expo consertada (nativewind/babel era plugin, virou preset; ajustes em jest.config.js)
+- TypeScript 6.0.3 (versão do SDK 56); `npx tsc --noEmit` limpo; tsconfig com "types": ["jest"]
+- completion.ts: idempotência real (checa unique violation 23505), longest_streak preservado via Math.max, profiles.level atualizado via calculateLevel, streak global do perfil calculado de profiles.last_completion_date
+- `completeHabit` agora recebe `longestStreak` (7 params); lança Error em falha de DB (telas têm try/catch)
+- Alert.alert substituído por `lib/ui/dialogs.ts` (showAlert/showConfirm) — Alert.alert é no-op no RN Web
+- useShop.buy: insere item antes de debitar e relê saldo fresco do banco; useProfile.addReward (morto) removido
+- Testes: 7 suites / 53 testes (novo __tests__/lib/game/completion.test.ts)
 
 Tudo implementado e funcionando:
 - Auth (login/register com Supabase)
@@ -246,9 +254,9 @@ Tabelas (todas com RLS habilitado):
 
 ### Conclusão de hábito (3 queries sequenciais no cliente)
 `completeHabit` em `lib/game/completion.ts` executa:
-1. INSERT em `habit_completions` (idempotente por unique constraint)
-2. UPDATE em `habits` (atualiza `current_streak`, `longest_streak`)
-3. UPDATE em `profiles` (soma coins + XP, atualiza streak_days e level)
+1. INSERT em `habit_completions` — checado explicitamente: unique violation (código 23505) retorna `alreadyDoneToday` sem premiar; outros erros lançam `Error`
+2. UPDATE em `habits` — atualiza `current_streak` e `longest_streak` (preservado via `Math.max(newStreak, longestStreak)`)
+3. UPDATE em `profiles` — soma coins + XP, recalcula `level` via `calculateLevel(newXp)`, e atualiza `streak_days` global calculado a partir de `profiles.last_completion_date` (não copia o streak do hábito)
 
 Simples e correto para o MVP. Não usa transactions — aceitar eventual inconsistência rara.
 

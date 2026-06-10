@@ -1,7 +1,7 @@
 {
   "name": "dev-quest",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/press-start-2p": "^0.4.1",
     "@expo/metro-runtime": "~56.0.14",
