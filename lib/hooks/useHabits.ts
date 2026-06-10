@@ -74,6 +74,9 @@ export function useHabits(userId: string | undefined): UseHabitsReturn {
     if (!result.alreadyDoneToday) {
       setState(s => ({
         ...s,
+        habits: s.habits.map(h => h.id === habit.id
+          ? { ...h, current_streak: result.newStreak, longest_streak: Math.max(h.longest_streak, result.newStreak) }
+          : h),
         completedTodayIds: new Set([...s.completedTodayIds, habit.id]),
         lastCompletionDateMap: new Map([...s.lastCompletionDateMap, [habit.id, todayISO()]]),
       }));

@@ -19,7 +19,7 @@ const SLOT_LABEL: Record<Slot, string> = {
 
 export default function ShopScreen() {
   const { user } = useAuth();
-  const { profile, loading: profileLoading, refresh: refreshProfile } = useProfile(user?.id);
+  const { profile, level, loading: profileLoading, refresh: refreshProfile } = useProfile(user?.id);
   const { items, userItemIds, equippedMap, loading, error, buy, equip } = useShop(user?.id);
   const [category, setCategory] = useState<Category>('ALL');
   const [slotFilter, setSlotFilter] = useState<Slot | null>(null);
@@ -39,7 +39,7 @@ export default function ShopScreen() {
       Alert.alert('Item Plus', 'Este item requer o plano Plus.');
       return;
     }
-    if (profile.level < item.required_level) {
+    if (level < item.required_level) {
       Alert.alert('Nivel insuficiente', `Voce precisa ser nivel ${item.required_level}.`);
       return;
     }
@@ -133,7 +133,7 @@ export default function ShopScreen() {
           const owned = userItemIds.has(item.id);
           const equipped = equippedMap.get(item.slot) === item.id;
           const plusLocked = item.is_plus && !(profile?.is_plus);
-          const levelLocked = profile ? profile.level < item.required_level : true;
+          const levelLocked = profile ? level < item.required_level : true;
           return (
             <View style={{ flex: 1, backgroundColor: '#16213e', borderWidth: 2, borderColor: equipped ? '#ffd700' : '#0f3460', padding: 10, gap: 6, opacity: plusLocked ? 0.6 : 1 }}>
               <PixelText size="xs" style={{ color: '#e0e0e0' }}>{item.asset_key}</PixelText>

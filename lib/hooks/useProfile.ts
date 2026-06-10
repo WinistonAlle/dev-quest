@@ -12,7 +12,6 @@ interface ProfileState {
 }
 
 interface UseProfileReturn extends ProfileState {
-  addReward: (coins: number, xp: number) => Promise<void>;
   refresh: () => Promise<void>;
 }
 
@@ -62,17 +61,5 @@ export function useProfile(userId: string | undefined): UseProfileReturn {
     return () => { supabase.removeChannel(channel); };
   }, [userId, fetchProfile]);
 
-  const addReward = useCallback(async (coins: number, xp: number) => {
-    if (!userId || !state.profile) return;
-    const newXp = state.profile.xp + xp;
-    const newCoins = state.profile.coins + coins;
-    const newLevel = calculateLevel(newXp);
-
-    await supabase
-      .from('profiles')
-      .update({ xp: newXp, coins: newCoins, level: newLevel })
-      .eq('id', userId);
-  }, [userId, state.profile]);
-
-  return { ...state, addReward, refresh: fetchProfile };
+  return { ...state, refresh: fetchProfile };
 }

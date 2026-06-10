@@ -63,16 +63,17 @@ export function useShop(userId: string | undefined): UseShopReturn {
       if (!userId) return { success: false, error: 'Usuário não autenticado' };
       if (!canAfford(currentCoins, item)) return { success: false, error: 'Moedas insuficientes' };
 
+      // insere o item primeiro: se falhar (ex.: compra duplicada), nenhuma moeda é debitada
+      const { error: invErr } = await supabase
+        .from('user_items')
+        .insert({ user_id: userId, item_id: item.id });
+      if (invErr) return { success: false, error: invErr.message };
+
       const { error: profileErr } = await supabase
         .from('profiles')
         .update({ coins: currentCoins - item.price_coins })
         .eq('id', userId);
       if (profileErr) return { success: false, error: profileErr.message };
-
-      const { error: invErr } = await supabase
-        .from('user_items')
-        .insert({ user_id: userId, item_id: item.id });
-      if (invErr) return { success: false, error: invErr.message };
 
       const { data } = await supabase
         .from('user_items').select('item_id').eq('user_id', userId);
