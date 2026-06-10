@@ -63,6 +63,15 @@ export function useShop(userId: string | undefined): UseShopReturn {
       if (!userId) return { success: false, error: 'Usuário não autenticado' };
       if (!canAfford(currentCoins, item)) return { success: false, error: 'Moedas insuficientes' };
 
+      // saldo fresco do banco: o valor da UI pode estar desatualizado entre abrir o diálogo e confirmar
+      const { data: freshProfile, error: freshErr } = await supabase
+        .from('profiles')
+        .select('coins')
+        .eq('id', userId)
+        .single();
+      if (freshErr || !freshProfile) return { success: false, error: freshErr?.message ?? 'Perfil não encontrado' };
+      if (!canAfford(freshProfile.coins, item)) return { success: false, error: 'Moedas insuficientes' };
+
       // insere o item primeiro: se falhar (ex.: compra duplicada), nenhuma moeda é debitada
       const { error: invErr } = await supabase
         .from('user_items')
@@ -71,7 +80,7 @@ export function useShop(userId: string | undefined): UseShopReturn {
 
       const { error: profileErr } = await supabase
         .from('profiles')
-        .update({ coins: currentCoins - item.price_coins })
+        .update({ coins: freshProfile.coins - item.price_coins })
         .eq('id', userId);
       if (profileErr) return { success: false, error: profileErr.message };
 
