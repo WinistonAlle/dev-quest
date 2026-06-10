@@ -31,8 +31,11 @@ Cada item do catálogo vira um PNG com alpha gerado por IA. Sem pixel art, sem L
 ### 3. Geração em dev-time, assets bundled
 O MCP só existe nas sessões de chat — o app **nunca** chama IA em runtime. Sprites são gerados comigo em sessão, passam por QA manual, são normalizados e commitados no repo em `assets/sprites/{slot}/{asset_key}.png`. Mapeamento estático `asset_key → require(...)` em `lib/game/spriteAssets.ts` (require estático é obrigatório no Metro bundler).
 
-### 4. Restrição de créditos (plano free: ~10 créditos por ciclo)
-Catálogo de setup: ~25-30 itens → ~90-120 créditos no total. A geração é **incremental por lotes**, priorizada por: itens default (todo usuário vê) → itens baratos da loja → caros → Plus. O renderer tem fallback (ver §6), então o app funciona com o catálogo parcialmente gerado em qualquer momento. Alternativa: assinar o plano pago do MCP e gerar tudo de uma vez.
+### 4. Geração manual pelo usuário no Gemini (decisão de 2026-06-10)
+O usuário tem assinatura do Gemini (nano banana) e gera as imagens manualmente a partir do pacote de prompts em `docs/superpowers/sprite-prompts.md`, anexando `assets/sprites/_reference/master-scene.png` como referência de estilo em cada geração. Os PNGs gerados são salvos em `assets/sprites/_inbox/{asset_key}.png`; o processamento (remoção de fundo LOCAL via chroma-key/rembg — sem custo de créditos —, trim, resize, registro) é feito por mim em sessão. O MCP Higgsfield fica como alternativa (custa ~3 créditos/sprite). O renderer tem fallback (ver §Fallback), então o app funciona com o catálogo parcialmente gerado em qualquer momento.
+
+### 5. Slot `environment` = overlays de decoração sobre sala-base fixa
+A sala (paredes + piso + janela) é um asset base fixo (`base_room`), não um item. Os itens de environment do catálogo ("Quarto Bagunçado", "Planta no Canto", "Pro Lighting") são sprites de decoração sobrepostos à sala-base — consistente com os nomes já seedados no banco.
 
 ## Componentes
 
