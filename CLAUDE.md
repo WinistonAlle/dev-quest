@@ -1,1 +1,285 @@
-@AGENTS.md
+# Dev Quest — Contexto do Projeto
+
+> **IMPORTANTE:** Antes de escrever qualquer código Expo, leia os docs versionados em https://docs.expo.dev/versions/v56.0.0/
+
+---
+
+## O que é o Dev Quest
+
+Habit tracker + to-do list com tema dev, estética pixel art 8-bit. O usuário controla um avatar de desenvolvedor sentado no seu setup. Completar hábitos e tarefas gera moedas e XP que evoluem o personagem e o ambiente ao redor.
+
+**Público-alvo:** Desenvolvedores e pessoas da área tech.
+**Plataforma:** Web first (Expo Router + React Native Web), mobile depois sem reescrever código.
+**Modelo de negócio:** Freemium — plano gratuito funcional + plano Plus com itens premium.
+
+---
+
+## Status Atual
+
+**Plano 1 (Foundation) — COMPLETO**
+**Plano 2 (Core Loop) — COMPLETO**
+**Plano 3 (Visual System) — COMPLETO**
+
+Tudo implementado e funcionando:
+- Auth (login/register com Supabase)
+- Onboarding em 4 telas salvando dados no Supabase
+- Hábitos recorrentes (criar, completar, deletar, streaks)
+- To-dos avulsos (criar, completar, deletar)
+- Sistema de coins/XP/level-up
+- Streak bonus (+50% moedas a cada 7 dias seguidos)
+- AvatarRenderer com camadas por slot
+- Loja de itens (comprar e equipar)
+- Conquistas/Achievements
+- Tela de perfil
+- Suite de testes (rewards, streak, levelup, achievements, hooks)
+
+**Próximo: Plano 4** — substituir os blocos coloridos do AvatarRenderer por sprites pixel art reais (LPC assets).
+
+---
+
+## Tech Stack
+
+| Camada | Tecnologia |
+|--------|-----------|
+| Frontend | Expo SDK 56 + Expo Router v4 |
+| Estilização | NativeWind v4 (Tailwind para RN) |
+| Backend / Auth / DB | Supabase (PostgreSQL) |
+| Deploy web | Vercel |
+| Assets pixel art | LPC (Liberated Pixel Cup) — Plano 4 |
+| Fonte | Press Start 2P (pixel art) |
+| Testes | Jest + jest-expo + Testing Library RN |
+| Linguagem | TypeScript strict |
+
+---
+
+## Estrutura de Pastas
+
+```
+dev-quest/
+├── app/
+│   ├── _layout.tsx              # Root layout — AuthProvider + fonte
+│   ├── (auth)/
+│   │   ├── _layout.tsx          # Redireciona logado → /(app)
+│   │   ├── login.tsx
+│   │   ├── register.tsx
+│   │   └── onboarding/
+│   │       ├── _layout.tsx
+│   │       ├── goals.tsx        # Passo 1: objetivos
+│   │       ├── level.tsx        # Passo 2: nível dev
+│   │       ├── preview.tsx      # Passo 3: preview do personagem
+│   │       └── plus.tsx         # Passo 4: funil Plus + salvar no Supabase
+│   └── (app)/
+│       ├── _layout.tsx          # Tabs: HOME | HABITS | TASKS | LOJA | FEITOS
+│       ├── index.tsx            # Home — AvatarRenderer + StatsBar + hábitos do dia
+│       ├── habits.tsx           # Lista de hábitos
+│       ├── todos.tsx            # Lista de to-dos
+│       ├── shop.tsx             # Loja de itens
+│       ├── achievements.tsx     # Conquistas
+│       └── profile.tsx          # Perfil (oculto no tab, acessado via botão na home)
+├── components/
+│   ├── avatar/
+│   │   └── AvatarRenderer.tsx   # Renderiza avatar em camadas (setup + avatar slots)
+│   ├── game/
+│   │   ├── StatsBar.tsx         # Nível + barra XP + coins + streak
+│   │   ├── AvatarPlaceholder.tsx # (legado — substituído por AvatarRenderer)
+│   │   └── RewardToast.tsx      # Toast "+20 coins +30 XP" ao completar
+│   ├── habits/
+│   │   ├── HabitCard.tsx
+│   │   └── CreateHabitModal.tsx
+│   ├── todos/
+│   │   ├── TodoCard.tsx
+│   │   └── CreateTodoModal.tsx
+│   └── ui/
+│       ├── Button.tsx           # Variantes: primary | secondary | gold
+│       ├── PixelText.tsx        # Text com PressStart2P
+│       └── ProgressBar.tsx
+├── lib/
+│   ├── supabase.ts              # Cliente Supabase (SecureStore no mobile, localStorage no web)
+│   ├── auth/
+│   │   └── AuthContext.tsx      # AuthProvider + useAuth hook
+│   ├── onboarding/
+│   │   └── store.ts             # Store em memória para dados do onboarding
+│   ├── game/
+│   │   ├── types.ts             # Todos os tipos TypeScript do domínio
+│   │   ├── rewards.ts           # calculateReward, xpToNextLevel, LEVEL_THRESHOLDS
+│   │   ├── streak.ts            # calculateNewStreak (pura, testável)
+│   │   ├── levelup.ts           # calculateLevel (pura, testável)
+│   │   ├── completion.ts        # completeHabit / completeTodo (Supabase calls)
+│   │   └── achievements.ts      # checkAchievements (pura, testável)
+│   └── hooks/
+│       ├── useProfile.ts        # Fetch + subscribe do perfil do usuário
+│       ├── useHabits.ts         # CRUD de hábitos + completar
+│       ├── useTodos.ts          # CRUD de to-dos + completar
+│       ├── useEquipped.ts       # Fetch leve de equipped_items → Map<Slot, string>
+│       ├── useShop.ts           # Catálogo + inventário + buy + equip
+│       └── useAchievements.ts   # Fetch + unlock de conquistas
+├── supabase/
+│   └── migrations/
+│       ├── 001_initial_schema.sql
+│       └── 002_seed_items.sql
+├── __tests__/
+│   └── lib/
+│       ├── game/
+│       │   ├── rewards.test.ts
+│       │   ├── streak.test.ts
+│       │   ├── levelup.test.ts
+│       │   └── achievements.test.ts
+│       └── hooks/
+│           ├── useEquipped.test.ts
+│           └── useShop.test.ts
+├── __mocks__/                   # Mocks de expo-secure-store, react-native, etc.
+├── docs/superpowers/
+│   ├── specs/2026-06-09-dev-quest-design.md   # Design spec completa (aprovada)
+│   └── plans/
+│       ├── 2026-06-09-plan-1-foundation.md
+│       ├── 2026-06-09-plan-2-core-loop.md
+│       └── 2026-06-09-plan-3-visual-system.md
+├── app.json
+├── babel.config.js
+├── tailwind.config.js
+├── tsconfig.json
+├── jest.config.js
+└── .env.local                   # EXPO_PUBLIC_SUPABASE_URL + EXPO_PUBLIC_SUPABASE_ANON_KEY
+```
+
+---
+
+## Comandos
+
+```bash
+# Rodar no browser (dev)
+npx expo start --web
+
+# Rodar no iOS/Android
+npx expo start --ios
+npx expo start --android
+
+# Testes
+npx jest --verbose
+npx jest --watch
+
+# Testes apenas da lógica de game (sem RN)
+npx jest --config jest.game.config.js --verbose
+```
+
+---
+
+## Paleta de Cores (NativeWind / Tailwind)
+
+```js
+'pixel-bg':      '#1a1a2e'  // fundo principal
+'pixel-surface': '#16213e'  // cards, modals
+'pixel-primary': '#0f3460'  // botões primários, selecionados
+'pixel-accent':  '#e94560'  // destaque vermelho
+'pixel-gold':    '#ffd700'  // moedas, XP, destaques dourados
+'pixel-green':   '#00ff88'  // streak ativo, confirmações
+'pixel-text':    '#e0e0e0'  // texto padrão
+```
+
+Fonte pixel: `PressStart2P_400Regular` via `@expo-google-fonts/press-start-2p`.
+
+---
+
+## Game Mechanics
+
+### Recompensas por tipo e dificuldade
+
+**Hábitos:**
+| Dificuldade | Moedas | XP |
+|-------------|--------|-----|
+| Fácil       | 10     | 15  |
+| Médio       | 20     | 30  |
+| Difícil     | 40     | 60  |
+
+**To-dos (tarefa única, vale mais):**
+| Dificuldade | Moedas | XP  |
+|-------------|--------|-----|
+| Fácil       | 15     | 20  |
+| Médio       | 35     | 50  |
+| Difícil     | 70     | 100 |
+
+### Streak Bonus
+- A cada 7 dias consecutivos: +50% moedas naquele dia
+- Quebrar o streak só perde o multiplicador — nunca perde moedas já ganhas
+
+### Level-Up
+- XP para passar do nível N para N+1: `N * 100`
+- Nível 2: 100 XP, Nível 3: 200 XP adicionais, etc.
+- Desbloqueia slots de customização de itens
+
+### Conquistas (automáticas, sem input do usuário)
+| Chave | Gatilho |
+|-------|---------|
+| `first_commit` | Completa o primeiro hábito |
+| `code_streak` | 7 dias seguidos |
+| `senior_dev` | Alcança nível 10 |
+| `no_days_off` | 30 dias seguidos |
+| `big_brain` | Completa 100 to-dos |
+| `setup_master` | Compra item de cada categoria |
+| `early_adopter` | Primeiros 500 usuários |
+| `dark_mode_gang` | Ativa tema exclusivo (Plus) |
+| `full_stack` | Hábitos ativos em 3 categorias |
+
+---
+
+## Schema do Banco (Supabase/PostgreSQL)
+
+Tabelas (todas com RLS habilitado):
+
+- **profiles** — espelha `auth.users`, criado via trigger automático no signup
+- **habits** — hábitos recorrentes do usuário (daily/weekly)
+- **todos** — tarefas avulsas
+- **habit_completions** — registro de cada conclusão (unique por habit_id + data)
+- **items** — catálogo público de itens (setup + avatar)
+- **user_items** — inventário do usuário
+- **equipped_items** — item equipado por slot (PK: user_id + slot)
+- **achievements** — catálogo público de conquistas
+- **user_achievements** — conquistas desbloqueadas
+
+### Slots do Sistema de Itens
+**Setup:** `monitor` | `keyboard` | `chair` | `desk` | `environment` | `peripherals`
+**Avatar:** `skin_tone` | `hair` | `outfit` | `accessory`
+
+---
+
+## Arquitetura — Decisões Importantes
+
+### Conclusão de hábito (3 queries sequenciais no cliente)
+`completeHabit` em `lib/game/completion.ts` executa:
+1. INSERT em `habit_completions` (idempotente por unique constraint)
+2. UPDATE em `habits` (atualiza `current_streak`, `longest_streak`)
+3. UPDATE em `profiles` (soma coins + XP, atualiza streak_days e level)
+
+Simples e correto para o MVP. Não usa transactions — aceitar eventual inconsistência rara.
+
+### AvatarRenderer
+Recebe `equippedMap: Map<Slot, string>` e renderiza caixas coloridas ordenadas por slot.
+**Projetado para substituição no Plano 4:** trocar as caixas por sprites LPC reais sem mudar a interface do componente.
+
+### NativeWind vs inline styles
+Componentes novos do Plano 3 em diante usam `style={{}}` inline (não `className`) por compatibilidade garantida com RN Web. Componentes antigos (Plano 1-2) ainda usam `className` com NativeWind.
+
+### Onboarding Store
+`lib/onboarding/store.ts` é uma store simples em memória (módulo singleton). Não usa Context nem Zustand — os dados só precisam existir durante o fluxo de onboarding antes de serem salvos no Supabase.
+
+---
+
+## Variáveis de Ambiente
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=sua-anon-key
+```
+
+Arquivo: `.env.local` (está no `.gitignore`).
+
+---
+
+## Próximos Passos (Plano 4)
+
+O Plano 4 ainda não foi escrito. O objetivo é:
+- Substituir blocos coloridos no `AvatarRenderer` por sprites pixel art reais (LPC)
+- Integrar assets via Supabase Storage ou bundled localmente
+- Manter a interface `equippedMap: Map<Slot, string>` do AvatarRenderer intacta
+
+Fora do escopo MVP: social/leaderboards, notificações push, modo offline, integrações GitHub.
