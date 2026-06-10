@@ -59,7 +59,7 @@ export function useShop(userId: string | undefined): UseShopReturn {
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
   const buy = useCallback(
-    async (item: Item, currentCoins: number): Promise<{ success: boolean; error?: string }> => {
+    async (item: Item, currentCoins: number): Promise<{ success: boolean; error?: string; newAchievements?: Achievement[] }> => {
       if (!userId) return { success: false, error: 'Usuário não autenticado' };
       if (!canAfford(currentCoins, item)) return { success: false, error: 'Moedas insuficientes' };
 

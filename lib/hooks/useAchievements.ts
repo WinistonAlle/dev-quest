@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getNewlyUnlockedKeys } from '@/lib/game/achievements';
 import type { Achievement } from '@/lib/game/types';
-import type { Slot } from '@/lib/game/types';
 
 interface UseAchievementsReturn {
   catalog: Achievement[];
@@ -60,11 +59,16 @@ export async function checkAndUnlockAchievements(userId: string): Promise<Achiev
     catalog.filter(a => unlockedIds.has(a.id)).map(a => a.key),
   );
 
-  const ownedSetupSlots = new Set<string>(
-    ((userItemsRes.data ?? []) as { items: { slot: Slot } | null }[])
-      .map(r => r.items?.slot)
-      .filter((s): s is string => !!s && ['monitor', 'keyboard', 'chair', 'desk', 'environment', 'peripherals'].includes(s)),
-  );
+  const SETUP_SLOTS = ['monitor', 'keyboard', 'chair', 'desk', 'environment', 'peripherals'];
+  const ownedSetupSlots = new Set<string>();
+  type UserItemRow = { items: { slot: string } | { slot: string }[] | null };
+  for (const row of (userItemsRes.data ?? []) as unknown as UserItemRow[]) {
+    const joined = row.items;
+    const slots = Array.isArray(joined) ? joined.map(i => i.slot) : joined ? [joined.slot] : [];
+    for (const slot of slots) {
+      if (SETUP_SLOTS.includes(slot)) ownedSetupSlots.add(slot);
+    }
+  }
 
   const newKeys = getNewlyUnlockedKeys({
     level: profile.level,
