@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { showAlert, showConfirm } from '@/lib/ui/dialogs';
 import { useTodos } from '@/lib/hooks/useTodos';
 import { TodoCard } from '@/components/todos/TodoCard';
 import { CreateTodoModal } from '@/components/todos/CreateTodoModal';
@@ -15,19 +16,25 @@ export default function TodosScreen() {
   const [lastReward, setLastReward] = useState<RewardResult | null>(null);
 
   async function handleComplete(todo: typeof todos[0]) {
-    const result = await complete(todo);
-    setLastReward(result.reward);
-    if (result.newAchievements.length > 0) {
-      const names = result.newAchievements.map(a => a.name).join(', ');
-      Alert.alert('Conquista desbloqueada!', names);
+    try {
+      const result = await complete(todo);
+      setLastReward(result.reward);
+      if (result.newAchievements.length > 0) {
+        const names = result.newAchievements.map(a => a.name).join(', ');
+        showAlert('Conquista desbloqueada!', names);
+      }
+    } catch {
+      showAlert('Erro', 'Nao foi possivel completar a tarefa. Tente novamente.');
     }
   }
 
-  async function handleDelete(todoId: string) {
-    Alert.alert('Remover tarefa?', '', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Remover', style: 'destructive', onPress: () => remove(todoId) },
-    ]);
+  function handleDelete(todoId: string) {
+    showConfirm({
+      title: 'Remover tarefa?',
+      confirmLabel: 'Remover',
+      destructive: true,
+      onConfirm: () => remove(todoId),
+    });
   }
 
   if (loading) {

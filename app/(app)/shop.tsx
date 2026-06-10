@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Alert, FlatList, ActivityIndicator } from 'react-native';
+import { View, ScrollView, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { showAlert, showConfirm } from '@/lib/ui/dialogs';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useProfile } from '@/lib/hooks/useProfile';
 import { useShop } from '@/lib/hooks/useShop';
@@ -36,28 +37,27 @@ export default function ShopScreen() {
   async function handleBuy(item: Item) {
     if (!profile) return;
     if (item.is_plus && !profile.is_plus) {
-      Alert.alert('Item Plus', 'Este item requer o plano Plus.');
+      showAlert('Item Plus', 'Este item requer o plano Plus.');
       return;
     }
     if (level < item.required_level) {
-      Alert.alert('Nivel insuficiente', `Voce precisa ser nivel ${item.required_level}.`);
+      showAlert('Nivel insuficiente', `Voce precisa ser nivel ${item.required_level}.`);
       return;
     }
-    Alert.alert('Comprar item?', `${item.name}\nPreco: ${item.price_coins} coins`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Comprar',
-        onPress: async () => {
-          const result = await buy(item, profile.coins);
-          if (result.success) {
-            await refreshProfile();
-            Alert.alert('Comprado!', `${item.name} adicionado ao inventario.`);
-          } else {
-            Alert.alert('Erro', result.error ?? 'Nao foi possivel comprar.');
-          }
-        },
+    showConfirm({
+      title: 'Comprar item?',
+      message: `${item.name}\nPreco: ${item.price_coins} coins`,
+      confirmLabel: 'Comprar',
+      onConfirm: async () => {
+        const result = await buy(item, profile.coins);
+        if (result.success) {
+          await refreshProfile();
+          showAlert('Comprado!', `${item.name} adicionado ao inventario.`);
+        } else {
+          showAlert('Erro', result.error ?? 'Nao foi possivel comprar.');
+        }
       },
-    ]);
+    });
   }
 
   function handleCategoryPress(cat: Category) {

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { showAlert, showConfirm } from '@/lib/ui/dialogs';
 import { useProfile } from '@/lib/hooks/useProfile';
 import { useHabits } from '@/lib/hooks/useHabits';
 import { useEquipped } from '@/lib/hooks/useEquipped';
@@ -21,16 +22,17 @@ export default function HomeScreen() {
   const todayHabits = habits.slice(0, 3);
 
   async function handleComplete(habit: typeof habits[0]) {
-    const result = await complete(habit);
-    if (result.alreadyDoneToday) return;
-    setLastReward(result.reward);
+    try {
+      const result = await complete(habit);
+      if (result.alreadyDoneToday) return;
+      setLastReward(result.reward);
+    } catch {
+      showAlert('Erro', 'Nao foi possivel completar o habito. Tente novamente.');
+    }
   }
 
-  async function handleSignOut() {
-    Alert.alert('Sair?', '', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Sair', style: 'destructive', onPress: signOut },
-    ]);
+  function handleSignOut() {
+    showConfirm({ title: 'Sair?', confirmLabel: 'Sair', destructive: true, onConfirm: signOut });
   }
 
   return (

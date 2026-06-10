@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { showAlert, showConfirm } from '@/lib/ui/dialogs';
 import { useHabits } from '@/lib/hooks/useHabits';
 import { HabitCard } from '@/components/habits/HabitCard';
 import { CreateHabitModal } from '@/components/habits/CreateHabitModal';
@@ -15,23 +16,30 @@ export default function HabitsScreen() {
   const [lastReward, setLastReward] = useState<RewardResult | null>(null);
 
   async function handleComplete(habit: typeof habits[0]) {
-    const result = await complete(habit);
-    if (result.alreadyDoneToday) {
-      Alert.alert('Ja feito!', 'Voce ja completou esse habito hoje.');
-      return;
-    }
-    setLastReward(result.reward);
-    if (result.newAchievements.length > 0) {
-      const names = result.newAchievements.map(a => a.name).join(', ');
-      Alert.alert('Conquista desbloqueada!', names);
+    try {
+      const result = await complete(habit);
+      if (result.alreadyDoneToday) {
+        showAlert('Ja feito!', 'Voce ja completou esse habito hoje.');
+        return;
+      }
+      setLastReward(result.reward);
+      if (result.newAchievements.length > 0) {
+        const names = result.newAchievements.map(a => a.name).join(', ');
+        showAlert('Conquista desbloqueada!', names);
+      }
+    } catch {
+      showAlert('Erro', 'Nao foi possivel completar o habito. Tente novamente.');
     }
   }
 
-  async function handleDelete(habitId: string) {
-    Alert.alert('Remover habito?', 'Isso vai arquivar o habito.', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Remover', style: 'destructive', onPress: () => remove(habitId) },
-    ]);
+  function handleDelete(habitId: string) {
+    showConfirm({
+      title: 'Remover habito?',
+      message: 'Isso vai arquivar o habito.',
+      confirmLabel: 'Remover',
+      destructive: true,
+      onConfirm: () => remove(habitId),
+    });
   }
 
   if (loading) {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { View, TextInput, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { showAlert } from '@/lib/ui/dialogs';
 import { Link } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
@@ -12,13 +13,13 @@ export default function LoginScreen() {
 
   async function handleLogin() {
     if (!email || !password) {
-      Alert.alert('Erro', 'Preencha email e senha.');
+      showAlert('Erro', 'Preencha email e senha.');
       return;
     }
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
-    if (error) Alert.alert('Erro ao entrar', error.message);
+    if (error) showAlert('Erro ao entrar', error.message);
   }
 
   return (

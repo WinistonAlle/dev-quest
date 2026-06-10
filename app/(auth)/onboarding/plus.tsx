@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { View, ScrollView, Alert } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { showAlert } from '@/lib/ui/dialogs';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { onboardingStore } from '@/lib/onboarding/store';
@@ -40,7 +41,7 @@ export default function PlusScreen() {
 
     setLoading(false);
     if (error) {
-      Alert.alert('Erro', 'Nao foi possivel salvar. Tente novamente.');
+      showAlert('Erro', 'Nao foi possivel salvar. Tente novamente.');
       return;
     }
     onboardingStore.reset();
@@ -84,7 +85,7 @@ export default function PlusScreen() {
         <Button
           label="DESBLOQUEAR TUDO"
           variant="gold"
-          onPress={() => Alert.alert('Em breve!', 'O plano Plus estara disponivel em breve.')}
+          onPress={() => showAlert('Em breve!', 'O plano Plus estara disponivel em breve.')}
         />
       </View>
 

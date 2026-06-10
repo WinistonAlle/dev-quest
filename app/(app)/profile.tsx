@@ -1,4 +1,5 @@
-import { View, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { showConfirm } from '@/lib/ui/dialogs';
 import { router } from 'expo-router';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useProfile } from '@/lib/hooks/useProfile';
@@ -20,22 +21,17 @@ export default function ProfileScreen() {
   const { profile, level, xpProgress, loading, refresh } = useProfile(user?.id);
   const { catalog, unlockedIds } = useAchievements(user?.id);
 
-  async function handleActivatePlus() {
+  function handleActivatePlus() {
     // Demo-only: in production replace with RevenueCat/Stripe
-    Alert.alert(
-      'Ativar Plus (Demo)',
-      'Isso ativa o plano Plus para fins de demonstração.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Ativar',
-          onPress: async () => {
-            await supabase.from('profiles').update({ is_plus: true }).eq('id', user!.id);
-            await refresh();
-          },
-        },
-      ],
-    );
+    showConfirm({
+      title: 'Ativar Plus (Demo)',
+      message: 'Isso ativa o plano Plus para fins de demonstração.',
+      confirmLabel: 'Ativar',
+      onConfirm: async () => {
+        await supabase.from('profiles').update({ is_plus: true }).eq('id', user!.id);
+        await refresh();
+      },
+    });
   }
 
   if (loading || !profile) {

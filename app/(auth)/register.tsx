@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { View, TextInput, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { showAlert } from '@/lib/ui/dialogs';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
@@ -12,18 +13,18 @@ export default function RegisterScreen() {
 
   async function handleRegister() {
     if (!email || !password) {
-      Alert.alert('Erro', 'Preencha email e senha.');
+      showAlert('Erro', 'Preencha email e senha.');
       return;
     }
     if (password.length < 6) {
-      Alert.alert('Erro', 'Senha deve ter pelo menos 6 caracteres.');
+      showAlert('Erro', 'Senha deve ter pelo menos 6 caracteres.');
       return;
     }
     setLoading(true);
     const { error } = await supabase.auth.signUp({ email, password });
     setLoading(false);
     if (error) {
-      Alert.alert('Erro ao criar conta', error.message);
+      showAlert('Erro ao criar conta', error.message);
     } else {
       router.replace('/(auth)/onboarding/goals');
     }
