@@ -4,7 +4,7 @@ export type ItemType = 'avatar' | 'setup';
 export type DevLevel = 'junior' | 'mid_senior' | 'freelancer' | 'student';
 
 export type Slot =
-  | 'monitor' | 'keyboard' | 'chair' | 'desk' | 'environment' | 'peripherals'
+  | 'monitor' | 'keyboard' | 'chair' | 'desk' | 'environment' | 'peripherals' | 'window'
   | 'skin_tone' | 'hair' | 'outfit' | 'accessory';
 
 export interface Profile {

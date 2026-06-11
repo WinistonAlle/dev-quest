@@ -7,14 +7,13 @@ import { useShop } from '@/lib/hooks/useShop';
 import { PixelText } from '@/components/ui/PixelText';
 import type { Item, Slot } from '@/lib/game/types';
 
-type Category = 'ALL' | 'SETUP' | 'AVATAR';
+type Category = 'ALL' | 'SETUP';
 
-const SETUP_SLOTS: Slot[] = ['monitor', 'keyboard', 'chair', 'desk', 'environment', 'peripherals'];
-const AVATAR_SLOTS: Slot[] = ['skin_tone', 'hair', 'outfit', 'accessory'];
+const SETUP_SLOTS: Slot[] = ['monitor', 'keyboard', 'chair', 'desk', 'window', 'environment', 'peripherals'];
 
 const SLOT_LABEL: Record<Slot, string> = {
   monitor: 'MONITOR', keyboard: 'TECLADO', chair: 'CADEIRA',
-  desk: 'MESA', environment: 'AMBIENTE', peripherals: 'PERIFERICOS',
+  desk: 'MESA', environment: 'AMBIENTE', peripherals: 'PERIFERICOS', window: 'JANELA',
   skin_tone: 'PELE', hair: 'CABELO', outfit: 'ROUPA', accessory: 'ACESSORIO',
 };
 
@@ -25,11 +24,11 @@ export default function ShopScreen() {
   const [category, setCategory] = useState<Category>('ALL');
   const [slotFilter, setSlotFilter] = useState<Slot | null>(null);
 
-  const chipSlots: Slot[] = category === 'SETUP' ? SETUP_SLOTS : category === 'AVATAR' ? AVATAR_SLOTS : [];
+  const chipSlots: Slot[] = category === 'SETUP' ? SETUP_SLOTS : [];
 
   const filteredItems = items.filter(item => {
+    if (item.item_type === 'avatar') return false;
     if (category === 'SETUP' && item.item_type !== 'setup') return false;
-    if (category === 'AVATAR' && item.item_type !== 'avatar') return false;
     if (slotFilter && item.slot !== slotFilter) return false;
     return true;
   });
@@ -91,7 +90,7 @@ export default function ShopScreen() {
 
       {/* Category tabs */}
       <View style={{ flexDirection: 'row', backgroundColor: '#16213e', borderBottomWidth: 2, borderBottomColor: '#0f3460', paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
-        {(['ALL', 'SETUP', 'AVATAR'] as Category[]).map(cat => (
+        {(['ALL', 'SETUP'] as Category[]).map(cat => (
           <TouchableOpacity
             key={cat}
             onPress={() => handleCategoryPress(cat)}
