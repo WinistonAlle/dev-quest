@@ -35,7 +35,17 @@ O MCP só existe nas sessões de chat — o app **nunca** chama IA em runtime. S
 O usuário tem assinatura do Gemini (nano banana) e gera as imagens manualmente a partir do pacote de prompts em `docs/superpowers/sprite-prompts.md`, anexando `assets/sprites/_reference/master-scene.png` como referência de estilo em cada geração. Os PNGs gerados são salvos em `assets/sprites/_inbox/{asset_key}.png`; o processamento (remoção de fundo LOCAL via chroma-key/rembg — sem custo de créditos —, trim, resize, registro) é feito por mim em sessão. O MCP Higgsfield fica como alternativa (custa ~3 créditos/sprite). O renderer tem fallback (ver §Fallback), então o app funciona com o catálogo parcialmente gerado em qualquer momento.
 
 ### 5. Slot `environment` = overlays de decoração sobre sala-base fixa
-A sala (paredes + piso + janela) é um asset base fixo (`base_room`), não um item. Os itens de environment do catálogo ("Quarto Bagunçado", "Planta no Canto", "Pro Lighting") são sprites de decoração sobrepostos à sala-base — consistente com os nomes já seedados no banco.
+A sala (paredes + piso) é um asset base fixo (`base_room`), não um item — **sem janela** (ver §6). Os itens de environment do catálogo ("Quarto Bagunçado", "Planta no Canto", "Pro Lighting") são sprites de decoração sobrepostos à sala-base — consistente com os nomes já seedados no banco.
+
+### 6. Slot novo: `window` — janela comprável (decisão de 2026-06-11)
+A sala-base tem parede lisa; janelas são itens compráveis num slot novo `window`. Exige: migração SQL (seed de itens window; conferir se `items.slot`/`equipped_items.slot` têm constraint a atualizar), `Slot` em `lib/game/types.ts`, label na loja e entrada no layout map. Sem janela equipada = parede lisa (estado zero válido). Variantes iniciais: Janela Redonda (barata), Janela Panorâmica, Janela Neon (Plus).
+
+### 7. Vista dinâmica: horário + clima real (decisão de 2026-06-11)
+A vista da janela reage ao mundo real. Arquitetura que evita explosão combinatória (janelas × horários × climas):
+- **Moldura** = sprite de IA por tipo de janela; a área do vidro é recortada localmente (máscara de alpha por asset, definida no processamento com PIL e registrada no layout map).
+- **Céu/vista** = camada renderizada por código atrás da moldura: gradiente por fase do dia (manhã/dia/entardecer/noite, via relógio do dispositivo), sol/lua/estrelas, silhueta de cidade compartilhada.
+- **Clima** = efeitos animados em código clipados ao vidro: chuva, neve, nuvens, relâmpago ocasional. Fonte: Open-Meteo (gratuita, sem chave) + geolocalização com permissão; fallback se negada/offline = céu limpo (ou seleção manual futura). Cache do clima por ~30 min.
+- A identidade noturna RGB da SALA não muda com o horário — só a vista e um leve tint ambiente; relighting completo exigiria regerar todos os sprites e fica fora de escopo.
 
 ## Componentes
 

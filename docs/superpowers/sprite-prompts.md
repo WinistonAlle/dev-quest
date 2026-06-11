@@ -19,8 +19,8 @@
 
 Com este lote a home inteira já renderiza com sprites reais.
 
-### `base_room.png` — Sala vazia (asset base fixo)
-> Using the attached reference image's exact art style, isometric camera angle, color palette and lighting: the empty room only — the same two dark navy walls and dark floor in isometric diorama view, with the round porthole window showing a night sky with stars and moon, and nothing else. Completely empty room, no furniture, no desk, no chair, no shelf, no neon sign, no plant. Isolated on a plain, uniform, flat bright green background (#00FF00). Stylized 3D Blender-style render. Square image.
+### `base_room.png` — Sala vazia (asset base fixo) — ⚠️ SEM JANELA
+> Using the attached reference image's exact art style, isometric camera angle, color palette and lighting: the empty room only — the same two dark navy walls and dark floor in isometric diorama view, and nothing else. CRITICAL: completely bare solid walls — NO window, no furniture, no desk, no chair, no shelf, no neon sign, no plant, no decorations of any kind. Isolated on a plain, uniform, flat bright green background (#00FF00). Stylized 3D Blender-style render. Square image.
 
 ### `base_character.png` — Personagem base (dev sentado, sem cadeira)
 > Using the attached reference image's exact art style, isometric camera angle, color palette and lighting: only the young developer character from the reference image, in the exact same seated pose viewed from behind — wearing a dark hoodie and black headphones, arms reaching forward as if typing. CRITICAL: no chair, no desk, no keyboard, no other objects — only the seated person floating in the seated pose. Isolated on a plain, uniform, flat bright green background (#00FF00), no ground shadow. Stylized 3D Blender-style render. Square image.
@@ -43,9 +43,20 @@ Com este lote a home inteira já renderiza com sprites reais.
 ### `env_messy.png` — Quarto Bagunçado (decoração)
 > [prefixo] a small set of messy room clutter arranged loosely: an open pizza box, two crushed energy drink cans, scattered papers and a crumpled paper ball. [resto do prefixo]
 
+### `window_round.png` — Janela Redonda (item do slot novo `window`)
+> Using the attached reference image's exact art style, isometric camera angle, color palette and lighting: only the round porthole window from the reference image — a circular window with a thick dark frame, glass showing a plain dark night sky, mounted at the exact same wall angle/perspective as the round window in the reference image. No wall around it, just the window itself. Isolated on a plain, uniform, flat bright green background (#00FF00). Stylized 3D Blender-style render. Square image.
+
+*(O conteúdo do vidro não importa muito — eu recorto a área do vidro localmente; o céu/clima é renderizado pelo app por trás da moldura.)*
+
 ---
 
-## LOTE 2 — Upgrades comuns (7 imagens)
+## LOTE 2 — Upgrades comuns (7 imagens + 2 janelas)
+
+### `window_panoramic.png` — Janela Panorâmica
+> Using the attached reference image's exact art style, isometric camera angle, color palette and lighting: a wide panoramic rectangular window with a thin dark metal frame divided into two large glass panes, glass showing a plain dark night sky, mounted at the exact same wall angle/perspective as the round window in the reference image. No wall around it, just the window itself. Isolated on a plain, uniform, flat bright green background (#00FF00). Stylized 3D Blender-style render. Square image.
+
+### `window_neon.png` — Janela Neon (Plus, pode ficar pro Lote 3)
+> Using the attached reference image's exact art style, isometric camera angle, color palette and lighting: a hexagonal sci-fi window with a glowing cyan and magenta neon trim around its dark frame, glass showing a plain dark night sky, mounted at the exact same wall angle/perspective as the round window in the reference image. No wall around it, just the window itself. Isolated on a plain, uniform, flat bright green background (#00FF00). Stylized 3D Blender-style render. Square image.
 
 ### `chair_gamer.png` — Cadeira Gamer
 > [prefixo] a red and black racing-style gaming chair with high backrest, side bolsters, armrests and five-wheel base — same chair style as in the reference image. [resto do prefixo]
@@ -96,8 +107,11 @@ Com este lote a home inteira já renderiza com sprites reais.
 
 | Arquivo | Lote | Gerado | Processado | QA |
 |---|---|---|---|---|
-| base_room.png | 1 | ☐ | ☐ | ☐ |
+| base_room.png (SEM janela) | 1 | ☐ | ☐ | ☐ |
 | base_character.png | 1 | ☐ | ☐ | ☐ |
+| window_round.png | 1 | ☐ | ☐ | ☐ |
+| window_panoramic.png | 2 | ☐ | ☐ | ☐ |
+| window_neon.png | 3 | ☐ | ☐ | ☐ |
 | chair_simple.png | 1 | ☐ | ☐ | ☐ |
 | desk_basic.png | 1 | ☐ | ☐ | ☐ |
 | monitor_crt.png | 1 | ☐ | ☐ | ☐ |
