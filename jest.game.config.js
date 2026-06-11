@@ -21,6 +21,7 @@ module.exports = {
     '^react-native-url-polyfill/auto$': '<rootDir>/__mocks__/react-native-url-polyfill.js',
     '^react-native$': '<rootDir>/__mocks__/react-native.js',
     '^expo-secure-store$': '<rootDir>/__mocks__/expo-secure-store.js',
+    '^expo-location$': '<rootDir>/__mocks__/expo-location.js',
   },
   setupFiles: ['<rootDir>/__mocks__/setupEnv.js'],
   testMatch: ['**/__tests__/lib/**/*.test.ts'],
