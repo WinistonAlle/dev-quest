@@ -16,14 +16,24 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 MAX_HEIGHT = 512
+CHROMA_G_MIN = 180  # só verdes berrantes (fundo chroma) são removidos
 
 def chroma_key(img: Image.Image) -> Image.Image:
     rgba = np.array(img.convert('RGBA'), dtype=np.int16)
     r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
-    green_mask = (g > 100) & (g > r * 1.4) & (g > b * 1.4)
+    green_mask = (g > CHROMA_G_MIN) & (g > r * 1.4) & (g > b * 1.4)
     rgba[..., 3] = np.where(green_mask, 0, rgba[..., 3])
-    # despill: tira o vazamento verde das bordas
-    spill = (~green_mask) & (g > r) & (g > b)
+    # despill: só pixels encostados no fundo removido (dilatação de 2px),
+    # para não dessaturar verdes legítimos do sprite (ex.: folhas de planta)
+    near = green_mask.copy()
+    for _ in range(2):
+        shifted = near.copy()
+        shifted[1:, :] |= near[:-1, :]
+        shifted[:-1, :] |= near[1:, :]
+        shifted[:, 1:] |= near[:, :-1]
+        shifted[:, :-1] |= near[:, 1:]
+        near = shifted
+    spill = (~green_mask) & near & (g > r) & (g > b)
     rgba[..., 1] = np.where(spill, np.maximum(r, b), g)
     return Image.fromarray(rgba.astype(np.uint8), 'RGBA')
 
