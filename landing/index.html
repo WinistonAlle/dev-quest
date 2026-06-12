@@ -541,6 +541,8 @@ footer {
   .quotes { grid-template-columns: 1fr; }
   section.block { padding: 76px 0; }
   .step { grid-template-columns: 56px 1fr; gap: 16px; padding: 22px; }
+  .wait-form .ps1 { display: none; }
+  .wait-form input { padding-left: 16px; }
   .step-n { font-size: 38px; }
   .nav-links a.lk { display: none; }
   .hero-proof .proof { padding-right: 18px; margin-right: 18px; }
@@ -1031,12 +1033,11 @@ footer {
   }
 
   /* ---------- scroll suavizado (lerp) — valor compartilhado ---------- */
-  var smooth = window.__dqSmooth = { y: 0, target: 0, subs: [], frames: 0, reduced: reduced };
+  var smooth = { y: 0, target: 0, subs: [] };
   if (!reduced) {
     (function () {
       var ticking = true;
       function loop() {
-        smooth.frames++;
         smooth.target = window.scrollY || 0;
         var delta = smooth.target - smooth.y;
         if (Math.abs(delta) > 0.1) {
