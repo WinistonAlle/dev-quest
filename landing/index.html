@@ -170,16 +170,41 @@ h1 {
   letter-spacing: -.045em;
   margin-bottom: 26px;
 }
-h1 .it {
+h1 .ac-g {
   font-family: var(--serif); font-style: italic; font-weight: 400;
   color: var(--green);
   letter-spacing: -.015em;
   text-shadow: 0 0 28px rgba(0,255,136,.35);
 }
-h1 .px {
+h1 .ac-au {
   font-family: var(--serif); font-style: italic; font-weight: 400;
   color: var(--gold);
   letter-spacing: -.015em;
+}
+
+/* foco dinâmico: palavra em primeiro plano, irmãs recuam com blur */
+h1 .fw {
+  display: inline-block;
+  transition: filter .55s cubic-bezier(.25,.7,.25,1), opacity .55s cubic-bezier(.25,.7,.25,1), transform .55s cubic-bezier(.25,.7,.25,1);
+  will-change: filter, opacity, transform;
+  cursor: default;
+}
+h1.focusing .fw {
+  filter: blur(3.5px);
+  opacity: .38;
+  transform: scale(.975) translateY(3px);
+}
+h1.focusing .fw.on {
+  filter: none;
+  opacity: 1;
+  transform: scale(1.045);
+  text-shadow: 0 0 36px rgba(236,234,223,.22);
+}
+h1.focusing .fw.on.ac-g { text-shadow: 0 0 40px rgba(0,255,136,.55); }
+h1.focusing .fw.on.ac-au { text-shadow: 0 0 40px rgba(255,215,0,.45); }
+@media (prefers-reduced-motion: reduce) {
+  h1 .fw { transition: none; }
+  h1.focusing .fw { filter: none; opacity: 1; transform: none; }
 }
 .hero .lede { margin-bottom: 38px; }
 .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
@@ -510,7 +535,7 @@ footer {
 <header class="hero">
   <div>
     <p class="boot mono"><span class="ps">~/produtividade $</span> <span id="typed"></span><span class="cursor" aria-hidden="true"></span></p>
-    <h1>Hábitos viram <span class="it">XP</span>.<br>Progresso vira <span class="px">pixels</span>.</h1>
+    <h1 id="heroTitle"><span class="fw">Hábitos</span> <span class="fw">viram</span> <span class="fw ac-g">XP.</span><br><span class="fw">Progresso</span> <span class="fw">vira</span> <span class="fw ac-au">pixels.</span></h1>
     <p class="lede">O habit tracker que fala a sua língua: complete hábitos, ganhe <strong>moedas e XP</strong>, evolua o setup do seu personagem — numa sala que mostra <strong>o clima real da sua cidade</strong> pela janela.</p>
     <div class="hero-cta" style="margin-top: 38px;">
       <a class="btn" href="#waitlist">começar grátis <span class="ar">→</span></a>
@@ -895,6 +920,58 @@ footer {
     clearTimeout(toastT);
     toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 4200);
   }
+
+  /* ---------- foco dinâmico do H1: autoloop + hover ---------- */
+  (function () {
+    var title = document.getElementById('heroTitle');
+    if (!title || reduced) return;
+    var words = Array.prototype.slice.call(title.querySelectorAll('.fw'));
+    if (!words.length) return;
+    var idx = 0, autoT = null, resumeT = null, hovering = false;
+
+    function setFocus(i) {
+      title.classList.add('focusing');
+      words.forEach(function (w, j) { w.classList.toggle('on', j === i); });
+    }
+    function clearFocus() {
+      title.classList.remove('focusing');
+      words.forEach(function (w) { w.classList.remove('on'); });
+    }
+    function startAuto() {
+      stopAuto();
+      autoT = setInterval(function () {
+        if (hovering) return;
+        setFocus(idx);
+        idx = (idx + 1) % words.length;
+      }, 1900);
+    }
+    function stopAuto() { if (autoT) { clearInterval(autoT); autoT = null; } }
+
+    var canHover = window.matchMedia('(hover: hover)').matches;
+    if (canHover) {
+      words.forEach(function (w, i) {
+        w.addEventListener('mouseenter', function () {
+          hovering = true;
+          clearTimeout(resumeT);
+          setFocus(i);
+        });
+      });
+      title.addEventListener('mouseleave', function () {
+        hovering = false;
+        clearFocus();
+        clearTimeout(resumeT);
+        resumeT = setTimeout(startAuto, 2600);
+      });
+    }
+    /* só anima quando o hero está visível — economiza ciclos fora da dobra */
+    var heroIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { if (!hovering) startAuto(); }
+        else { stopAuto(); clearFocus(); }
+      });
+    }, { threshold: 0.25 });
+    heroIo.observe(title);
+  })();
 
   /* ---------- easter eggs ---------- */
   console.log('%c./devquest', 'color:#00ff88; font-size:22px; font-weight:bold;');
