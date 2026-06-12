@@ -41,7 +41,12 @@ Tudo implementado e funcionando:
 - Tela de perfil
 - Suite de testes (rewards, streak, levelup, achievements, hooks)
 
-**Próximo: Plano 4** — substituir os blocos coloridos do AvatarRenderer por sprites pixel art reais (LPC assets).
+**Sistema Visual v2 (sprites de IA) — EM ANDAMENTO**
+- Identidade: diorama isométrico noturno RGB (referência: assets/sprites/_reference/master-scene.png)
+- SceneRenderer substitui AvatarRenderer (mesma interface equippedMap); céu dinâmico por horário + clima real (Open-Meteo via useWeather)
+- Slot novo `window` (003_window_slot.sql — PENDENTE de aplicar no Supabase)
+- Sprites: usuário gera no Gemini (docs/superpowers/sprite-prompts.md) → assets/sprites/_inbox/ → tools/process_sprite.py → registrar em spriteAssets.ts (workflow: docs/superpowers/sprites-workflow.md)
+- Fase 2 pendente: customização de avatar (categoria AVATAR oculta na loja)
 
 ---
 
@@ -283,11 +288,6 @@ Arquivo: `.env.local` (está no `.gitignore`).
 
 ---
 
-## Próximos Passos (Plano 4)
+## Próximos Passos
 
-O Plano 4 ainda não foi escrito. O objetivo é:
-- Substituir blocos coloridos no `AvatarRenderer` por sprites pixel art reais (LPC)
-- Integrar assets via Supabase Storage ou bundled localmente
-- Manter a interface `equippedMap: Map<Slot, string>` do AvatarRenderer intacta
-
-Fora do escopo MVP: social/leaderboards, notificações push, modo offline, integrações GitHub.
+Sistema Visual v2 em andamento — ver spec docs/superpowers/specs/2026-06-10-visual-system-v2-design.md e workflow docs/superpowers/sprites-workflow.md. Próximos sub-projetos: polimento UX/UI, novas mecânicas. Fora do escopo MVP: social/leaderboards, notificações push, modo offline, integrações GitHub.
