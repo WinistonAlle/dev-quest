@@ -7,6 +7,14 @@ jest.mock('@/lib/hooks/useWeather', () => ({
 }));
 
 describe('SceneRenderer', () => {
+  it('integra com buildEquippedMap (asset_key, não item_id)', async () => {
+    const { buildEquippedMap } = require('@/lib/hooks/useEquipped');
+    const map = buildEquippedMap([{ slot: 'chair', items: { asset_key: 'chair_gamer' } }]);
+    const { queryByText } = await render(<SceneRenderer equippedMap={map} />);
+    // chair_gamer tem sprite registrado → não deve cair no fallback de texto
+    expect(queryByText('chair_gamer')).toBeNull();
+  });
+
   it('renderiza fallback (asset_key em texto) para item sem sprite', async () => {
     const equipped = new Map<Slot, string>([['desk', 'desk_basic']]);
     const { getByText } = await render(<SceneRenderer equippedMap={equipped} />);

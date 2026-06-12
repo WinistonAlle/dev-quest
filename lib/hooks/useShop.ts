@@ -41,7 +41,7 @@ export function useShop(userId: string | undefined): UseShopReturn {
     const [itemsRes, userItemsRes, equippedRes] = await Promise.all([
       supabase.from('items').select('*').order('slot').order('sort_order'),
       supabase.from('user_items').select('item_id').eq('user_id', userId),
-      supabase.from('equipped_items').select('slot, item_id').eq('user_id', userId),
+      supabase.from('equipped_items').select('slot, items(asset_key)').eq('user_id', userId),
     ]);
 
     if (itemsRes.error) {
@@ -52,7 +52,7 @@ export function useShop(userId: string | undefined): UseShopReturn {
 
     setItems((itemsRes.data ?? []) as Item[]);
     setUserItemIds(buildUserItemIds((userItemsRes.data ?? []) as { item_id: string }[]));
-    setEquippedMap(buildEquippedMap((equippedRes.data ?? []) as { slot: Slot; item_id: string }[]));
+    setEquippedMap(buildEquippedMap((equippedRes.data ?? []) as unknown as Parameters<typeof buildEquippedMap>[0]));
     setLoading(false);
   }, [userId]);
 
@@ -101,8 +101,8 @@ export function useShop(userId: string | undefined): UseShopReturn {
         .from('equipped_items')
         .upsert({ user_id: userId, slot: item.slot, item_id: item.id });
       const { data } = await supabase
-        .from('equipped_items').select('slot, item_id').eq('user_id', userId);
-      setEquippedMap(buildEquippedMap((data ?? []) as { slot: Slot; item_id: string }[]));
+        .from('equipped_items').select('slot, items(asset_key)').eq('user_id', userId);
+      setEquippedMap(buildEquippedMap((data ?? []) as unknown as Parameters<typeof buildEquippedMap>[0]));
     },
     [userId],
   );

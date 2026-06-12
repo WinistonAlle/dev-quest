@@ -2,12 +2,14 @@ import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { Slot } from '@/lib/game/types';
 
-type EquippedRow = { slot: Slot; item_id: string };
+type EquippedRow = { slot: Slot; items: { asset_key: string } | { asset_key: string }[] | null };
 
 export function buildEquippedMap(rows: EquippedRow[]): Map<Slot, string> {
   const map = new Map<Slot, string>();
   for (const row of rows) {
-    map.set(row.slot, row.item_id);
+    const joined = row.items;
+    const assetKey = Array.isArray(joined) ? joined[0]?.asset_key : joined?.asset_key;
+    if (assetKey) map.set(row.slot, assetKey);
   }
   return map;
 }
@@ -29,7 +31,7 @@ export function useEquipped(userId: string | undefined): UseEquippedReturn {
     }
     const { data, error } = await supabase
       .from('equipped_items')
-      .select('slot, item_id')
+      .select('slot, items(asset_key)')
       .eq('user_id', userId);
 
     if (error) {
@@ -37,7 +39,7 @@ export function useEquipped(userId: string | undefined): UseEquippedReturn {
       return;
     }
 
-    setEquippedMap(buildEquippedMap((data ?? []) as EquippedRow[]));
+    setEquippedMap(buildEquippedMap((data ?? []) as unknown as EquippedRow[]));
     setLoading(false);
   }, [userId]);
 

@@ -131,7 +131,7 @@ export default function ShopScreen() {
         }
         renderItem={({ item }) => {
           const owned = userItemIds.has(item.id);
-          const equipped = equippedMap.get(item.slot) === item.id;
+          const equipped = equippedMap.get(item.slot) === item.asset_key;
           const plusLocked = item.is_plus && !(profile?.is_plus);
           const levelLocked = profile ? level < item.required_level : true;
           return (
