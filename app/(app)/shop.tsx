@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { View, ScrollView, TouchableOpacity, FlatList, ActivityIndicator, Image } from 'react-native';
 import { showAlert, showConfirm } from '@/lib/ui/dialogs';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useProfile } from '@/lib/hooks/useProfile';
 import { useShop } from '@/lib/hooks/useShop';
 import { PixelText } from '@/components/ui/PixelText';
+import { getSprite } from '@/lib/game/spriteAssets';
 import type { Item, Slot } from '@/lib/game/types';
 
 type Category = 'ALL' | 'SETUP';
@@ -135,7 +136,11 @@ export default function ShopScreen() {
           const levelLocked = profile ? level < item.required_level : true;
           return (
             <View style={{ flex: 1, backgroundColor: '#16213e', borderWidth: 2, borderColor: equipped ? '#ffd700' : '#0f3460', padding: 10, gap: 6, opacity: plusLocked ? 0.6 : 1 }}>
-              <PixelText size="xs" style={{ color: '#e0e0e0' }}>{item.asset_key}</PixelText>
+              {getSprite(item.asset_key) ? (
+                <Image source={getSprite(item.asset_key)!} style={{ width: 56, height: 56, alignSelf: 'center' }} resizeMode="contain" />
+              ) : (
+                <PixelText size="xs" style={{ color: '#e0e0e0' }}>{item.asset_key}</PixelText>
+              )}
               <PixelText size="xs" style={{ color: '#ffd700' }}>{item.price_coins === 0 ? 'GRATIS' : `${item.price_coins}c`}</PixelText>
               {item.required_level > 1 && (
                 <PixelText size="xs" style={{ color: levelLocked ? '#e94560' : '#888888' }}>LVL {item.required_level}</PixelText>
