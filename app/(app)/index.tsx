@@ -7,7 +7,7 @@ import { useProfile } from '@/lib/hooks/useProfile';
 import { useHabits } from '@/lib/hooks/useHabits';
 import { useEquipped } from '@/lib/hooks/useEquipped';
 import { StatsBar } from '@/components/game/StatsBar';
-import { AvatarRenderer } from '@/components/avatar/AvatarRenderer';
+import { SceneRenderer } from '@/components/scene/SceneRenderer';
 import { RewardToast } from '@/components/game/RewardToast';
 import { PixelText } from '@/components/ui/PixelText';
 import type { RewardResult } from '@/lib/game/types';
@@ -66,7 +66,7 @@ export default function HomeScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
         {/* Avatar section */}
         <View style={{ alignItems: 'center', paddingVertical: 24 }}>
-          <AvatarRenderer equippedMap={equippedMap} size="md" />
+          <SceneRenderer equippedMap={equippedMap} size="md" />
           <PixelText size="xs" style={{ color: '#666666', marginTop: 12 }}>SEU DEV SETUP</PixelText>
         </View>
 
