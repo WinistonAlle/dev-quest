@@ -260,12 +260,25 @@ h1.focusing .fw.on.ac-au { text-shadow: 0 0 40px rgba(255,215,0,.45); }
 
 /* ============ cubo XP (CSS 3D) ============ */
 .hero-vis { position: relative; }
-.cube-zone {
+.cube-home {
   --cz: 56px;
   position: absolute; top: -64px; right: 28px;
   width: calc(var(--cz) * 2); height: calc(var(--cz) * 2);
-  z-index: 5; perspective: 760px;
+  z-index: 5;
   pointer-events: none;
+}
+.cube-zone {
+  --cz: 56px;
+  position: absolute; inset: 0;
+  perspective: 760px;
+  pointer-events: none;
+}
+/* modo companheiro: viaja fixo pela página, posicionado via transform no rAF */
+.cube-zone.fly {
+  position: fixed; top: 0; left: 0;
+  width: calc(var(--cz) * 2); height: calc(var(--cz) * 2);
+  transform-origin: 0 0;
+  z-index: 40;
 }
 .cube-float { position: absolute; inset: 0; animation: cubeFloat 5.2s ease-in-out infinite; will-change: transform; }
 @keyframes cubeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
@@ -532,7 +545,8 @@ footer {
 /* responsivo */
 @media (max-width: 920px) {
   .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 64px; gap: 44px; }
-  .cube-zone { --cz: 34px; top: -40px; right: 12px; }
+  .cube-home { --cz: 34px; top: -40px; right: 12px; }
+  .cube-zone { --cz: 34px; }
   .face { font-size: 13px; border-width: 1px; }
   .cube-shadow { bottom: -26px; height: 10px; }
   .quests { grid-template-columns: 1fr; }
@@ -597,18 +611,20 @@ footer {
   </div>
 
   <div class="hero-vis">
-    <div class="cube-zone" aria-hidden="true">
-      <div class="cube-float">
-        <div class="cube" id="cube">
-          <div class="face f-front">XP</div>
-          <div class="face f-back">DQ</div>
-          <div class="face f-right">$</div>
-          <div class="face f-left">▲</div>
-          <div class="face f-top">+</div>
-          <div class="face f-bottom">{ }</div>
+    <div class="cube-home" aria-hidden="true">
+      <div class="cube-zone">
+        <div class="cube-float">
+          <div class="cube" id="cube">
+            <div class="face f-front">XP</div>
+            <div class="face f-back">DQ</div>
+            <div class="face f-right">$</div>
+            <div class="face f-left">▲</div>
+            <div class="face f-top">+</div>
+            <div class="face f-bottom">{ }</div>
+          </div>
         </div>
+        <div class="cube-shadow"></div>
       </div>
-      <div class="cube-shadow"></div>
     </div>
     <div class="term" role="img" aria-label="Demonstração do devquest no terminal: completar um hábito gera moedas, XP e mantém o streak">
       <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>bash — ~/devquest</span></div>
@@ -1034,6 +1050,7 @@ footer {
 
   /* ---------- scroll suavizado (lerp) — valor compartilhado ---------- */
   var smooth = { y: 0, target: 0, subs: [] };
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__dqSmooth = smooth;
   if (!reduced) {
     (function () {
       var ticking = true;
@@ -1050,18 +1067,51 @@ footer {
     })();
   }
 
-  /* ---------- cubo XP: rotação por scroll + base isométrica ---------- */
+  /* ---------- cubo XP: companheiro de rolagem ----------
+     No hero fica no poleiro; ao rolar, decola (lerp da âncora real para
+     o trilho fixo na margem direita) e desce a tela junto com o progresso
+     da página, girando o tempo todo. Mobile: fica no hero (só o float CSS). */
   (function () {
     var cube = document.getElementById('cube');
-    if (!cube || reduced) return;
+    var zone = document.querySelector('.cube-zone');
+    var home = document.querySelector('.cube-home');
+    if (!cube || !zone || !home || reduced) return;
     var wideQ = window.matchMedia('(min-width: 920px)');
+    function ease(t) { return t * t * (3 - 2 * t); }
+
     smooth.subs.push(function (y) {
-      /* mobile: só o float em CSS — versão simplificada */
-      if (!wideQ.matches) { if (cube.style.transform) cube.style.transform = ''; return; }
-      var rx = -18 + y * -0.035;
-      var ry = 32 + y * 0.11;
-      var sc = Math.max(0.82, 1 - y * 0.00045);
-      cube.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+      if (!wideQ.matches) {
+        cube.style.transform = '';
+        zone.classList.remove('fly');
+        zone.style.transform = '';
+        return;
+      }
+      /* rotação contínua pela página inteira */
+      var rx = -18 - y * 0.02;
+      var ry = 32 + y * 0.085;
+      cube.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+
+      var vh = window.innerHeight;
+      var t = ease(Math.min(1, Math.max(0, (y - vh * 0.32) / (vh * 0.6))));
+      if (t <= 0) {
+        zone.classList.remove('fly');
+        zone.style.transform = '';
+        /* pousa de volta no poleiro do hero */
+        if (zone.parentNode !== home) home.appendChild(zone);
+        return;
+      }
+      /* decola: sai do hero (que tem transform de parallax — quebraria o fixed) */
+      if (zone.parentNode !== document.body) document.body.appendChild(zone);
+      zone.classList.add('fly');
+      var hr = home.getBoundingClientRect();
+      var doc = document.documentElement.scrollHeight - vh;
+      var p = doc > 0 ? Math.min(1, Math.max(0, y / doc)) : 0;
+      var sc = 1 - 0.36 * t;
+      var tx = window.innerWidth - hr.width * sc - 26;
+      var ty = vh * (0.12 + 0.7 * p);
+      var x = hr.left + (tx - hr.left) * t;
+      var yy = hr.top + (ty - hr.top) * t;
+      zone.style.transform = 'translate(' + x.toFixed(1) + 'px,' + yy.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
     });
   })();
 
