@@ -7,7 +7,7 @@
 <meta name="description" content="O habit tracker gamificado para devs. Complete hábitos, ganhe moedas e XP, evolua seu setup — numa sala que mostra o clima real da sua cidade.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #0d0e16;
@@ -24,6 +24,7 @@
   --red: #e94560;
   --cyan: #00e5ff;
   --display: 'Bricolage Grotesque', sans-serif;
+  --pixel: 'Press Start 2P', 'Courier New', monospace;
   --serif: 'Instrument Serif', serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 }
@@ -77,12 +78,14 @@ a { color: inherit; }
 .eyebrow b { color: var(--green); font-weight: 500; }
 
 h2.display {
-  font-size: clamp(36px, 5.4vw, 64px);
-  font-weight: 800; line-height: 1.02;
-  letter-spacing: -.03em;
+  font-family: var(--pixel);
+  font-size: clamp(17px, 2.6vw, 28px);
+  font-weight: 400; line-height: 1.6;
+  letter-spacing: 0;
   margin-bottom: 18px;
 }
-h2.display .it { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+h2.display .it { color: var(--green); text-shadow: 0 0 24px rgba(0,255,136,.4); }
+h2.display .it.au2 { color: var(--gold); text-shadow: 0 0 24px rgba(255,215,0,.3); }
 .lede { color: var(--muted); font-size: 17.5px; max-width: 540px; font-weight: 300; }
 .lede strong { color: var(--ink); font-weight: 500; }
 
@@ -164,22 +167,21 @@ nav {
 }
 .boot .ps { color: var(--green); }
 h1 {
-  font-size: clamp(46px, 7.4vw, 88px);
-  font-weight: 800;
-  line-height: .98;
-  letter-spacing: -.045em;
+  font-family: var(--pixel);
+  font-size: clamp(24px, 3.9vw, 46px);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
   margin-bottom: 26px;
+  text-transform: none;
 }
 h1 .ac-g {
-  font-family: var(--serif); font-style: italic; font-weight: 400;
   color: var(--green);
-  letter-spacing: -.015em;
-  text-shadow: 0 0 28px rgba(0,255,136,.35);
+  text-shadow: 0 0 28px rgba(0,255,136,.4), 3px 3px 0 rgba(0,255,136,.18);
 }
 h1 .ac-au {
-  font-family: var(--serif); font-style: italic; font-weight: 400;
   color: var(--gold);
-  letter-spacing: -.015em;
+  text-shadow: 0 0 28px rgba(255,215,0,.32), 3px 3px 0 rgba(255,215,0,.16);
 }
 
 /* foco dinâmico: palavra em primeiro plano, irmãs recuam com blur */
@@ -217,8 +219,8 @@ h1.focusing .fw.on.ac-au { text-shadow: 0 0 40px rgba(255,215,0,.45); }
   padding: 18px 28px 0 0; margin-right: 28px;
 }
 .proof b {
-  display: block; font-family: var(--display); font-weight: 800;
-  font-size: 24px; letter-spacing: -.02em; color: var(--ink);
+  display: block; font-family: var(--pixel); font-weight: 400;
+  font-size: 17px; line-height: 1.5; color: var(--ink);
 }
 .proof b.g2 { color: var(--green); }
 .proof span { font-family: var(--mono); font-size: 11px; color: var(--faint); letter-spacing: .08em; text-transform: uppercase; }
@@ -278,8 +280,8 @@ h1.focusing .fw.on.ac-au { text-shadow: 0 0 40px rgba(255,215,0,.45); }
 section.block { padding: 110px 0; }
 .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 54px; }
 .sec-num {
-  font-family: var(--serif); font-style: italic;
-  font-size: clamp(56px, 7vw, 96px); line-height: .8;
+  font-family: var(--pixel);
+  font-size: clamp(34px, 4.6vw, 60px); line-height: 1;
   color: transparent;
   -webkit-text-stroke: 1px var(--line);
   user-select: none;
@@ -371,8 +373,8 @@ section.block { padding: 110px 0; }
 }
 .step:hover { border-color: rgba(0,255,136,.35); }
 .step-n {
-  font-family: var(--serif); font-style: italic;
-  font-size: 56px; line-height: 1; color: transparent;
+  font-family: var(--pixel);
+  font-size: 26px; line-height: 1; color: transparent;
   -webkit-text-stroke: 1px var(--green);
   opacity: .85;
 }
@@ -580,8 +582,8 @@ footer {
     <div class="sec-head">
       <div>
         <p class="eyebrow io">devquest <b>--features</b></p>
-        <h2 class="display io d1">Gamificação <span class="it">de verdade</span>,<br>não checkbox com confete.</h2>
-        <p class="lede io d2">Cada mecânica existe pra uma coisa só: fazer você voltar amanhã.</p>
+        <h2 class="display io d1">Gamificação <span class="it">de verdade</span>.</h2>
+        <p class="lede io d2">Nada de checkbox com confete — cada mecânica existe pra uma coisa só: fazer você voltar amanhã.</p>
       </div>
       <div class="sec-num io d2" aria-hidden="true">01</div>
     </div>
@@ -646,21 +648,21 @@ footer {
     </div>
     <div class="steps">
       <div class="step io" data-cmd="devquest add &quot;estudar rust&quot; --daily --hard">
-        <div class="step-n" aria-hidden="true">um</div>
+        <div class="step-n" aria-hidden="true">01</div>
         <div>
           <div class="cmd"><span class="prompt">$</span> <span class="t"></span></div>
           <div class="out"><span class="ok">✔</span> hábito criado · recompensa: <span class="au">40 coins · 60 xp</span></div>
         </div>
       </div>
       <div class="step io" data-cmd="devquest done estudar-rust">
-        <div class="step-n" aria-hidden="true">dois</div>
+        <div class="step-n" aria-hidden="true">02</div>
         <div>
           <div class="cmd"><span class="prompt">$</span> <span class="t"></span></div>
           <div class="out"><span class="ok">✔</span> concluído! <span class="au">+60 coins +90 xp</span>  <span class="rd">🔥 streak 7 — bônus +50% aplicado</span></div>
         </div>
       </div>
       <div class="step io" data-cmd="devquest shop buy monitor-ultrawide">
-        <div class="step-n" aria-hidden="true">três</div>
+        <div class="step-n" aria-hidden="true">03</div>
         <div>
           <div class="cmd"><span class="prompt">$</span> <span class="t"></span></div>
           <div class="out"><span class="ok">✔</span> equipado! seu dev agora coda num <span class="cy">ultrawide curvo</span> · conquista <span class="au">setup_master</span> 🏆</div>
@@ -675,7 +677,7 @@ footer {
     <div class="sec-head">
       <div>
         <p class="eyebrow io">git log <b>--testimonials</b></p>
-        <h2 class="display io d1">Quem já está commitando<br><span class="it">disciplina</span> todo dia.</h2>
+        <h2 class="display io d1">Devs commitando<br><span class="it au2">disciplina</span>.</h2>
       </div>
       <div class="sec-num io d2" aria-hidden="true">03</div>
     </div>
