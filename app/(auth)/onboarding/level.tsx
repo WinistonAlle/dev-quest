@@ -40,12 +40,12 @@ export default function LevelScreen() {
             style={{
               paddingHorizontal: 16,
               paddingVertical: 16,
-              borderWidth: 2,
-              borderColor: selected === level.key ? '#ffd700' : '#e0e0e0',
-              backgroundColor: selected === level.key ? '#0f3460' : '#16213e',
+              borderWidth: 1,
+              borderColor: selected === level.key ? '#00ff88' : '#232742',
+              backgroundColor: selected === level.key ? '#0c2418' : '#10162e',
             }}
           >
-            <PixelText size="xs" style={{ color: selected === level.key ? '#ffd700' : '#e0e0e0' }}>
+            <PixelText size="xs" style={{ color: selected === level.key ? '#00ff88' : '#e0e0e0' }}>
               {selected === level.key ? '> ' : '  '}{level.label}
             </PixelText>
             <PixelText size="xs" style={{ color: '#666666', marginTop: 4 }}>

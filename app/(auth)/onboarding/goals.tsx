@@ -52,12 +52,12 @@ export default function GoalsScreen() {
             style={{
               paddingHorizontal: 16,
               paddingVertical: 16,
-              borderWidth: 2,
-              borderColor: selected.includes(goal.key) ? '#ffd700' : '#e0e0e0',
-              backgroundColor: selected.includes(goal.key) ? '#0f3460' : '#16213e',
+              borderWidth: 1,
+              borderColor: selected.includes(goal.key) ? '#00ff88' : '#232742',
+              backgroundColor: selected.includes(goal.key) ? '#0c2418' : '#10162e',
             }}
           >
-            <PixelText size="xs" style={{ color: selected.includes(goal.key) ? '#ffd700' : '#e0e0e0' }}>
+            <PixelText size="xs" style={{ color: selected.includes(goal.key) ? '#00ff88' : '#e0e0e0' }}>
               {selected.includes(goal.key) ? '> ' : '  '}{goal.label}
             </PixelText>
           </TouchableOpacity>

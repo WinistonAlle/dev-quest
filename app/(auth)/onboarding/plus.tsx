@@ -45,7 +45,7 @@ export default function PlusScreen() {
       return;
     }
     onboardingStore.reset();
-    router.replace('/(app)');
+    router.replace('/(app)/home');
   }
 
   return (
@@ -70,7 +70,7 @@ export default function PlusScreen() {
 
       <View
         style={{
-          backgroundColor: '#16213e',
+          backgroundColor: '#10162e',
           borderWidth: 2,
           borderColor: '#ffd700',
           padding: 16,
@@ -93,7 +93,6 @@ export default function PlusScreen() {
         label={loading ? 'SALVANDO...' : 'COMECAR GRATIS >'}
         onPress={saveAndStart}
         disabled={loading}
-        variant="secondary"
       />
     </ScrollView>
   );

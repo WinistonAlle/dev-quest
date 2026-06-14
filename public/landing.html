@@ -607,8 +607,8 @@ footer {
       <a class="lk" href="#features"><i>01</i>features</a>
       <a class="lk" href="#how"><i>02</i>como funciona</a>
       <a class="lk" href="#devs"><i>03</i>devs</a>
-      <a href="#waitlist" class="btn btn-ghost" id="loginBtn" style="padding: 10px 18px; font-size: 12.5px;">fazer login</a>
-      <a href="#waitlist" class="btn" style="padding: 10px 20px; font-size: 12.5px;">criar conta <span class="ar">→</span></a>
+      <a href="/login" class="btn btn-ghost" style="padding: 10px 18px; font-size: 12.5px;">fazer login</a>
+      <a href="/register" class="btn" style="padding: 10px 20px; font-size: 12.5px;">criar conta <span class="ar">→</span></a>
     </div>
   </div>
 </nav>
@@ -619,7 +619,7 @@ footer {
     <h1 id="heroTitle"><span class="fw">Hábitos</span> <span class="fw">viram</span> <span class="fw ac-g">XP.</span><br><span class="fw">Progresso</span> <span class="fw">vira</span> <span class="fw ac-au">pixels.</span></h1>
     <p class="lede">O habit tracker que fala a sua língua: complete hábitos, ganhe <strong>moedas e XP</strong> e evolua <strong>o setup do seu personagem</strong> a cada dia de disciplina.</p>
     <div class="hero-cta" style="margin-top: 38px;">
-      <a class="btn" href="#waitlist">começar grátis <span class="ar">→</span></a>
+      <a class="btn" href="/register">começar grátis <span class="ar">→</span></a>
     </div>
     <div class="hero-proof">
       <div class="proof"><b class="g2">+50%</b><span>bônus de streak</span></div>
@@ -1260,14 +1260,6 @@ footer {
     }, { threshold: 0.25 });
     heroIo.observe(title);
   })();
-
-  /* ---------- login: aponta pra waitlist enquanto o app não abre ---------- */
-  var loginBtn = document.getElementById('loginBtn');
-  if (loginBtn) {
-    loginBtn.addEventListener('click', function () {
-      toast('login', 'disponível no lançamento — garante teu lugar na waitlist 👇');
-    });
-  }
 
   /* ---------- easter eggs ---------- */
   console.log('%c./devquest', 'color:#00ff88; font-size:22px; font-weight:bold;');

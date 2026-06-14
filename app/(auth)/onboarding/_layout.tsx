@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 export default function OnboardingLayout() {
   return (
-    <View style={{ flex: 1, backgroundColor: '#1a1a2e' }}>
+    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
       <Slot />
     </View>
   );

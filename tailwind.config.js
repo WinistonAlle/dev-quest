@@ -4,9 +4,9 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'pixel-bg': '#1a1a2e',
-        'pixel-surface': '#16213e',
-        'pixel-primary': '#0f3460',
+        'pixel-bg': '#0d0e16',
+        'pixel-surface': '#10162e',
+        'pixel-primary': '#232742',
         'pixel-accent': '#e94560',
         'pixel-gold': '#ffd700',
         'pixel-green': '#00ff88',

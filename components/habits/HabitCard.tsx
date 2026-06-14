@@ -16,9 +16,9 @@ export function HabitCard({ habit, isCompletedToday, onComplete, onDelete }: Hab
   return (
     <View
       style={{
-        backgroundColor: '#16213e',
+        backgroundColor: '#10162e',
         borderWidth: 2,
-        borderColor: isCompletedToday ? '#00ff88' : '#0f3460',
+        borderColor: isCompletedToday ? '#00ff88' : '#232742',
         padding: 12,
         marginBottom: 8,
         flexDirection: 'row',
@@ -40,7 +40,7 @@ export function HabitCard({ habit, isCompletedToday, onComplete, onDelete }: Hab
         }}
       >
         {isCompletedToday && (
-          <PixelText size="xs" style={{ color: '#1a1a2e' }}>v</PixelText>
+          <PixelText size="xs" style={{ color: '#0d0e16' }}>v</PixelText>
         )}
       </TouchableOpacity>
 

@@ -36,7 +36,7 @@ export default function ProfileScreen() {
 
   if (loading || !profile) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#1a1a2e', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator color="#ffd700" />
       </View>
     );
@@ -46,9 +46,9 @@ export default function ProfileScreen() {
   const totalAchievements = catalog.length;
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#1a1a2e' }}>
+    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
       {/* Header */}
-      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#16213e', borderBottomWidth: 2, borderBottomColor: '#0f3460', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#10162e', borderBottomWidth: 2, borderBottomColor: '#232742', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <TouchableOpacity onPress={() => router.back()} style={{ padding: 4 }}>
           <PixelText size="xs" style={{ color: '#888888' }}>&lt;</PixelText>
         </TouchableOpacity>
@@ -63,9 +63,9 @@ export default function ProfileScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 32 }}>
 
         {/* Level + XP card */}
-        <View style={{ backgroundColor: '#16213e', borderWidth: 2, borderColor: '#0f3460', padding: 16, gap: 12 }}>
+        <View style={{ backgroundColor: '#10162e', borderWidth: 2, borderColor: '#232742', padding: 16, gap: 12 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View style={{ backgroundColor: '#0f3460', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 12, paddingVertical: 6 }}>
+            <View style={{ backgroundColor: '#232742', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 12, paddingVertical: 6 }}>
               <PixelText size="sm" style={{ color: '#ffd700' }}>LVL {level}</PixelText>
             </View>
             <PixelText size="xs" style={{ color: '#ffd700' }}>$ {profile.coins}</PixelText>
@@ -74,7 +74,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Streak stats */}
-        <View style={{ backgroundColor: '#16213e', borderWidth: 2, borderColor: '#0f3460', padding: 16, gap: 10 }}>
+        <View style={{ backgroundColor: '#10162e', borderWidth: 2, borderColor: '#232742', padding: 16, gap: 10 }}>
           <PixelText size="xs" style={{ color: '#888888', marginBottom: 4 }}>STREAKS</PixelText>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <PixelText size="xs" style={{ color: '#e0e0e0' }}>Streak atual</PixelText>
@@ -95,14 +95,14 @@ export default function ProfileScreen() {
         </View>
 
         {/* Achievements summary */}
-        <View style={{ backgroundColor: '#16213e', borderWidth: 2, borderColor: '#0f3460', padding: 16, gap: 8 }}>
+        <View style={{ backgroundColor: '#10162e', borderWidth: 2, borderColor: '#232742', padding: 16, gap: 8 }}>
           <PixelText size="xs" style={{ color: '#888888', marginBottom: 4 }}>CONQUISTAS</PixelText>
           <ProgressBar current={unlockedCount} max={totalAchievements} label={`${unlockedCount} / ${totalAchievements} desbloqueadas`} color="#ffd700" />
         </View>
 
         {/* Plus upgrade section */}
         {!profile.is_plus && (
-          <View style={{ backgroundColor: '#16213e', borderWidth: 2, borderColor: '#7c3aed', padding: 16, gap: 12 }}>
+          <View style={{ backgroundColor: '#10162e', borderWidth: 2, borderColor: '#7c3aed', padding: 16, gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <PixelText size="xs" style={{ color: '#c084fc' }}>DEV QUEST</PixelText>
               <View style={{ backgroundColor: '#7c3aed', paddingHorizontal: 6, paddingVertical: 2 }}>
@@ -132,7 +132,7 @@ export default function ProfileScreen() {
         )}
 
         {profile.is_plus && (
-          <View style={{ backgroundColor: '#16213e', borderWidth: 2, borderColor: '#7c3aed', padding: 16, alignItems: 'center', gap: 8 }}>
+          <View style={{ backgroundColor: '#10162e', borderWidth: 2, borderColor: '#7c3aed', padding: 16, alignItems: 'center', gap: 8 }}>
             <PixelText size="xs" style={{ color: '#c084fc' }}>MEMBRO PLUS ATIVO</PixelText>
             <PixelText size="xs" style={{ color: '#666666', textAlign: 'center', lineHeight: 16 }}>Todos os itens e recursos exclusivos estão disponíveis.</PixelText>
           </View>

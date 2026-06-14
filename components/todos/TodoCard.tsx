@@ -16,9 +16,9 @@ export function TodoCard({ todo, onComplete, onDelete }: TodoCardProps) {
   return (
     <View
       style={{
-        backgroundColor: '#16213e',
+        backgroundColor: '#10162e',
         borderWidth: 2,
-        borderColor: '#0f3460',
+        borderColor: '#232742',
         padding: 12,
         marginBottom: 8,
         flexDirection: 'row',
@@ -38,7 +38,7 @@ export function TodoCard({ todo, onComplete, onDelete }: TodoCardProps) {
           justifyContent: 'center',
         }}
       >
-        <PixelText size="xs" style={{ color: '#0f3460' }}>v</PixelText>
+        <PixelText size="xs" style={{ color: '#232742' }}>v</PixelText>
       </TouchableOpacity>
 
       <View style={{ flex: 1 }}>

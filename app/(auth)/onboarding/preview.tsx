@@ -16,9 +16,9 @@ export default function PreviewScreen() {
         style={{
           width: 256,
           height: 192,
-          backgroundColor: '#16213e',
-          borderWidth: 2,
-          borderColor: '#e0e0e0',
+          backgroundColor: '#10162e',
+          borderWidth: 1,
+          borderColor: '#232742',
           alignItems: 'center',
           justifyContent: 'center',
         }}

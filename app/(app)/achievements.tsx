@@ -9,7 +9,7 @@ export default function AchievementsScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#1a1a2e', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator color="#ffd700" />
       </View>
     );
@@ -20,8 +20,8 @@ export default function AchievementsScreen() {
   const ordered = [...unlocked, ...locked];
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#1a1a2e' }}>
-      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#16213e', borderBottomWidth: 2, borderBottomColor: '#0f3460', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
+      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#10162e', borderBottomWidth: 2, borderBottomColor: '#232742', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <PixelText size="sm" style={{ color: '#ffd700' }}>CONQUISTAS</PixelText>
         <PixelText size="xs" style={{ color: '#888888' }}>{unlocked.length}/{catalog.length}</PixelText>
       </View>
@@ -37,9 +37,9 @@ export default function AchievementsScreen() {
           return (
             <View style={{
               flex: 1,
-              backgroundColor: isUnlocked ? '#16213e' : '#0d0d1a',
+              backgroundColor: isUnlocked ? '#10162e' : '#0d0d1a',
               borderWidth: 2,
-              borderColor: isUnlocked ? '#ffd700' : '#1a1a2e',
+              borderColor: isUnlocked ? '#ffd700' : '#0d0e16',
               padding: 12,
               gap: 8,
               alignItems: 'center',
@@ -49,7 +49,7 @@ export default function AchievementsScreen() {
               <View style={{
                 width: 48,
                 height: 48,
-                backgroundColor: isUnlocked ? '#0f3460' : '#111111',
+                backgroundColor: isUnlocked ? '#232742' : '#111111',
                 borderWidth: 2,
                 borderColor: isUnlocked ? '#ffd700' : '#333333',
                 alignItems: 'center',

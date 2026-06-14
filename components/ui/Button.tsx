@@ -1,5 +1,6 @@
 import { TouchableOpacity, TouchableOpacityProps } from 'react-native';
 import { PixelText } from './PixelText';
+import { theme } from '@/lib/ui/theme';
 
 interface ButtonProps extends TouchableOpacityProps {
   label: string;
@@ -7,10 +8,10 @@ interface ButtonProps extends TouchableOpacityProps {
 }
 
 const variants = {
-  primary:   { backgroundColor: '#e94560', textColor: '#ffffff' },
-  secondary: { backgroundColor: '#16213e', textColor: '#e0e0e0' },
-  gold:      { backgroundColor: '#ffd700', textColor: '#1a1a2e' },
-};
+  primary:   { backgroundColor: theme.green, textColor: theme.greenInk, borderColor: theme.green, shadow: 'rgba(0,255,136,0.18)' },
+  secondary: { backgroundColor: 'transparent', textColor: theme.muted, borderColor: theme.line, shadow: null },
+  gold:      { backgroundColor: theme.gold, textColor: theme.bg, borderColor: theme.gold, shadow: 'rgba(255,215,0,0.18)' },
+} as const;
 
 export function Button({ label, variant = 'primary', style, disabled, ...props }: ButtonProps) {
   const v = variants[variant];
@@ -21,10 +22,11 @@ export function Button({ label, variant = 'primary', style, disabled, ...props }
           backgroundColor: v.backgroundColor,
           paddingHorizontal: 24,
           paddingVertical: 16,
-          borderWidth: 2,
-          borderColor: '#e0e0e0',
+          borderWidth: 1,
+          borderColor: v.borderColor,
           borderRadius: 0,
           opacity: disabled ? 0.5 : 1,
+          ...(v.shadow ? { boxShadow: `4px 4px 0px ${v.shadow}` } : {}),
         },
         style as any,
       ]}

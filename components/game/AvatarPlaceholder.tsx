@@ -14,15 +14,15 @@ export function AvatarPlaceholder({ size = 'md' }: AvatarPlaceholderProps) {
       style={{
         width: dim,
         height: dim,
-        backgroundColor: '#16213e',
+        backgroundColor: '#10162e',
         borderWidth: 2,
-        borderColor: '#0f3460',
+        borderColor: '#232742',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
       }}
     >
-      <PixelText size="xs" style={{ color: '#0f3460', textAlign: 'center', lineHeight: 16 }}>
+      <PixelText size="xs" style={{ color: '#232742', textAlign: 'center', lineHeight: 16 }}>
         [DEV]{'\n'}[SETUP]
       </PixelText>
       <PixelText size="xs" style={{ color: '#333', textAlign: 'center' }}>

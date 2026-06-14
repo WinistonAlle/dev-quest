@@ -67,7 +67,7 @@ export default function ShopScreen() {
 
   if (loading || profileLoading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#1a1a2e', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator color="#ffd700" />
       </View>
     );
@@ -75,41 +75,41 @@ export default function ShopScreen() {
 
   if (error) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#1a1a2e', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <PixelText size="xs" style={{ color: '#e94560', textAlign: 'center' }}>ERRO AO CARREGAR LOJA</PixelText>
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#1a1a2e' }}>
+    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
       {/* Header */}
-      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#16213e', borderBottomWidth: 2, borderBottomColor: '#0f3460', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#10162e', borderBottomWidth: 2, borderBottomColor: '#232742', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <PixelText size="sm" style={{ color: '#ffd700' }}>LOJA</PixelText>
         <PixelText size="xs" style={{ color: '#ffd700' }}>$ {profile?.coins ?? 0}</PixelText>
       </View>
 
       {/* Category tabs */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#16213e', borderBottomWidth: 2, borderBottomColor: '#0f3460', paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: '#10162e', borderBottomWidth: 2, borderBottomColor: '#232742', paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
         {(['ALL', 'SETUP'] as Category[]).map(cat => (
           <TouchableOpacity
             key={cat}
             onPress={() => handleCategoryPress(cat)}
-            style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: category === cat ? '#ffd700' : '#0f3460', borderWidth: 2, borderColor: category === cat ? '#ffd700' : '#333355' }}
+            style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: category === cat ? '#ffd700' : '#232742', borderWidth: 2, borderColor: category === cat ? '#ffd700' : '#333355' }}
           >
-            <PixelText size="xs" style={{ color: category === cat ? '#1a1a2e' : '#888888' }}>{cat}</PixelText>
+            <PixelText size="xs" style={{ color: category === cat ? '#0d0e16' : '#888888' }}>{cat}</PixelText>
           </TouchableOpacity>
         ))}
       </View>
 
       {/* Slot chips */}
       {chipSlots.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ backgroundColor: '#16213e', borderBottomWidth: 1, borderBottomColor: '#0f3460' }} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 6, gap: 6, flexDirection: 'row' }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ backgroundColor: '#10162e', borderBottomWidth: 1, borderBottomColor: '#232742' }} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 6, gap: 6, flexDirection: 'row' }}>
           {chipSlots.map(slot => (
             <TouchableOpacity
               key={slot}
               onPress={() => setSlotFilter(slotFilter === slot ? null : slot)}
-              style={{ paddingHorizontal: 10, paddingVertical: 4, backgroundColor: slotFilter === slot ? '#e94560' : '#0f3460', borderWidth: 1, borderColor: slotFilter === slot ? '#e94560' : '#333355' }}
+              style={{ paddingHorizontal: 10, paddingVertical: 4, backgroundColor: slotFilter === slot ? '#e94560' : '#232742', borderWidth: 1, borderColor: slotFilter === slot ? '#e94560' : '#333355' }}
             >
               <PixelText size="xs" style={{ color: slotFilter === slot ? '#ffffff' : '#888888' }}>{SLOT_LABEL[slot]}</PixelText>
             </TouchableOpacity>
@@ -135,7 +135,7 @@ export default function ShopScreen() {
           const plusLocked = item.is_plus && !(profile?.is_plus);
           const levelLocked = profile ? level < item.required_level : true;
           return (
-            <View style={{ flex: 1, backgroundColor: '#16213e', borderWidth: 2, borderColor: equipped ? '#ffd700' : '#0f3460', padding: 10, gap: 6, opacity: plusLocked ? 0.6 : 1 }}>
+            <View style={{ flex: 1, backgroundColor: '#10162e', borderWidth: 2, borderColor: equipped ? '#ffd700' : '#232742', padding: 10, gap: 6, opacity: plusLocked ? 0.6 : 1 }}>
               {getSprite(item.asset_key) ? (
                 <Image source={getSprite(item.asset_key)!} style={{ width: 56, height: 56, alignSelf: 'center' }} resizeMode="contain" />
               ) : (
@@ -150,14 +150,14 @@ export default function ShopScreen() {
               )}
               {equipped ? (
                 <View style={{ backgroundColor: '#ffd700', padding: 4, alignItems: 'center' }}>
-                  <PixelText size="xs" style={{ color: '#1a1a2e' }}>EQUIPADO</PixelText>
+                  <PixelText size="xs" style={{ color: '#0d0e16' }}>EQUIPADO</PixelText>
                 </View>
               ) : owned ? (
                 <TouchableOpacity onPress={() => equip(item)} style={{ backgroundColor: '#00ff88', padding: 4, alignItems: 'center' }}>
-                  <PixelText size="xs" style={{ color: '#1a1a2e' }}>EQUIPAR</PixelText>
+                  <PixelText size="xs" style={{ color: '#0d0e16' }}>EQUIPAR</PixelText>
                 </TouchableOpacity>
               ) : (
-                <TouchableOpacity onPress={() => handleBuy(item)} disabled={plusLocked || levelLocked} style={{ backgroundColor: plusLocked || levelLocked ? '#333355' : '#0f3460', padding: 4, alignItems: 'center', opacity: plusLocked || levelLocked ? 0.5 : 1 }}>
+                <TouchableOpacity onPress={() => handleBuy(item)} disabled={plusLocked || levelLocked} style={{ backgroundColor: plusLocked || levelLocked ? '#333355' : '#232742', padding: 4, alignItems: 'center', opacity: plusLocked || levelLocked ? 0.5 : 1 }}>
                   <PixelText size="xs" style={{ color: '#e0e0e0' }}>{plusLocked || levelLocked ? 'BLOQUEADO' : 'COMPRAR'}</PixelText>
                 </TouchableOpacity>
               )}

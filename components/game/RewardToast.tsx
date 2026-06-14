@@ -36,7 +36,7 @@ export function RewardToast({ reward, onDismiss }: RewardToastProps) {
       }}
       pointerEvents="none"
     >
-      <View style={{ backgroundColor: '#0f3460', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 16, paddingVertical: 10, gap: 4 }}>
+      <View style={{ backgroundColor: '#232742', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 16, paddingVertical: 10, gap: 4 }}>
         <PixelText size="xs" style={{ color: '#ffd700', textAlign: 'center' }}>
           +{reward.coins} COINS  +{reward.xp} XP
         </PixelText>

@@ -34,7 +34,7 @@ export function CreateTodoModal({ visible, onClose, onCreate }: CreateTodoModalP
   return (
     <Modal visible={visible} transparent animationType="slide">
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.7)' }}>
-        <View style={{ backgroundColor: '#1a1a2e', borderTopWidth: 2, borderColor: '#0f3460', padding: 24, gap: 16 }}>
+        <View style={{ backgroundColor: '#0d0e16', borderTopWidth: 2, borderColor: '#232742', padding: 24, gap: 16 }}>
           <PixelText size="sm" style={{ color: '#ffd700', marginBottom: 8 }}>NOVA TAREFA</PixelText>
 
           <TextInput
@@ -43,7 +43,7 @@ export function CreateTodoModal({ visible, onClose, onCreate }: CreateTodoModalP
             value={name}
             onChangeText={setName}
             style={{
-              backgroundColor: '#16213e',
+              backgroundColor: '#10162e',
               borderWidth: 1,
               borderColor: '#e0e0e0',
               paddingHorizontal: 16,
@@ -65,8 +65,8 @@ export function CreateTodoModal({ visible, onClose, onCreate }: CreateTodoModalP
                     flex: 1,
                     padding: 10,
                     borderWidth: 2,
-                    borderColor: difficulty === d.key ? d.color : '#0f3460',
-                    backgroundColor: difficulty === d.key ? '#0f3460' : '#16213e',
+                    borderColor: difficulty === d.key ? d.color : '#232742',
+                    backgroundColor: difficulty === d.key ? '#232742' : '#10162e',
                     alignItems: 'center',
                     gap: 4,
                   }}

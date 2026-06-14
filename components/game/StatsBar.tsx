@@ -12,10 +12,10 @@ interface StatsBarProps {
 
 export function StatsBar({ level, xpCurrent, xpRequired, coins, streak }: StatsBarProps) {
   return (
-    <View style={{ backgroundColor: '#16213e', borderBottomWidth: 2, borderColor: '#0f3460', padding: 12, gap: 8 }}>
+    <View style={{ backgroundColor: '#10162e', borderBottomWidth: 2, borderColor: '#232742', padding: 12, gap: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ backgroundColor: '#0f3460', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 8, paddingVertical: 4 }}>
+          <View style={{ backgroundColor: '#232742', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 8, paddingVertical: 4 }}>
             <PixelText size="xs" style={{ color: '#ffd700' }}>LVL {level}</PixelText>
           </View>
           <PixelText size="xs" style={{ color: '#ffd700' }}>$ {coins}</PixelText>

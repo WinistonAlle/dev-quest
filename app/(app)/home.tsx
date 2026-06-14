@@ -36,7 +36,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#1a1a2e' }}>
+    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
       <RewardToast reward={lastReward} onDismiss={() => setLastReward(null)} />
 
       {/* Header */}
@@ -85,9 +85,9 @@ export default function HomeScreen() {
                 <View
                   key={habit.id}
                   style={{
-                    backgroundColor: '#16213e',
+                    backgroundColor: '#10162e',
                     borderWidth: 2,
-                    borderColor: done ? '#00ff88' : '#0f3460',
+                    borderColor: done ? '#00ff88' : '#232742',
                     padding: 10,
                     marginBottom: 6,
                     flexDirection: 'row',
@@ -108,7 +108,7 @@ export default function HomeScreen() {
                       justifyContent: 'center',
                     }}
                   >
-                    {done && <PixelText size="xs" style={{ color: '#1a1a2e' }}>v</PixelText>}
+                    {done && <PixelText size="xs" style={{ color: '#0d0e16' }}>v</PixelText>}
                   </TouchableOpacity>
                   <PixelText size="xs" style={{ color: done ? '#888888' : '#e0e0e0', flex: 1 }}>
                     {habit.name}
@@ -125,7 +125,7 @@ export default function HomeScreen() {
             onPress={() => router.push('/(app)/habits')}
             style={{ marginTop: 8, alignItems: 'center', padding: 12 }}
           >
-            <PixelText size="xs" style={{ color: '#0f3460' }}>VER TODOS OS HABITOS &gt;</PixelText>
+            <PixelText size="xs" style={{ color: '#232742' }}>VER TODOS OS HABITOS &gt;</PixelText>
           </TouchableOpacity>
         </View>
       </ScrollView>

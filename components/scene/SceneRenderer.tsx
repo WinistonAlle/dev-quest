@@ -45,7 +45,7 @@ export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) 
         height: dim,
         backgroundColor: '#10162e',
         borderWidth: 2,
-        borderColor: '#0f3460',
+        borderColor: '#232742',
         overflow: 'hidden',
         position: 'relative',
       }}
@@ -113,7 +113,7 @@ export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) 
 
       {equippedMap.size === 0 && (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <PixelText size="xs" style={{ color: '#0f3460', textAlign: 'center', lineHeight: 16 }}>
+          <PixelText size="xs" style={{ color: '#232742', textAlign: 'center', lineHeight: 16 }}>
             [DEV]{'\n'}[SETUP]
           </PixelText>
           <PixelText size="xs" style={{ color: '#333333', marginTop: 4 }}>IR A LOJA</PixelText>

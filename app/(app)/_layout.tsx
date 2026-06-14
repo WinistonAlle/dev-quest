@@ -9,8 +9,8 @@ export default function AppLayout() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a1a2e' }}>
-        <ActivityIndicator color="#ffd700" />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0d0e16' }}>
+        <ActivityIndicator color="#00ff88" />
       </View>
     );
   }
@@ -24,13 +24,13 @@ export default function AppLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#16213e',
-          borderTopColor: '#0f3460',
+          backgroundColor: '#10162e',
+          borderTopColor: '#232742',
           borderTopWidth: 2,
           height: 60,
         },
-        tabBarActiveTintColor: '#ffd700',
-        tabBarInactiveTintColor: '#888888',
+        tabBarActiveTintColor: '#00ff88',
+        tabBarInactiveTintColor: '#4d5470',
         tabBarLabelStyle: {
           fontFamily: 'PressStart2P_400Regular',
           fontSize: 7,
@@ -39,7 +39,7 @@ export default function AppLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="home"
         options={{
           title: 'HOME',
           tabBarIcon: ({ color }) => <Ionicons name="home" size={20} color={color} />,

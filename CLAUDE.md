@@ -81,9 +81,10 @@ dev-quest/
 │   │       ├── level.tsx        # Passo 2: nível dev
 │   │       ├── preview.tsx      # Passo 3: preview do personagem
 │   │       └── plus.tsx         # Passo 4: funil Plus + salvar no Supabase
+│   ├── index.tsx                # Raiz: logado → /home; deslogado web → public/landing.html; nativo → /login
 │   └── (app)/
 │       ├── _layout.tsx          # Tabs: HOME | HABITS | TASKS | LOJA | FEITOS
-│       ├── index.tsx            # Home — AvatarRenderer + StatsBar + hábitos do dia
+│       ├── home.tsx             # Home (rota /(app)/home) — SceneRenderer + StatsBar + hábitos do dia
 │       ├── habits.tsx           # Lista de hábitos
 │       ├── todos.tsx            # Lista de to-dos
 │       ├── shop.tsx             # Loja de itens
@@ -177,19 +178,24 @@ npx jest --config jest.game.config.js --verbose
 
 ---
 
-## Paleta de Cores (NativeWind / Tailwind)
+## Paleta de Cores — tema "./devquest" (2026-06-12)
+
+Fonte de verdade: `lib/ui/theme.ts` (mesma estética da landing `public/landing.html` — terminal/hacker).
 
 ```js
-'pixel-bg':      '#1a1a2e'  // fundo principal
-'pixel-surface': '#16213e'  // cards, modals
-'pixel-primary': '#0f3460'  // botões primários, selecionados
-'pixel-accent':  '#e94560'  // destaque vermelho
-'pixel-gold':    '#ffd700'  // moedas, XP, destaques dourados
-'pixel-green':   '#00ff88'  // streak ativo, confirmações
-'pixel-text':    '#e0e0e0'  // texto padrão
+bg: '#0d0e16'      // fundo principal (navy profundo)
+panel: '#10162e'   // cards, surfaces
+raise: '#151728'   // barras/headers de painel
+field: '#0a0c20'   // inputs
+line: '#232742'    // bordas
+green: '#00ff88'   // cor de AÇÃO (botões primários, seleção, tab ativa)
+gold: '#ffd700'    // recompensa (moedas, XP, Plus)
+red: '#e94560'     // streak/erros
+ink: '#eceadf'     // texto de destaque
+muted: '#8b93ad'   // texto secundário
 ```
 
-Fonte pixel: `PressStart2P_400Regular` via `@expo-google-fonts/press-start-2p`.
+Fontes: `PressStart2P_400Regular` (títulos pixel) + `JetBrainsMono_400Regular` (labels/terminal, via `@expo-google-fonts/jetbrains-mono`). Componente de moldura: `components/ui/TerminalCard.tsx`. Os hexes antigos (#1a1a2e/#16213e/#0f3460) foram varridos do código.
 
 ---
 

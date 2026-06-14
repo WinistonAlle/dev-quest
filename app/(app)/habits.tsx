@@ -44,21 +44,21 @@ export default function HabitsScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#1a1a2e', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center' }}>
         <PixelText size="xs" style={{ color: '#ffd700' }}>CARREGANDO...</PixelText>
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#1a1a2e' }}>
+    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
       <RewardToast reward={lastReward} onDismiss={() => setLastReward(null)} />
 
       <View style={{ paddingHorizontal: 16, paddingTop: 48, paddingBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <PixelText size="sm" style={{ color: '#ffd700' }}>HABITOS</PixelText>
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
-          style={{ backgroundColor: '#0f3460', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 12, paddingVertical: 8 }}
+          style={{ backgroundColor: '#232742', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 12, paddingVertical: 8 }}
         >
           <PixelText size="xs" style={{ color: '#ffd700' }}>+ NOVO</PixelText>
         </TouchableOpacity>

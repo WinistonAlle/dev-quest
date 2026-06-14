@@ -20,7 +20,7 @@ export function ProgressBar({ current, max, label, color = '#ffd700' }: Progress
       <View
         style={{
           height: 16,
-          backgroundColor: '#16213e',
+          backgroundColor: '#10162e',
           borderWidth: 1,
           borderColor: '#e0e0e0',
           width: '100%',

@@ -1,10 +1,31 @@
 import { useState } from 'react';
-import { View, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, TextInput, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { showAlert } from '@/lib/ui/dialogs';
 import { Link } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { PixelText } from '@/components/ui/PixelText';
+import { TerminalCard } from '@/components/ui/TerminalCard';
+import { theme } from '@/lib/ui/theme';
+
+const label = {
+  fontFamily: theme.mono,
+  color: theme.muted,
+  fontSize: 12,
+  marginBottom: 8,
+} as const;
+
+const input = {
+  backgroundColor: theme.field,
+  borderWidth: 1,
+  borderColor: theme.line,
+  paddingHorizontal: 14,
+  paddingVertical: 12,
+  color: theme.ink,
+  fontFamily: theme.mono,
+  fontSize: 14,
+  marginBottom: 16,
+} as const;
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -25,59 +46,50 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={{ flex: 1, backgroundColor: '#1a1a2e' }}
+      style={{ flex: 1, backgroundColor: theme.bg }}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} style={{ paddingHorizontal: 24 }}>
-        <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 48, gap: 16 }}>
-          <PixelText size="lg" style={{ color: '#ffd700', textAlign: 'center', marginBottom: 32 }}>
+        <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 48, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+          <Text style={{ fontFamily: theme.mono, color: theme.green, fontSize: 14, textAlign: 'center', marginBottom: 12 }}>
+            ~/produtividade $ ./devquest
+          </Text>
+          <PixelText size="md" style={{ color: theme.ink, textAlign: 'center', marginBottom: 32 }}>
             DEV QUEST
           </PixelText>
 
-          <TextInput
-            placeholder="Email"
-            placeholderTextColor="#666"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            style={{
-              backgroundColor: '#16213e',
-              borderWidth: 1,
-              borderColor: '#e0e0e0',
-              paddingHorizontal: 16,
-              paddingVertical: 12,
-              color: '#e0e0e0',
-              fontFamily: 'PressStart2P_400Regular',
-              fontSize: 10,
-            }}
-          />
+          <TerminalCard title="bash — ~/devquest/login">
+            <Text style={label}>$ login --email</Text>
+            <TextInput
+              placeholder="voce@exemplo.dev"
+              placeholderTextColor={theme.faint}
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              selectionColor={theme.green}
+              style={input}
+            />
 
-          <TextInput
-            placeholder="Senha"
-            placeholderTextColor="#666"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            style={{
-              backgroundColor: '#16213e',
-              borderWidth: 1,
-              borderColor: '#e0e0e0',
-              paddingHorizontal: 16,
-              paddingVertical: 12,
-              color: '#e0e0e0',
-              fontFamily: 'PressStart2P_400Regular',
-              fontSize: 10,
-            }}
-          />
+            <Text style={label}>$ login --senha</Text>
+            <TextInput
+              placeholder="••••••••"
+              placeholderTextColor={theme.faint}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              selectionColor={theme.green}
+              style={input}
+            />
 
-          <Button
-            label={loading ? 'Entrando...' : 'Entrar'}
-            onPress={handleLogin}
-            disabled={loading}
-          />
+            <Button
+              label={loading ? 'ENTRANDO...' : 'ENTRAR ⏎'}
+              onPress={handleLogin}
+              disabled={loading}
+            />
+          </TerminalCard>
 
           <Link href="/(auth)/register" asChild>
-            <Button label="Criar conta" variant="secondary" />
+            <Button label="CRIAR CONTA" variant="secondary" style={{ marginTop: 16 }} />
           </Link>
         </View>
       </ScrollView>
