@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { View, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { PixelText } from '@/components/ui/PixelText';
+import { FadeIn } from '@/components/ui/FadeIn';
 import { onboardingStore } from '@/lib/onboarding/store';
+import { theme } from '@/lib/ui/theme';
 import type { DevLevel } from '@/lib/game/types';
 
 const LEVELS: { key: DevLevel; label: string; description: string }[] = [
@@ -27,11 +29,16 @@ export default function LevelScreen() {
       style={{ flex: 1, paddingHorizontal: 24 }}
       contentContainerStyle={{ paddingVertical: 48 }}
     >
-      <PixelText size="xs" style={{ color: '#888888', marginBottom: 8 }}>PASSO 2 DE 4</PixelText>
-      <PixelText size="md" style={{ color: '#ffd700', marginBottom: 32 }}>
+      <FadeIn>
+      <Text style={{ fontFamily: theme.mono, color: theme.green, fontSize: 12, marginBottom: 10 }}>
+        $ devquest init --step 2/4
+      </Text>
+      <PixelText size="md" style={{ color: theme.ink, marginBottom: 32 }}>
         COMO VOCE SE DESCREVE?
       </PixelText>
+      </FadeIn>
 
+      <FadeIn delay={150}>
       <View style={{ gap: 12, marginBottom: 32 }}>
         {LEVELS.map(level => (
           <TouchableOpacity
@@ -48,19 +55,22 @@ export default function LevelScreen() {
             <PixelText size="xs" style={{ color: selected === level.key ? '#00ff88' : '#e0e0e0' }}>
               {selected === level.key ? '> ' : '  '}{level.label}
             </PixelText>
-            <PixelText size="xs" style={{ color: '#666666', marginTop: 4 }}>
+            <Text style={{ fontFamily: theme.mono, color: theme.muted, fontSize: 12, marginTop: 6 }}>
               {level.description}
-            </PixelText>
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
+      </FadeIn>
 
+      <FadeIn delay={280}>
       <Button
         label="PROXIMO >"
         onPress={handleNext}
         disabled={!selected}
         variant="gold"
       />
+      </FadeIn>
     </ScrollView>
   );
 }

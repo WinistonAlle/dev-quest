@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { showAlert } from '@/lib/ui/dialogs';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { onboardingStore } from '@/lib/onboarding/store';
 import { Button } from '@/components/ui/Button';
 import { PixelText } from '@/components/ui/PixelText';
+import { FadeIn } from '@/components/ui/FadeIn';
+import { theme } from '@/lib/ui/theme';
 import { useAuth } from '@/lib/auth/AuthContext';
 
 const SUGGESTED_HABITS: Record<string, string[]> = {
@@ -53,47 +55,57 @@ export default function PlusScreen() {
       style={{ flex: 1, paddingHorizontal: 24 }}
       contentContainerStyle={{ paddingVertical: 48 }}
     >
-      <PixelText size="xs" style={{ color: '#888888', marginBottom: 8 }}>PASSO 4 DE 4</PixelText>
-      <PixelText size="sm" style={{ color: '#ffd700', marginBottom: 24 }}>
+      <FadeIn>
+      <Text style={{ fontFamily: theme.mono, color: theme.green, fontSize: 12, marginBottom: 10 }}>
+        $ devquest init --step 4/4
+      </Text>
+      <PixelText size="sm" style={{ color: theme.ink, marginBottom: 24 }}>
         SUA MISSAO COMECA AQUI
       </PixelText>
+      </FadeIn>
 
-      <PixelText size="xs" style={{ color: '#888888', marginBottom: 12 }}>HABITOS SUGERIDOS:</PixelText>
+      <FadeIn delay={150}>
+      <Text style={{ fontFamily: theme.mono, color: theme.muted, fontSize: 12, marginBottom: 12 }}>// habitos sugeridos</Text>
       <View style={{ gap: 8, marginBottom: 32 }}>
         {habits.map((habit, i) => (
-          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <PixelText size="xs" style={{ color: '#00ff88' }}>{'>'}</PixelText>
-            <PixelText size="xs">{habit}</PixelText>
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Text style={{ fontFamily: theme.mono, color: theme.green, fontSize: 13 }}>{'>'}</Text>
+            <Text style={{ fontFamily: theme.mono, color: theme.ink, fontSize: 13 }}>{habit}</Text>
           </View>
         ))}
       </View>
+      </FadeIn>
 
+      <FadeIn delay={240}>
       <View
         style={{
-          backgroundColor: '#10162e',
-          borderWidth: 2,
-          borderColor: '#ffd700',
+          backgroundColor: theme.panel,
+          borderWidth: 1,
+          borderColor: theme.gold,
           padding: 16,
           marginBottom: 24,
           gap: 12,
         }}
       >
-        <PixelText size="xs" style={{ color: '#ffd700' }}>* PLUS - FUNDADOR</PixelText>
-        <PixelText size="xs" style={{ color: '#888888' }}>
+        <PixelText size="xs" style={{ color: theme.gold }}>* PLUS - FUNDADOR</PixelText>
+        <Text style={{ fontFamily: theme.mono, color: theme.muted, fontSize: 12, lineHeight: 18 }}>
           Setup premium, badge exclusivo, personagem animado e muito mais.
-        </PixelText>
+        </Text>
         <Button
           label="DESBLOQUEAR TUDO"
           variant="gold"
           onPress={() => showAlert('Em breve!', 'O plano Plus estara disponivel em breve.')}
         />
       </View>
+      </FadeIn>
 
+      <FadeIn delay={320}>
       <Button
         label={loading ? 'SALVANDO...' : 'COMECAR GRATIS >'}
         onPress={saveAndStart}
         disabled={loading}
       />
+      </FadeIn>
     </ScrollView>
   );
 }

@@ -1,42 +1,67 @@
-import { TouchableOpacity, TouchableOpacityProps } from 'react-native';
+import { useState } from 'react';
+import { Pressable, PressableProps, Platform, ViewStyle } from 'react-native';
 import { PixelText } from './PixelText';
 import { theme } from '@/lib/ui/theme';
 
-interface ButtonProps extends TouchableOpacityProps {
+interface ButtonProps extends PressableProps {
   label: string;
   variant?: 'primary' | 'secondary' | 'gold';
+  style?: ViewStyle;
 }
 
 const variants = {
-  primary:   { backgroundColor: theme.green, textColor: theme.greenInk, borderColor: theme.green, shadow: 'rgba(0,255,136,0.18)' },
-  secondary: { backgroundColor: 'transparent', textColor: theme.muted, borderColor: theme.line, shadow: null },
-  gold:      { backgroundColor: theme.gold, textColor: theme.bg, borderColor: theme.gold, shadow: 'rgba(255,215,0,0.18)' },
+  primary:   { bg: theme.green, text: theme.greenInk, border: theme.green, glow: '0,255,136' },
+  gold:      { bg: theme.gold, text: theme.bg, border: theme.gold, glow: '255,215,0' },
+  secondary: { bg: 'transparent', text: theme.muted, border: theme.line, glow: '0,255,136' },
 } as const;
+
+const web = Platform.OS === 'web';
 
 export function Button({ label, variant = 'primary', style, disabled, ...props }: ButtonProps) {
   const v = variants[variant];
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const ghost = variant === 'secondary';
+
+  // primary/gold: shadow sólido deslocado + glow no hover, translate como na landing.
+  // secondary: sem translate; ganha borda/texto verde + glow no hover.
+  const tx = ghost ? 0 : pressed ? 1 : hovered ? -2 : 0;
+  const offset = pressed ? 2 : hovered ? 7 : 4;
+
+  const boxShadow = ghost
+    ? hovered ? `0 0 22px rgba(${v.glow},0.14)` : 'none'
+    : `${offset}px ${offset}px 0 rgba(${v.glow},${hovered ? 0.22 : 0.18})${hovered ? `, 0 0 34px rgba(${v.glow},0.28)` : ''}`;
+
+  const borderColor = ghost && hovered ? theme.green : v.border;
+  const textColor = ghost && hovered ? theme.green : v.text;
+
   return (
-    <TouchableOpacity
+    <Pressable
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      disabled={disabled}
       style={[
         {
-          backgroundColor: v.backgroundColor,
+          backgroundColor: ghost && hovered ? 'rgba(0,255,136,0.05)' : v.bg,
           paddingHorizontal: 24,
           paddingVertical: 16,
           borderWidth: 1,
-          borderColor: v.borderColor,
+          borderColor,
           borderRadius: 0,
           opacity: disabled ? 0.5 : 1,
-          ...(v.shadow ? { boxShadow: `4px 4px 0px ${v.shadow}` } : {}),
+          alignItems: 'center',
+          transform: [{ translateX: tx }, { translateY: tx }],
+          ...(web ? ({ boxShadow, transitionProperty: 'transform, box-shadow, background-color, border-color', transitionDuration: '180ms' } as object) : {}),
         },
-        style as any,
+        style as ViewStyle,
       ]}
-      disabled={disabled}
-      activeOpacity={0.7}
       {...props}
     >
-      <PixelText size="xs" style={{ color: v.textColor, textAlign: 'center' }}>
+      <PixelText size="xs" style={{ color: textColor, textAlign: 'center' }}>
         {label}
       </PixelText>
-    </TouchableOpacity>
+    </Pressable>
   );
 }

@@ -6,6 +6,8 @@ import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { PixelText } from '@/components/ui/PixelText';
 import { TerminalCard } from '@/components/ui/TerminalCard';
+import { FadeIn } from '@/components/ui/FadeIn';
+import { TypeLine } from '@/components/ui/TypeLine';
 import { theme } from '@/lib/ui/theme';
 
 const label = {
@@ -54,17 +56,18 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={{ flex: 1, backgroundColor: theme.bg }}
+      style={{ flex: 1, backgroundColor: 'transparent' }}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} style={{ paddingHorizontal: 24 }}>
         <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 48, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
-          <Text style={{ fontFamily: theme.mono, color: theme.green, fontSize: 14, textAlign: 'center', marginBottom: 12 }}>
-            ~/produtividade $ ./devquest --init
-          </Text>
-          <PixelText size="md" style={{ color: theme.ink, textAlign: 'center', marginBottom: 32 }}>
-            CRIAR CONTA
-          </PixelText>
+          <FadeIn style={{ alignItems: 'center', marginBottom: 24 }}>
+            <TypeLine text="~/produtividade $ ./devquest --init" style={{ textAlign: 'center', marginBottom: 12 }} />
+            <PixelText size="md" style={{ color: theme.ink, textAlign: 'center' }}>
+              CRIAR CONTA
+            </PixelText>
+          </FadeIn>
 
+          <FadeIn delay={180}>
           <TerminalCard title="bash — ~/devquest/register">
             <Text style={label}>$ register --email</Text>
             <TextInput
@@ -95,10 +98,13 @@ export default function RegisterScreen() {
               disabled={loading}
             />
           </TerminalCard>
+          </FadeIn>
 
+          <FadeIn delay={300}>
           <Link href="/(auth)/login" asChild>
             <Button label="JÁ TENHO CONTA" variant="secondary" style={{ marginTop: 16 }} />
           </Link>
+          </FadeIn>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

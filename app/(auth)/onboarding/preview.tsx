@@ -1,16 +1,19 @@
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { PixelText } from '@/components/ui/PixelText';
+import { FadeIn } from '@/components/ui/FadeIn';
+import { theme } from '@/lib/ui/theme';
 
 export default function PreviewScreen() {
   return (
     <View style={{ flex: 1, paddingHorizontal: 24, justifyContent: 'center', alignItems: 'center', gap: 32, paddingVertical: 48 }}>
-      <PixelText size="xs" style={{ color: '#888888' }}>PASSO 3 DE 4</PixelText>
-
-      <PixelText size="sm" style={{ color: '#ffd700', textAlign: 'center' }}>
-        SEU SETUP INICIAL
-      </PixelText>
+      <FadeIn style={{ alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontFamily: theme.mono, color: theme.green, fontSize: 12 }}>$ devquest init --step 3/4</Text>
+        <PixelText size="sm" style={{ color: theme.ink, textAlign: 'center' }}>
+          SEU SETUP INICIAL
+        </PixelText>
+      </FadeIn>
 
       <View
         style={{
@@ -28,15 +31,17 @@ export default function PreviewScreen() {
         </PixelText>
       </View>
 
-      <PixelText size="xs" style={{ color: '#888888', textAlign: 'center', lineHeight: 20 }}>
-        E aqui que voce comeca.{'\n'}Vai depender de voce{'\n'}ate onde chega.
-      </PixelText>
+      <Text style={{ fontFamily: theme.mono, color: theme.muted, fontSize: 13, textAlign: 'center', lineHeight: 22 }}>
+        É aqui que você começa.{'\n'}Vai depender de você{'\n'}até onde chega.
+      </Text>
 
+      <FadeIn delay={180}>
       <Button
         label="VER MINHA MISSAO >"
         onPress={() => router.push('/(auth)/onboarding/plus')}
         variant="gold"
       />
+      </FadeIn>
     </View>
   );
 }

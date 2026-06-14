@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { View, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { PixelText } from '@/components/ui/PixelText';
+import { FadeIn } from '@/components/ui/FadeIn';
 import { onboardingStore } from '@/lib/onboarding/store';
+import { theme } from '@/lib/ui/theme';
 
 const GOALS = [
   { key: 'learn_coding', label: 'Aprender programacao' },
@@ -39,11 +41,16 @@ export default function GoalsScreen() {
       style={{ flex: 1, paddingHorizontal: 24 }}
       contentContainerStyle={{ paddingVertical: 48 }}
     >
-      <PixelText size="xs" style={{ color: '#888888', marginBottom: 8 }}>PASSO 1 DE 4</PixelText>
-      <PixelText size="md" style={{ color: '#ffd700', marginBottom: 32 }}>
+      <FadeIn>
+      <Text style={{ fontFamily: theme.mono, color: theme.green, fontSize: 12, marginBottom: 10 }}>
+        $ devquest init --step 1/4
+      </Text>
+      <PixelText size="md" style={{ color: theme.ink, marginBottom: 32 }}>
         O QUE VOCE QUER MELHORAR?
       </PixelText>
+      </FadeIn>
 
+      <FadeIn delay={150}>
       <View style={{ gap: 12, marginBottom: 32 }}>
         {GOALS.map(goal => (
           <TouchableOpacity
@@ -63,13 +70,16 @@ export default function GoalsScreen() {
           </TouchableOpacity>
         ))}
       </View>
+      </FadeIn>
 
+      <FadeIn delay={280}>
       <Button
         label="PROXIMO >"
         onPress={handleNext}
         disabled={selected.length === 0}
         variant="gold"
       />
+      </FadeIn>
     </ScrollView>
   );
 }
