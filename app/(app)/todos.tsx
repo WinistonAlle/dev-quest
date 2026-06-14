@@ -7,6 +7,8 @@ import { TodoCard } from '@/components/todos/TodoCard';
 import { CreateTodoModal } from '@/components/todos/CreateTodoModal';
 import { RewardToast } from '@/components/game/RewardToast';
 import { PixelText } from '@/components/ui/PixelText';
+import { FadeIn } from '@/components/ui/FadeIn';
+import { theme } from '@/lib/ui/theme';
 import type { RewardResult } from '@/lib/game/types';
 
 export default function TodosScreen() {
@@ -39,18 +41,18 @@ export default function TodosScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center' }}>
-        <PixelText size="xs" style={{ color: '#ffd700' }}>CARREGANDO...</PixelText>
+      <View style={{ flex: 1, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        <PixelText size="xs" style={{ color: theme.green }}>CARREGANDO...</PixelText>
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
       <RewardToast reward={lastReward} onDismiss={() => setLastReward(null)} />
 
       <View style={{ paddingHorizontal: 16, paddingTop: 48, paddingBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <PixelText size="sm" style={{ color: '#ffd700' }}>TAREFAS</PixelText>
+        <PixelText size="sm" style={{ color: theme.gold }}>TAREFAS</PixelText>
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
           style={{ backgroundColor: '#232742', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 12, paddingVertical: 8 }}
@@ -62,19 +64,21 @@ export default function TodosScreen() {
       <ScrollView style={{ flex: 1, paddingHorizontal: 16 }} contentContainerStyle={{ paddingBottom: 24 }}>
         {todos.length === 0 ? (
           <View style={{ alignItems: 'center', paddingTop: 48 }}>
-            <PixelText size="xs" style={{ color: '#888888', textAlign: 'center', lineHeight: 20 }}>
+            <PixelText size="xs" style={{ color: theme.muted, textAlign: 'center', lineHeight: 20 }}>
               NENHUMA TAREFA PENDENTE.{'\n'}ADICIONE UMA!
             </PixelText>
           </View>
         ) : (
-          todos.map(todo => (
-            <TodoCard
-              key={todo.id}
-              todo={todo}
-              onComplete={() => handleComplete(todo)}
-              onDelete={() => handleDelete(todo.id)}
-            />
-          ))
+          <FadeIn>
+            {todos.map(todo => (
+              <TodoCard
+                key={todo.id}
+                todo={todo}
+                onComplete={() => handleComplete(todo)}
+                onDelete={() => handleDelete(todo.id)}
+              />
+            ))}
+          </FadeIn>
         )}
       </ScrollView>
 

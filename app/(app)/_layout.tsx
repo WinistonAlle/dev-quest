@@ -3,14 +3,16 @@ import { Redirect } from 'expo-router';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { View, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { TerminalBackground } from '@/components/ui/TerminalBackground';
+import { theme } from '@/lib/ui/theme';
 
 export default function AppLayout() {
   const { session, loading } = useAuth();
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0d0e16' }}>
-        <ActivityIndicator color="#00ff88" />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.bg }}>
+        <ActivityIndicator color={theme.green} />
       </View>
     );
   }
@@ -19,18 +21,22 @@ export default function AppLayout() {
     return <Redirect href="/(auth)/login" />;
   }
 
+  // Fundo animado compartilhado por todas as tabs (atrás das telas transparentes).
   return (
-    <Tabs
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
+      <TerminalBackground />
+      <Tabs
       screenOptions={{
         headerShown: false,
+        sceneStyle: { backgroundColor: 'transparent' },
         tabBarStyle: {
-          backgroundColor: '#10162e',
-          borderTopColor: '#232742',
+          backgroundColor: theme.panel,
+          borderTopColor: theme.line,
           borderTopWidth: 2,
           height: 60,
         },
-        tabBarActiveTintColor: '#00ff88',
-        tabBarInactiveTintColor: '#4d5470',
+        tabBarActiveTintColor: theme.green,
+        tabBarInactiveTintColor: theme.faint,
         tabBarLabelStyle: {
           fontFamily: 'PressStart2P_400Regular',
           fontSize: 7,
@@ -77,6 +83,7 @@ export default function AppLayout() {
         name="profile"
         options={{ href: null }}
       />
-    </Tabs>
+      </Tabs>
+    </View>
   );
 }

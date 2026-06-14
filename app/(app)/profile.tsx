@@ -6,6 +6,8 @@ import { useProfile } from '@/lib/hooks/useProfile';
 import { useAchievements } from '@/lib/hooks/useAchievements';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { PixelText } from '@/components/ui/PixelText';
+import { FadeIn } from '@/components/ui/FadeIn';
+import { theme } from '@/lib/ui/theme';
 import { supabase } from '@/lib/supabase';
 
 const PLUS_BENEFITS = [
@@ -36,8 +38,8 @@ export default function ProfileScreen() {
 
   if (loading || !profile) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color="#ffd700" />
+      <View style={{ flex: 1, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={theme.green} />
       </View>
     );
   }
@@ -46,13 +48,13 @@ export default function ProfileScreen() {
   const totalAchievements = catalog.length;
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
       {/* Header */}
-      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#10162e', borderBottomWidth: 2, borderBottomColor: '#232742', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: 'rgba(16,22,46,0.72)', borderBottomWidth: 2, borderBottomColor: theme.line, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <TouchableOpacity onPress={() => router.back()} style={{ padding: 4 }}>
-          <PixelText size="xs" style={{ color: '#888888' }}>&lt;</PixelText>
+          <PixelText size="xs" style={{ color: theme.muted }}>&lt;</PixelText>
         </TouchableOpacity>
-        <PixelText size="sm" style={{ color: '#ffd700', flex: 1 }}>PERFIL</PixelText>
+        <PixelText size="sm" style={{ color: theme.gold, flex: 1 }}>PERFIL</PixelText>
         {profile.is_plus && (
           <View style={{ backgroundColor: '#7c3aed', borderWidth: 2, borderColor: '#c084fc', paddingHorizontal: 8, paddingVertical: 3 }}>
             <PixelText size="xs" style={{ color: '#c084fc' }}>PLUS</PixelText>
@@ -63,18 +65,18 @@ export default function ProfileScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 32 }}>
 
         {/* Level + XP card */}
-        <View style={{ backgroundColor: '#10162e', borderWidth: 2, borderColor: '#232742', padding: 16, gap: 12 }}>
+        <FadeIn style={{ backgroundColor: theme.panel, borderWidth: 1, borderColor: theme.line, padding: 16, gap: 12 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View style={{ backgroundColor: '#232742', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 12, paddingVertical: 6 }}>
               <PixelText size="sm" style={{ color: '#ffd700' }}>LVL {level}</PixelText>
             </View>
             <PixelText size="xs" style={{ color: '#ffd700' }}>$ {profile.coins}</PixelText>
           </View>
-          <ProgressBar current={xpProgress.current} max={xpProgress.required} label={`XP: ${xpProgress.current} / ${xpProgress.required}`} color="#00ff88" />
-        </View>
+          <ProgressBar current={xpProgress.current} max={xpProgress.required} label={`XP: ${xpProgress.current} / ${xpProgress.required}`} color={theme.green} />
+        </FadeIn>
 
         {/* Streak stats */}
-        <View style={{ backgroundColor: '#10162e', borderWidth: 2, borderColor: '#232742', padding: 16, gap: 10 }}>
+        <FadeIn delay={120} style={{ backgroundColor: theme.panel, borderWidth: 1, borderColor: theme.line, padding: 16, gap: 10 }}>
           <PixelText size="xs" style={{ color: '#888888', marginBottom: 4 }}>STREAKS</PixelText>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <PixelText size="xs" style={{ color: '#e0e0e0' }}>Streak atual</PixelText>
@@ -92,13 +94,13 @@ export default function ProfileScreen() {
               <PixelText size="xs" style={{ color: '#7c3aed', textAlign: 'center' }}>Estatísticas detalhadas disponíveis no Plus</PixelText>
             </View>
           )}
-        </View>
+        </FadeIn>
 
         {/* Achievements summary */}
-        <View style={{ backgroundColor: '#10162e', borderWidth: 2, borderColor: '#232742', padding: 16, gap: 8 }}>
-          <PixelText size="xs" style={{ color: '#888888', marginBottom: 4 }}>CONQUISTAS</PixelText>
-          <ProgressBar current={unlockedCount} max={totalAchievements} label={`${unlockedCount} / ${totalAchievements} desbloqueadas`} color="#ffd700" />
-        </View>
+        <FadeIn delay={200} style={{ backgroundColor: theme.panel, borderWidth: 1, borderColor: theme.line, padding: 16, gap: 8 }}>
+          <PixelText size="xs" style={{ color: theme.muted, marginBottom: 4 }}>CONQUISTAS</PixelText>
+          <ProgressBar current={unlockedCount} max={totalAchievements} label={`${unlockedCount} / ${totalAchievements} desbloqueadas`} color={theme.gold} />
+        </FadeIn>
 
         {/* Plus upgrade section */}
         {!profile.is_plus && (

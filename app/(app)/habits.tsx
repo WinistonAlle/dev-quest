@@ -7,6 +7,8 @@ import { HabitCard } from '@/components/habits/HabitCard';
 import { CreateHabitModal } from '@/components/habits/CreateHabitModal';
 import { RewardToast } from '@/components/game/RewardToast';
 import { PixelText } from '@/components/ui/PixelText';
+import { FadeIn } from '@/components/ui/FadeIn';
+import { theme } from '@/lib/ui/theme';
 import type { RewardResult } from '@/lib/game/types';
 
 export default function HabitsScreen() {
@@ -44,18 +46,18 @@ export default function HabitsScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center' }}>
-        <PixelText size="xs" style={{ color: '#ffd700' }}>CARREGANDO...</PixelText>
+      <View style={{ flex: 1, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        <PixelText size="xs" style={{ color: theme.green }}>CARREGANDO...</PixelText>
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
       <RewardToast reward={lastReward} onDismiss={() => setLastReward(null)} />
 
       <View style={{ paddingHorizontal: 16, paddingTop: 48, paddingBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <PixelText size="sm" style={{ color: '#ffd700' }}>HABITOS</PixelText>
+        <PixelText size="sm" style={{ color: theme.gold }}>HABITOS</PixelText>
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
           style={{ backgroundColor: '#232742', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 12, paddingVertical: 8 }}
@@ -67,20 +69,22 @@ export default function HabitsScreen() {
       <ScrollView style={{ flex: 1, paddingHorizontal: 16 }} contentContainerStyle={{ paddingBottom: 24 }}>
         {habits.length === 0 ? (
           <View style={{ alignItems: 'center', paddingTop: 48 }}>
-            <PixelText size="xs" style={{ color: '#888888', textAlign: 'center', lineHeight: 20 }}>
+            <PixelText size="xs" style={{ color: theme.muted, textAlign: 'center', lineHeight: 20 }}>
               NENHUM HABITO AINDA.{'\n'}CRIE UM PARA COMECAR!
             </PixelText>
           </View>
         ) : (
-          habits.map(habit => (
-            <HabitCard
-              key={habit.id}
-              habit={habit}
-              isCompletedToday={completedTodayIds.has(habit.id)}
-              onComplete={() => handleComplete(habit)}
-              onDelete={() => handleDelete(habit.id)}
-            />
-          ))
+          <FadeIn>
+            {habits.map(habit => (
+              <HabitCard
+                key={habit.id}
+                habit={habit}
+                isCompletedToday={completedTodayIds.has(habit.id)}
+                onComplete={() => handleComplete(habit)}
+                onDelete={() => handleDelete(habit.id)}
+              />
+            ))}
+          </FadeIn>
         )}
       </ScrollView>
 

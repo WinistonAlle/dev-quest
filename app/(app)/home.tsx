@@ -10,6 +10,8 @@ import { StatsBar } from '@/components/game/StatsBar';
 import { SceneRenderer } from '@/components/scene/SceneRenderer';
 import { RewardToast } from '@/components/game/RewardToast';
 import { PixelText } from '@/components/ui/PixelText';
+import { FadeIn } from '@/components/ui/FadeIn';
+import { theme } from '@/lib/ui/theme';
 import type { RewardResult } from '@/lib/game/types';
 
 export default function HomeScreen() {
@@ -36,7 +38,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
       <RewardToast reward={lastReward} onDismiss={() => setLastReward(null)} />
 
       {/* Header */}
@@ -65,13 +67,13 @@ export default function HomeScreen() {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
         {/* Avatar section */}
-        <View style={{ alignItems: 'center', paddingVertical: 24 }}>
+        <FadeIn style={{ alignItems: 'center', paddingVertical: 24 }}>
           <SceneRenderer equippedMap={equippedMap} size="md" />
-          <PixelText size="xs" style={{ color: '#666666', marginTop: 12 }}>SEU DEV SETUP</PixelText>
-        </View>
+          <PixelText size="xs" style={{ color: theme.faint, marginTop: 12 }}>SEU DEV SETUP</PixelText>
+        </FadeIn>
 
         {/* Today's habits preview */}
-        <View style={{ paddingHorizontal: 16 }}>
+        <FadeIn delay={150} style={{ paddingHorizontal: 16 }}>
           <PixelText size="xs" style={{ color: '#888888', marginBottom: 12 }}>HABITOS DE HOJE</PixelText>
 
           {todayHabits.length === 0 ? (
@@ -125,9 +127,9 @@ export default function HomeScreen() {
             onPress={() => router.push('/(app)/habits')}
             style={{ marginTop: 8, alignItems: 'center', padding: 12 }}
           >
-            <PixelText size="xs" style={{ color: '#232742' }}>VER TODOS OS HABITOS &gt;</PixelText>
+            <PixelText size="xs" style={{ color: theme.muted }}>VER TODOS OS HABITOS &gt;</PixelText>
           </TouchableOpacity>
-        </View>
+        </FadeIn>
       </ScrollView>
     </View>
   );

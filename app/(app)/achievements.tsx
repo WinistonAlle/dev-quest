@@ -2,6 +2,7 @@ import { View, FlatList, ActivityIndicator } from 'react-native';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useAchievements } from '@/lib/hooks/useAchievements';
 import { PixelText } from '@/components/ui/PixelText';
+import { theme } from '@/lib/ui/theme';
 
 export default function AchievementsScreen() {
   const { user } = useAuth();
@@ -9,8 +10,8 @@ export default function AchievementsScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color="#ffd700" />
+      <View style={{ flex: 1, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={theme.green} />
       </View>
     );
   }
@@ -20,10 +21,10 @@ export default function AchievementsScreen() {
   const ordered = [...unlocked, ...locked];
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
-      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#10162e', borderBottomWidth: 2, borderBottomColor: '#232742', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <PixelText size="sm" style={{ color: '#ffd700' }}>CONQUISTAS</PixelText>
-        <PixelText size="xs" style={{ color: '#888888' }}>{unlocked.length}/{catalog.length}</PixelText>
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
+      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: 'rgba(16,22,46,0.72)', borderBottomWidth: 2, borderBottomColor: theme.line, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <PixelText size="sm" style={{ color: theme.gold }}>CONQUISTAS</PixelText>
+        <PixelText size="xs" style={{ color: theme.muted }}>{unlocked.length}/{catalog.length}</PixelText>
       </View>
 
       <FlatList

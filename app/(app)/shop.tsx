@@ -6,6 +6,7 @@ import { useProfile } from '@/lib/hooks/useProfile';
 import { useShop } from '@/lib/hooks/useShop';
 import { PixelText } from '@/components/ui/PixelText';
 import { getSprite } from '@/lib/game/spriteAssets';
+import { theme } from '@/lib/ui/theme';
 import type { Item, Slot } from '@/lib/game/types';
 
 type Category = 'ALL' | 'SETUP';
@@ -67,26 +68,26 @@ export default function ShopScreen() {
 
   if (loading || profileLoading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color="#ffd700" />
+      <View style={{ flex: 1, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={theme.green} />
       </View>
     );
   }
 
   if (error) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#0d0e16', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-        <PixelText size="xs" style={{ color: '#e94560', textAlign: 'center' }}>ERRO AO CARREGAR LOJA</PixelText>
+      <View style={{ flex: 1, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <PixelText size="xs" style={{ color: theme.red, textAlign: 'center' }}>ERRO AO CARREGAR LOJA</PixelText>
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#0d0e16' }}>
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
       {/* Header */}
-      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#10162e', borderBottomWidth: 2, borderBottomColor: '#232742', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <PixelText size="sm" style={{ color: '#ffd700' }}>LOJA</PixelText>
-        <PixelText size="xs" style={{ color: '#ffd700' }}>$ {profile?.coins ?? 0}</PixelText>
+      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: 'rgba(16,22,46,0.72)', borderBottomWidth: 2, borderBottomColor: theme.line, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <PixelText size="sm" style={{ color: theme.gold }}>LOJA</PixelText>
+        <PixelText size="xs" style={{ color: theme.gold }}>$ {profile?.coins ?? 0}</PixelText>
       </View>
 
       {/* Category tabs */}
