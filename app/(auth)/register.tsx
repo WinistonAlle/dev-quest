@@ -61,14 +61,14 @@ export default function RegisterScreen() {
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} style={{ paddingHorizontal: 24 }}>
         <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 48, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
           <FadeIn style={{ alignItems: 'center', marginBottom: 24 }}>
-            <TypeLine text="~/produtividade $ ./devquest --init" style={{ textAlign: 'center', marginBottom: 12 }} />
+            <TypeLine text="~/produtividade $ ./habit.exe --init" style={{ textAlign: 'center', marginBottom: 12 }} />
             <PixelText size="md" style={{ color: theme.ink, textAlign: 'center' }}>
               CRIAR CONTA
             </PixelText>
           </FadeIn>
 
           <FadeIn delay={180}>
-          <TerminalCard title="bash — ~/devquest/register">
+          <TerminalCard title="bash — ~/habit.exe/register">
             <Text style={label}>$ register --email</Text>
             <TextInput
               placeholder="voce@exemplo.dev"

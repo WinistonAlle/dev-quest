@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { showAlert, showConfirm } from '@/lib/ui/dialogs';
@@ -43,7 +43,10 @@ export default function HomeScreen() {
 
       {/* Header */}
       <View style={{ paddingTop: 48, paddingHorizontal: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-        <PixelText size="xs" style={{ color: '#ffd700' }}>DEV QUEST</PixelText>
+        <PixelText size="xs">
+          <Text style={{ color: theme.ink }}>habit</Text>
+          <Text style={{ color: theme.green }}>.exe</Text>
+        </PixelText>
         <View style={{ flexDirection: 'row', gap: 4 }}>
           <TouchableOpacity onPress={() => router.push('/(app)/profile')} style={{ padding: 8 }}>
             <PixelText size="xs" style={{ color: '#888888' }}>PERFIL</PixelText>

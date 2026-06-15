@@ -1,9 +1,10 @@
 {
   "expo": {
-    "name": "Dev Quest",
-    "slug": "dev-quest",
+    "name": "habit.exe",
+    "slug": "habit-exe",
     "version": "1.0.0",
-    "scheme": "devquest",
+    "scheme": "habitexe",
+    "icon": "./assets/icon.png",
     "web": {
       "bundler": "metro",
       "output": "static",

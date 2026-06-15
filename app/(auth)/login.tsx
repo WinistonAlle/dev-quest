@@ -53,14 +53,15 @@ export default function LoginScreen() {
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} style={{ paddingHorizontal: 24 }}>
         <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 48, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
           <FadeIn style={{ alignItems: 'center', marginBottom: 24 }}>
-            <TypeLine text="~/produtividade $ ./devquest" style={{ textAlign: 'center', marginBottom: 12 }} />
-            <PixelText size="md" style={{ color: theme.ink, textAlign: 'center' }}>
-              DEV QUEST
+            <TypeLine text="~/produtividade $ ./habit.exe" style={{ textAlign: 'center', marginBottom: 12 }} />
+            <PixelText size="md" style={{ textAlign: 'center' }}>
+              <Text style={{ color: theme.ink }}>habit</Text>
+              <Text style={{ color: theme.green }}>.exe</Text>
             </PixelText>
           </FadeIn>
 
           <FadeIn delay={180}>
-          <TerminalCard title="bash — ~/devquest/login">
+          <TerminalCard title="bash — ~/habit.exe/login">
             <Text style={label}>$ login --email</Text>
             <TextInput
               placeholder="voce@exemplo.dev"

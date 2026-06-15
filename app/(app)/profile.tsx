@@ -106,7 +106,7 @@ export default function ProfileScreen() {
         {!profile.is_plus && (
           <View style={{ backgroundColor: '#10162e', borderWidth: 2, borderColor: '#7c3aed', padding: 16, gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <PixelText size="xs" style={{ color: '#c084fc' }}>DEV QUEST</PixelText>
+              <PixelText size="xs" style={{ color: '#c084fc' }}>habit.exe</PixelText>
               <View style={{ backgroundColor: '#7c3aed', paddingHorizontal: 6, paddingVertical: 2 }}>
                 <PixelText size="xs" style={{ color: '#ffffff' }}>PLUS</PixelText>
               </View>

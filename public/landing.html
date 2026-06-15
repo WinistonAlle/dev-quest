@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>./devquest — hábitos viram XP</title>
+<title>habit.exe — hábitos viram XP</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="alternate icon" href="/favicon.png">
 <meta name="description" content="O habit tracker gamificado para devs. Complete hábitos, ganhe moedas e XP, evolua seu setup — numa sala que mostra o clima real da sua cidade.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -602,7 +604,7 @@ footer {
 
 <nav>
   <div class="nav-inner">
-    <a class="logo" href="#" id="logo"><span class="dot">./</span>devquest<span class="dot cursor"></span></a>
+    <a class="logo" href="#" id="logo"><span class="nm">habit</span><span class="dot">.exe</span><span class="dot cursor"></span></a>
     <div class="nav-links">
       <a class="lk" href="#features"><i>01</i>features</a>
       <a class="lk" href="#how"><i>02</i>como funciona</a>
@@ -644,8 +646,8 @@ footer {
         <div class="cube-shadow"></div>
       </div>
     </div>
-    <div class="term" role="img" aria-label="Demonstração do devquest no terminal: completar um hábito gera moedas, XP e mantém o streak">
-      <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>bash — ~/devquest</span></div>
+    <div class="term" role="img" aria-label="Demonstração do habit.exe no terminal: completar um hábito gera moedas, XP e mantém o streak">
+      <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>bash — ~/habit.exe</span></div>
       <div class="term-body" id="demo" aria-hidden="true"></div>
     </div>
   </div>
@@ -676,7 +678,7 @@ footer {
   <div class="container">
     <div class="sec-head">
       <div>
-        <p class="eyebrow io">devquest <b>--features</b></p>
+        <p class="eyebrow io">habit <b>--features</b></p>
         <h2 class="display io d1">Gamificação <span class="it">de verdade</span>.</h2>
         <p class="lede io d2">Nada de checkbox com confete — cada mecânica existe pra uma coisa só: fazer você voltar amanhã.</p>
       </div>
@@ -684,7 +686,7 @@ footer {
     </div>
 
     <div class="quests io d1">
-      <div class="qlist" role="tablist" aria-label="Mecânicas do devquest">
+      <div class="qlist" role="tablist" aria-label="Mecânicas do habit.exe">
         <button class="qitem on" id="q0" role="tab" aria-selected="true" aria-controls="qv0">
           <span class="ql"><span>quest 01</span><span class="st">▸ ativa</span></span>
           <h3>Hábitos &amp; to-dos</h3>
@@ -707,7 +709,7 @@ footer {
         </button>
       </div>
       <div class="qpanel">
-        <div class="qpanel-bar" aria-hidden="true"><i></i><i></i><i></i><span>devquest — preview</span></div>
+        <div class="qpanel-bar" aria-hidden="true"><i></i><i></i><i></i><span>habit.exe — preview</span></div>
         <div class="qview on" id="qv0" role="tabpanel" aria-labelledby="q0">
           <span class="vt">~/hoje · 3 hábitos pendentes</span>
           <div class="hrow"><span class="hcheck" style="background:var(--green);border-color:var(--green);">✓</span><span class="hname">ler 20 páginas</span><span class="hdiff">--easy</span></div>
@@ -753,27 +755,27 @@ footer {
   <div class="container">
     <div class="sec-head">
       <div>
-        <p class="eyebrow io">devquest <b>--start</b></p>
+        <p class="eyebrow io">habit <b>--start</b></p>
         <h2 class="display io d1">Três comandos pra<br><span class="it">mudar seu dia</span>.</h2>
       </div>
       <div class="sec-num io d2" aria-hidden="true">02</div>
     </div>
     <div class="steps">
-      <div class="step io" data-cmd="devquest add &quot;estudar rust&quot; --daily --hard">
+      <div class="step io" data-cmd="habit add &quot;estudar rust&quot; --daily --hard">
         <div class="step-n" aria-hidden="true">01</div>
         <div>
           <div class="cmd"><span class="prompt">$</span> <span class="t"></span></div>
           <div class="out"><span class="ok">✔</span> hábito criado · recompensa: <span class="au">40 coins · 60 xp</span></div>
         </div>
       </div>
-      <div class="step io" data-cmd="devquest done estudar-rust">
+      <div class="step io" data-cmd="habit done estudar-rust">
         <div class="step-n" aria-hidden="true">02</div>
         <div>
           <div class="cmd"><span class="prompt">$</span> <span class="t"></span></div>
           <div class="out"><span class="ok">✔</span> concluído! <span class="au">+60 coins +90 xp</span>  <span class="rd">🔥 streak 7 — bônus +50% aplicado</span></div>
         </div>
       </div>
-      <div class="step io" data-cmd="devquest shop buy monitor-ultrawide">
+      <div class="step io" data-cmd="habit shop buy monitor-ultrawide">
         <div class="step-n" aria-hidden="true">03</div>
         <div>
           <div class="cmd"><span class="prompt">$</span> <span class="t"></span></div>
@@ -817,7 +819,7 @@ footer {
 <section class="block" id="waitlist" style="padding-top: 0;">
   <div class="container">
     <div class="wait-box io">
-      <p class="eyebrow" style="justify-content: center;">./devquest <b>--join</b></p>
+      <p class="eyebrow" style="justify-content: center;">./habit.exe <b>--join</b></p>
       <h2 class="display">Pronto pro seu<br><span class="it g">primeiro commit</span>?</h2>
       <p class="lede">Entre na lista e seja dos primeiros 500 — tem a conquista <span class="au mono" style="font-size:14px;">early_adopter</span> esperando por você.</p>
       <form class="wait-form" id="waitForm" novalidate>
@@ -837,13 +839,13 @@ footer {
 
 <footer>
   <div class="foot-inner">
-    <div class="ascii" aria-hidden="true"> ____  _______     __   ____  _   _ _____ ____ _____
-|  _ \| ____\ \   / /  / __ \| | | | ____/ ___|_   _|
-| | | |  _|  \ \ / /  | |  | | | | |  _| \___ \ | |
-| |_| | |___  \ V /   | |__| | |_| | |___ ___) || |
-|____/|_____|  \_/     \___\_\\___/|_____|____/ |_|</div>
+    <div class="ascii" aria-hidden="true"> _           _     _ _
+| |__   __ _| |__ (_) |_   _____  _____
+| '_ \ / _` | '_ \| | __| / _ \ \/ / _ \
+| | | | (_| | |_) | | |_ |  __/&gt;  &lt;  __/
+|_| |_|\__,_|_.__/|_|\__(_)___/_/\_\___|</div>
     <div class="foot-grid">
-      <span>© 2026 ./devquest — feito com ☕ e <span class="rd">git blame</span></span>
+      <span>© 2026 habit.exe — feito com ☕ e <span class="rd">git blame</span></span>
       <span>
         <a href="#features">features</a> ·
         <a href="#how">como funciona</a> ·
@@ -972,9 +974,9 @@ footer {
 
   /* ---------- linha de boot do hero: comandos em loop ---------- */
   var phrases = [
-    './devquest --init',
+    './habit.exe --init',
     'git commit -m "disciplina"',
-    'devquest streak --status  # 🔥 12 dias',
+    'habit streak --status  # 🔥 12 dias',
     'npx create-better-habits'
   ];
   var typed = document.getElementById('typed');
@@ -995,12 +997,12 @@ footer {
   /* ---------- demo do terminal ---------- */
   var demo = document.getElementById('demo');
   var script = [
-    { t: 'cmd', text: 'devquest status' },
+    { t: 'cmd', text: 'habit status' },
     { t: 'out', html: '<span class="mu">lvl</span> <span class="au">7</span> · <span class="au">$ 1.240</span> · <span class="rd">🔥 12 dias</span> · próximo unlock: <span class="cy">ultrawide</span>' },
-    { t: 'cmd', text: 'devquest done revisar-pr --hard' },
+    { t: 'cmd', text: 'habit done revisar-pr --hard' },
     { t: 'out', html: '<span class="g">✔ concluído!</span> <span class="au">+40 coins · +60 xp</span>' },
     { t: 'out', html: '<span class="rd">🔥 streak 13</span> <span class="mu">— falta 1 dia pro bônus de 50%</span>' },
-    { t: 'cmd', text: 'devquest shop equip cadeira-gamer' },
+    { t: 'cmd', text: 'habit shop equip cadeira-gamer' },
     { t: 'out', html: '<span class="g">✔ equipado.</span> <span class="mu">seu dev agradece a lombar.</span>' },
     { t: 'out', html: '<span class="au">🏆 setup_master desbloqueada</span>' }
   ];
@@ -1009,7 +1011,7 @@ footer {
     if (idx >= script.length) {
       var fin = document.createElement('div');
       fin.className = 'ln';
-      fin.innerHTML = '<span class="prompt">~/devquest $</span> <span class="cursor"></span>';
+      fin.innerHTML = '<span class="prompt">~/habit.exe $</span> <span class="cursor"></span>';
       demo.appendChild(fin);
       return;
     }
@@ -1018,7 +1020,7 @@ footer {
     ln.className = 'ln';
     demo.appendChild(ln);
     if (item.t === 'cmd') {
-      ln.innerHTML = '<span class="prompt">~/devquest $</span> ';
+      ln.innerHTML = '<span class="prompt">~/habit.exe $</span> ';
       var span = document.createElement('span');
       ln.appendChild(span);
       typeInto(span, item.text, 36, function () { setTimeout(function () { runDemo(idx + 1); }, 340); });
@@ -1093,9 +1095,9 @@ footer {
       return;
     }
     try {
-      var list = JSON.parse(localStorage.getItem('devquest_waitlist') || '[]');
+      var list = JSON.parse(localStorage.getItem('habitexe_waitlist') || '[]');
       if (list.indexOf(v) === -1) list.push(v);
-      localStorage.setItem('devquest_waitlist', JSON.stringify(list));
+      localStorage.setItem('habitexe_waitlist', JSON.stringify(list));
     } catch (e) { /* sem localStorage: segue o baile */ }
     document.getElementById('okMail').textContent = v;
     form.style.display = 'none';
@@ -1262,7 +1264,7 @@ footer {
   })();
 
   /* ---------- easter eggs ---------- */
-  console.log('%c./devquest', 'color:#00ff88; font-size:22px; font-weight:bold;');
+  console.log('%chabit.exe', 'color:#00ff88; font-size:22px; font-weight:bold;');
   console.log('%c> psst... tenta o código konami na página. 🏆', 'color:#8b93ad;');
 
   var konami = [38,38,40,40,37,39,37,39,66,65], kPos = 0;
