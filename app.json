@@ -5,6 +5,12 @@
     "version": "1.0.0",
     "scheme": "habitexe",
     "icon": "./assets/icon.png",
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#10162e"
+      }
+    },
     "web": {
       "bundler": "metro",
       "output": "static",
@@ -13,7 +19,15 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-splash-screen"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#0d0e16"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
