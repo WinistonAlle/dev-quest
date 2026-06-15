@@ -106,15 +106,15 @@ Using the attached reference image's exact art style, isometric camera angle, co
 
 | Arquivo | Lote | Gerado | Processado | QA |
 |---|---|---|---|---|
-| base_room.png (SEM janela) | 1 | ☐ | ☐ | ☐ |
-| base_character.png | 1 | ☐ | ☐ | ☐ |
-| chair_simple.png | 1 | ☐ | ☐ | ☐ |
-| desk_basic.png | 1 | ☐ | ☐ | ☐ |
-| monitor_crt.png | 1 | ☐ | ☐ | ☐ |
-| keyboard_membrane.png | 1 | ☐ | ☐ | ☐ |
-| periph_simple_mouse.png | 1 | ☐ | ☐ | ☐ |
-| env_messy.png | 1 | ☐ | ☐ | ☐ |
-| window_round.png | 1 | ☐ | ☐ | ☐ |
+| base_room.png (SEM janela) | 1 | ✅ | ✅ | ✅ |
+| base_character.png | 1 | ✅ | ✅ | ✅ |
+| chair_simple.png | 1 | ✅ | ✅ | ✅ |
+| desk_basic.png | 1 | ✅ | ✅ | ✅ |
+| monitor_crt.png | 1 | ✅ | ✅ | ✅ |
+| keyboard_membrane.png | 1 | ✅ | ✅ | ✅ |
+| periph_simple_mouse.png | 1 | ✅ | ✅ | ✅ |
+| env_messy.png | 1 | ✅ | ✅ | ✅ |
+| window_round.png | 1 | ✅ | ✅ | ✅ |
 | window_panoramic.png | 2 | ☐ | ☐ | ☐ |
 | window_neon.png | 2 | ☐ | ☐ | ☐ |
 | chair_gamer.png | 2 | ☐ | ☐ | ☐ |

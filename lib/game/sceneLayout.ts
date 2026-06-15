@@ -15,9 +15,9 @@ export interface SceneLayer {
 export const SCENE_LAYERS: SceneLayer[] = [
   { slot: 'window',      x: 0.58, y: 0.08, w: 0.28, h: 0.30, z: 10, fallbackColor: '#1e3a5f' },
   { slot: 'desk',        x: 0.06, y: 0.38, w: 0.56, h: 0.38, z: 30, fallbackColor: '#5c3317' },
-  { slot: 'monitor',     x: 0.16, y: 0.16, w: 0.34, h: 0.34, z: 40, fallbackColor: '#0d7a5f' },
+  { slot: 'monitor',     x: 0.18, y: 0.18, w: 0.33, h: 0.33, z: 40, fallbackColor: '#0d7a5f' },
   { slot: 'keyboard',    x: 0.30, y: 0.50, w: 0.22, h: 0.12, z: 45, fallbackColor: '#3a3a4a' },
-  { slot: 'peripherals', x: 0.50, y: 0.44, w: 0.18, h: 0.20, z: 46, fallbackColor: '#4a2060' },
+  { slot: 'peripherals', x: 0.44, y: 0.55, w: 0.14, h: 0.14, z: 46, fallbackColor: '#4a2060' },
   { slot: 'chair',       x: 0.26, y: 0.40, w: 0.32, h: 0.48, z: 55, fallbackColor: '#2c2c2c' },
   { slot: 'environment', x: 0.66, y: 0.52, w: 0.30, h: 0.42, z: 60, fallbackColor: '#1e3a5f' },
 ];

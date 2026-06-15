@@ -16,9 +16,10 @@ describe('SceneRenderer', () => {
   });
 
   it('renderiza fallback (asset_key em texto) para item sem sprite', async () => {
-    const equipped = new Map<Slot, string>([['desk', 'desk_basic']]);
+    // desk_standing (Lote 3) ainda não foi gerado → cai no fallback de texto
+    const equipped = new Map<Slot, string>([['desk', 'desk_standing']]);
     const { getByText } = await render(<SceneRenderer equippedMap={equipped} />);
-    expect(getByText('desk_basic')).toBeTruthy();
+    expect(getByText('desk_standing')).toBeTruthy();
   });
 
   it('NÃO renderiza texto de fallback para item com sprite registrado', async () => {
