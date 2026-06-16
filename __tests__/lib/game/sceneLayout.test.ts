@@ -11,12 +11,15 @@ describe('SCENE_LAYERS', () => {
     const zs = SCENE_LAYERS.map(l => l.z);
     expect([...zs].sort((a, b) => a - b)).toEqual(zs);
   });
-  it('frações ficam dentro do container', () => {
+  it('âncoras e largura ficam dentro do container', () => {
     for (const l of SCENE_LAYERS) {
-      expect(l.x).toBeGreaterThanOrEqual(0);
-      expect(l.y).toBeGreaterThanOrEqual(0);
-      expect(l.x + l.w).toBeLessThanOrEqual(1);
-      expect(l.y + l.h).toBeLessThanOrEqual(1);
+      expect(l.cx).toBeGreaterThanOrEqual(0);
+      expect(l.cx).toBeLessThanOrEqual(1);
+      expect(l.by).toBeGreaterThanOrEqual(0);
+      expect(l.by).toBeLessThanOrEqual(1);
+      expect(l.w).toBeGreaterThan(0);
+      expect(l.w).toBeLessThanOrEqual(1);
+      expect(['bottom', 'center']).toContain(l.anchor);
     }
   });
 });

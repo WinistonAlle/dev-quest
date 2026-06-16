@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Image, View } from 'react-native';
+import { Animated, Image, View, type ImageSourcePropType } from 'react-native';
 import { PixelText } from '@/components/ui/PixelText';
 import { SkyLayer } from '@/components/scene/SkyLayer';
 import { useWeather } from '@/lib/hooks/useWeather';
@@ -15,13 +15,27 @@ export interface SceneRendererProps {
 
 const CANVAS_SIZES = { sm: 120, md: 220, lg: 320 } as const;
 
+interface Anchored { cx: number; by: number; w: number; anchor: 'bottom' | 'center'; z: number }
+
+// Calcula left/top/width/height de um sprite ancorado: largura pela fração,
+// altura pelo aspecto REAL do PNG (sem esticar), posição pelo ponto de âncora.
+function placeSprite(a: Anchored, dim: number, sprite: ImageSourcePropType) {
+  const src = Image.resolveAssetSource(sprite) as { width?: number; height?: number } | undefined;
+  const aspect = src && src.width && src.height ? src.width / src.height : 1;
+  const width = a.w * dim;
+  const height = width / aspect;
+  const left = a.cx * dim - width / 2;
+  const top = a.anchor === 'bottom' ? a.by * dim - height : a.by * dim - height / 2;
+  return { position: 'absolute' as const, left, top, width, height, zIndex: a.z };
+}
+
 function PulsingGlow({ style, color }: { style: object; color: string }) {
-  const pulse = useRef(new Animated.Value(0.25)).current;
+  const pulse = useRef(new Animated.Value(0.18)).current;
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulse, { toValue: 0.55, duration: 1600, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0.25, duration: 1600, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.4, duration: 1800, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.18, duration: 1800, useNativeDriver: true }),
       ])
     );
     loop.start();
@@ -55,7 +69,7 @@ export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) 
       )}
 
       {glass && (
-        <View style={{ position: 'absolute', left: glass.x * dim, top: glass.y * dim }}>
+        <View style={{ position: 'absolute', left: glass.x * dim, top: glass.y * dim, zIndex: 5 }}>
           <SkyLayer
             phase={phase}
             weather={weather}
@@ -70,21 +84,17 @@ export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) 
         const assetKey = equippedMap.get(layer.slot);
         if (!assetKey) return null;
         const sprite = getSprite(assetKey);
-        const box = {
-          position: 'absolute' as const,
-          left: layer.x * dim,
-          top: layer.y * dim,
-          width: layer.w * dim,
-          height: layer.h * dim,
-          zIndex: layer.z,
-        };
         if (sprite) {
-          return <Image key={layer.slot} source={sprite} style={box} resizeMode="contain" />;
+          return <Image key={layer.slot} source={sprite} style={placeSprite(layer, dim, sprite)} resizeMode="contain" />;
         }
+        // fallback (item sem sprite): caixa quadrada ancorada, com o asset_key
+        const w = layer.w * dim;
+        const left = layer.cx * dim - w / 2;
+        const top = layer.anchor === 'bottom' ? layer.by * dim - w : layer.by * dim - w / 2;
         return (
           <View
             key={layer.slot}
-            style={{ ...box, backgroundColor: layer.fallbackColor, borderWidth: 1, borderColor: '#ffffff22', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+            style={{ position: 'absolute', left, top, width: w, height: w, zIndex: layer.z, backgroundColor: layer.fallbackColor, borderWidth: 1, borderColor: '#ffffff22', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
           >
             <PixelText size="xs" style={{ color: '#ffffff99', fontSize: 6, textAlign: 'center', lineHeight: 8 }}>
               {assetKey}
@@ -94,22 +104,11 @@ export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) 
       })}
 
       {BASE_SPRITES.character && (
-        <Image
-          source={BASE_SPRITES.character}
-          style={{
-            position: 'absolute',
-            left: CHARACTER_LAYER.x * dim,
-            top: CHARACTER_LAYER.y * dim,
-            width: CHARACTER_LAYER.w * dim,
-            height: CHARACTER_LAYER.h * dim,
-            zIndex: CHARACTER_LAYER.z,
-          }}
-          resizeMode="contain"
-        />
+        <Image source={BASE_SPRITES.character} style={placeSprite(CHARACTER_LAYER, dim, BASE_SPRITES.character)} resizeMode="contain" />
       )}
 
-      <PulsingGlow color="#00e5ff" style={{ left: dim * 0.08, top: dim * 0.74, width: dim * 0.5, height: dim * 0.04, borderRadius: dim * 0.02, zIndex: 70 }} />
-      <PulsingGlow color="#ff2d78" style={{ left: dim * 0.06, top: dim * 0.1, width: dim * 0.12, height: dim * 0.1, borderRadius: dim * 0.05, zIndex: 70 }} />
+      {/* brilho ambiente sutil sob a mesa (LED) */}
+      <PulsingGlow color="#00e5ff" style={{ left: dim * 0.16, top: dim * 0.60, width: dim * 0.22, height: dim * 0.025, borderRadius: dim * 0.0125, zIndex: 31 }} />
 
       {equippedMap.size === 0 && (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
