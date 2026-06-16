@@ -13,6 +13,8 @@ export interface SceneLayer {
   anchor: 'bottom' | 'center';
   z: number;
   fallbackColor: string;
+  rot?: number;    // graus
+  flip?: boolean;  // espelho horizontal
 }
 
 export const SCENE_LAYERS: SceneLayer[] = [
@@ -28,7 +30,7 @@ export const SCENE_LAYERS: SceneLayer[] = [
 // Camadas fixas (não são slots). Sala = imagem cheia (contain). Personagem ancora
 // pela base, z entre a cadeira (50, atrás) e o ambiente (60).
 export const BASE_ROOM_LAYER = { z: 0 };
-export const CHARACTER_LAYER = { cx: 0.475, by: 0.635, w: 0.185, anchor: 'bottom' as const, z: 55 };
+export const CHARACTER_LAYER = { cx: 0.475, by: 0.635, w: 0.185, anchor: 'bottom' as const, z: 55, rot: 0, flip: false };
 
 // Área de vidro por janela (fração do container) — o céu/clima é renderizado aqui (z = 5).
 export interface GlassRect { x: number; y: number; w: number; h: number; borderRadiusRatio: number }

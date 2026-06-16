@@ -15,10 +15,11 @@ export interface SceneRendererProps {
 
 const CANVAS_SIZES = { sm: 120, md: 220, lg: 320 } as const;
 
-interface Anchored { cx: number; by: number; w: number; anchor: 'bottom' | 'center'; z: number }
+interface Anchored { cx: number; by: number; w: number; anchor: 'bottom' | 'center'; z: number; rot?: number; flip?: boolean }
 
 // Calcula left/top/width/height de um sprite ancorado: largura pela fração,
 // altura pelo aspecto REAL do PNG (sem esticar), posição pelo ponto de âncora.
+// Rotação e espelho horizontal opcionais (giram em torno da âncora).
 function placeSprite(a: Anchored, dim: number, sprite: ImageSourcePropType) {
   const src = Image.resolveAssetSource(sprite) as { width?: number; height?: number } | undefined;
   const aspect = src && src.width && src.height ? src.width / src.height : 1;
@@ -26,7 +27,11 @@ function placeSprite(a: Anchored, dim: number, sprite: ImageSourcePropType) {
   const height = width / aspect;
   const left = a.cx * dim - width / 2;
   const top = a.anchor === 'bottom' ? a.by * dim - height : a.by * dim - height / 2;
-  return { position: 'absolute' as const, left, top, width, height, zIndex: a.z };
+  const transform = [{ rotate: `${a.rot ?? 0}deg` }, { scaleX: a.flip ? -1 : 1 }];
+  return {
+    position: 'absolute' as const, left, top, width, height, zIndex: a.z,
+    transform, transformOrigin: a.anchor === 'bottom' ? 'center bottom' : 'center',
+  };
 }
 
 function PulsingGlow({ style, color }: { style: object; color: string }) {
