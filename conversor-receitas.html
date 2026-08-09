@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Conversor de Receitas por KG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { DEFAULT: '#F59E0B', dark: '#D97706', light: '#FEF3C7' },
+            accent: { DEFAULT: '#10B981', dark: '#059669' },
+          },
+          keyframes: {
+            pop: {
+              '0%': { transform: 'scale(0.96)', opacity: '0.6' },
+              '60%': { transform: 'scale(1.015)' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(8px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            },
+          },
+          animation: {
+            pop: 'pop 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+            slideUp: 'slideUp 0.25s ease-out',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    /* esconde spinners do input number */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script>
+    // O preset 'react' padrão usa o automatic runtime (emite `import ... from "react/jsx-runtime"`),
+    // que quebra em script clássico. Registramos uma variante com o classic runtime (React.createElement).
+    Babel.registerPreset('react-classic', {
+      presets: [[Babel.availablePresets['react'], { runtime: 'classic' }]],
+    });
+  </script>
+
+  <script type="text/babel" data-presets="react-classic">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    const STORAGE_KEY = 'conversor_receitas_v1';
+
+    const SEED = [
+      { id: 'seed-1', nome: 'Pão de Queijo Ímpar', rendimento: 80 },
+      { id: 'seed-2', nome: 'Pão de Queijo Gostinho Gostoso', rendimento: 78 },
+    ];
+
+    /* ---------- ícones (SVG inline, estilo Lucide) ---------- */
+    const Icon = ({ d, size = 20, stroke = 2, className = '' }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size}
+        viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"
+        className={className}>{d}</svg>
+    );
+    const ScaleIcon = (p) => <Icon {...p} d={<><path d="m16 16 3-8 3 8c-2 1.5-4 1.5-6 0"/><path d="m2 16 3-8 3 8c-2 1.5-4 1.5-6 0"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></>} />;
+    const PlusIcon = (p) => <Icon {...p} d={<><path d="M5 12h14"/><path d="M12 5v14"/></>} />;
+    const EditIcon = (p) => <Icon {...p} d={<><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></>} />;
+    const TrashIcon = (p) => <Icon {...p} d={<><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></>} />;
+    const XIcon = (p) => <Icon {...p} d={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} />;
+    const ChefIcon = (p) => <Icon {...p} d={<><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><path d="M6 17h12"/></>} />;
+
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const fmt = (n) => {
+      const r = Math.round(n * 100) / 100;
+      return Number.isInteger(r) ? r.toString() : r.toFixed(2).replace('.', ',');
+    };
+
+    /* ---------- Modal de criar/editar receita ---------- */
+    function RecipeModal({ open, onClose, onSave, editing }) {
+      const [nome, setNome] = useState('');
+      const [rendimento, setRendimento] = useState('');
+      const nomeRef = useRef(null);
+
+      useEffect(() => {
+        if (open) {
+          setNome(editing ? editing.nome : '');
+          setRendimento(editing ? String(editing.rendimento) : '');
+          setTimeout(() => nomeRef.current?.focus(), 60);
+        }
+      }, [open, editing]);
+
+      if (!open) return null;
+
+      const rend = parseFloat(String(rendimento).replace(',', '.'));
+      const valido = nome.trim().length > 0 && rend > 0;
+
+      const submit = (e) => {
+        e.preventDefault();
+        if (!valido) return;
+        onSave({ id: editing ? editing.id : uid(), nome: nome.trim(), rendimento: rend });
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
+          <form onSubmit={submit}
+            className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl p-6 animate-slideUp">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-lg font-bold text-slate-900">
+                {editing ? 'Editar receita' : 'Nova receita'}
+              </h2>
+              <button type="button" onClick={onClose}
+                className="p-2 -mr-2 text-slate-400 hover:text-slate-700 transition">
+                <XIcon />
+              </button>
+            </div>
+
+            <label className="block mb-4">
+              <span className="text-sm font-medium text-slate-600">Nome da receita</span>
+              <input ref={nomeRef} value={nome} onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex: Pão de Queijo Ímpar"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900
+                  focus:border-brand focus:ring-2 focus:ring-brand/30 outline-none transition" />
+            </label>
+
+            <label className="block mb-6">
+              <span className="text-sm font-medium text-slate-600">Rendimento por receita (kg)</span>
+              <input type="number" inputMode="decimal" min="0" step="any"
+                value={rendimento} onChange={(e) => setRendimento(e.target.value)}
+                placeholder="Ex: 80"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900
+                  focus:border-brand focus:ring-2 focus:ring-brand/30 outline-none transition" />
+            </label>
+
+            <div className="flex gap-3">
+              <button type="button" onClick={onClose}
+                className="flex-1 py-3 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                Cancelar
+              </button>
+              <button type="submit" disabled={!valido}
+                className="flex-1 py-3 rounded-xl font-semibold text-white bg-brand hover:bg-brand-dark
+                  disabled:opacity-40 disabled:cursor-not-allowed transition">
+                Salvar
+              </button>
+            </div>
+          </form>
+        </div>
+      );
+    }
+
+    /* ---------- Card de resultado por receita ---------- */
+    function RecipeCard({ recipe, kgDesejado, onEdit, onDelete }) {
+      const calc = useMemo(() => {
+        const desejado = parseFloat(String(kgDesejado).replace(',', '.')) || 0;
+        if (desejado <= 0 || recipe.rendimento <= 0) return null;
+        const receitas = Math.ceil(desejado / recipe.rendimento);
+        const total = receitas * recipe.rendimento;
+        return { receitas, total, excedente: total - desejado };
+      }, [recipe.rendimento, kgDesejado]);
+
+      // re-anima o bloco de resultado quando os números mudam
+      const animKey = calc ? `${calc.receitas}-${calc.total}` : 'empty';
+
+      return (
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition overflow-hidden">
+          <div className="flex items-start justify-between gap-3 p-4 pb-3">
+            <div className="min-w-0">
+              <h3 className="font-bold text-slate-900 truncate">{recipe.nome}</h3>
+              <p className="text-sm text-slate-500 mt-0.5">{fmt(recipe.rendimento)} kg por receita</p>
+            </div>
+            <div className="flex gap-1 shrink-0">
+              <button onClick={() => onEdit(recipe)} title="Editar"
+                className="p-2 rounded-lg text-slate-400 hover:text-brand hover:bg-brand-light/60 transition">
+                <EditIcon size={18} />
+              </button>
+              <button onClick={() => onDelete(recipe)} title="Excluir"
+                className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition">
+                <TrashIcon size={18} />
+              </button>
+            </div>
+          </div>
+
+          {calc ? (
+            <div key={animKey} className="animate-pop grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 bg-slate-50/60">
+              <Metric label="Receitas" value={calc.receitas} accent="brand" big />
+              <Metric label="Total" value={fmt(calc.total) + ' kg'} accent="slate" />
+              <Metric label="Excedente" value={'+' + fmt(calc.excedente) + ' kg'} accent="accent" />
+            </div>
+          ) : (
+            <div className="border-t border-slate-100 px-4 py-3 text-sm text-slate-400 bg-slate-50/60">
+              Informe a quantidade desejada acima ☝️
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function Metric({ label, value, accent, big }) {
+      const colors = {
+        brand: 'text-brand-dark',
+        accent: 'text-accent-dark',
+        slate: 'text-slate-700',
+      };
+      return (
+        <div className="px-3 py-3 text-center">
+          <div className="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">{label}</div>
+          <div className={`${big ? 'text-2xl' : 'text-lg'} font-extrabold leading-tight mt-0.5 ${colors[accent]}`}>
+            {value}
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------- App ---------- */
+    function App() {
+      const [recipes, setRecipes] = useState(() => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return SEED;
+      });
+      const [kg, setKg] = useState('100');
+      const [modalOpen, setModalOpen] = useState(false);
+      const [editing, setEditing] = useState(null);
+
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes)); } catch (e) {}
+      }, [recipes]);
+
+      const openNew = () => { setEditing(null); setModalOpen(true); };
+      const openEdit = (r) => { setEditing(r); setModalOpen(true); };
+
+      const save = (recipe) => {
+        setRecipes((prev) => {
+          const exists = prev.some((r) => r.id === recipe.id);
+          return exists ? prev.map((r) => (r.id === recipe.id ? recipe : r)) : [...prev, recipe];
+        });
+        setModalOpen(false);
+      };
+
+      const remove = (recipe) => {
+        if (window.confirm(`Excluir "${recipe.nome}"?`)) {
+          setRecipes((prev) => prev.filter((r) => r.id !== recipe.id));
+        }
+      };
+
+      return (
+        <div className="min-h-screen max-w-2xl mx-auto px-4 pb-28 sm:pb-12">
+          {/* Header */}
+          <header className="pt-8 pb-6">
+            <div className="flex items-center gap-2.5 text-brand-dark">
+              <div className="grid place-items-center w-11 h-11 rounded-2xl bg-brand-light text-brand-dark">
+                <ChefIcon size={24} />
+              </div>
+              <div>
+                <h1 className="text-xl font-extrabold text-slate-900 leading-none">Conversor de Receitas</h1>
+                <p className="text-sm text-slate-500 mt-1">Quantos lotes para atingir o KG desejado</p>
+              </div>
+            </div>
+          </header>
+
+          {/* Input principal */}
+          <div className="bg-gradient-to-br from-brand to-brand-dark rounded-3xl p-5 shadow-lg shadow-brand/20 mb-6">
+            <label className="block">
+              <span className="text-sm font-semibold text-white/90 flex items-center gap-1.5">
+                <ScaleIcon size={16} /> Quantidade desejada
+              </span>
+              <div className="mt-2 flex items-center bg-white/95 rounded-2xl px-4 shadow-inner">
+                <input type="number" inputMode="decimal" min="0" step="any"
+                  value={kg} onChange={(e) => setKg(e.target.value)}
+                  placeholder="0"
+                  className="flex-1 bg-transparent py-4 text-3xl font-extrabold text-slate-900 outline-none min-w-0" />
+                <span className="text-xl font-bold text-slate-400 pl-2">kg</span>
+              </div>
+            </label>
+          </div>
+
+          {/* Lista de receitas */}
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
+              Receitas ({recipes.length})
+            </h2>
+            <button onClick={openNew}
+              className="hidden sm:flex items-center gap-1.5 text-sm font-semibold text-brand-dark hover:text-brand transition">
+              <PlusIcon size={18} /> Adicionar
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {recipes.length === 0 ? (
+              <div className="text-center py-14 text-slate-400">
+                <div className="grid place-items-center w-14 h-14 mx-auto rounded-2xl bg-slate-100 mb-3">
+                  <ChefIcon size={28} />
+                </div>
+                <p className="font-medium">Nenhuma receita cadastrada</p>
+                <p className="text-sm">Toque em “+” para adicionar a primeira.</p>
+              </div>
+            ) : (
+              recipes.map((r) => (
+                <RecipeCard key={r.id} recipe={r} kgDesejado={kg} onEdit={openEdit} onDelete={remove} />
+              ))
+            )}
+          </div>
+
+          {/* FAB mobile */}
+          <button onClick={openNew}
+            className="sm:hidden fixed bottom-6 right-5 z-40 grid place-items-center w-14 h-14 rounded-full
+              bg-brand text-white shadow-xl shadow-brand/40 active:scale-95 transition">
+            <PlusIcon size={26} />
+          </button>
+
+          <RecipeModal open={modalOpen} editing={editing}
+            onClose={() => setModalOpen(false)} onSave={save} />
+
+          <footer className="mt-10 text-center text-xs text-slate-400">
+            Cálculo: lotes = ⌈desejado ÷ rendimento⌉ · Dados salvos neste dispositivo
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

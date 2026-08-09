@@ -1,0 +1,94 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Editor de cena — habit.exe</title>
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;background:#0d0e16;color:#eceadf;font-family:'JetBrains Mono',ui-monospace,monospace;padding:12px;font-size:12px}
+ #stage{position:relative;width:560px;height:560px;margin:0 auto;background:#10162e;border:2px solid #232742;overflow:hidden;touch-action:none}
+ #stage img{position:absolute;user-select:none;-webkit-user-drag:none;cursor:grab;transition:transform .15s ease}
+ #stage img.sel{outline:2px dashed #00ff88;outline-offset:1px}
+ h2{font-size:14px;color:#00ff88;margin:10px 0 4px}
+ .hint{color:#8b93ad;line-height:1.6;margin-bottom:8px}
+ .hint b{color:#ffd700}
+ .row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #1b1e33;cursor:pointer}
+ .row.active{color:#00ff88}
+ .row .v{color:#8b93ad;font-size:11px}
+ .tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+ button{font-family:inherit;background:#151728;color:#eceadf;border:1px solid #232742;padding:7px 10px;cursor:pointer}
+ button.go{background:#00ff88;color:#07130d;font-weight:700;border-color:#00ff88}
+ pre{background:#0a0c20;border:1px solid #232742;padding:8px;font-size:11px;white-space:pre-wrap;max-height:160px;overflow:auto;color:#9be8ff}
+</style></head>
+<body>
+<div id="stage"></div>
+<h2>editor de cena — arraste pra posicionar</h2>
+<div class="hint"><b>arrastar</b> move · <b>− / +</b> ou roda redimensiona · <b>setas</b> ajuste fino · <b>[ / ]</b> trás/frente · <b>, / .</b> gira · <b>f</b> espelha</div>
+<div class="tools">
+ <button onclick="rsz(-1)">− menor</button>
+ <button onclick="rsz(1)">+ maior</button>
+ <button onclick="rot(-2)">⟲ girar</button>
+ <button onclick="rot(2)">⟳ girar</button>
+ <button onclick="flip()">⇄ espelhar</button>
+ <button onclick="zc(-1)">⬇ trás</button>
+ <button onclick="zc(1)">⬆ frente</button>
+ <button class="go" onclick="document.getElementById('out').textContent=JSON.stringify(exportLayers(),null,1)">exportar</button>
+ <button onclick="if(confirm('resetar?')){localStorage.removeItem('habitexe_scene');location.reload()}">reset</button>
+</div>
+<div id="list"></div>
+<pre id="out">selecione um item (clique nele) e arraste. depois clique em exportar.</pre>
+<script>
+var stage=document.getElementById('stage');
+function getD(){ var d=stage.clientWidth||Math.round(stage.getBoundingClientRect().width)||0; return d>100?d:556; }
+var LS=localStorage.getItem('habitexe_scene');
+var items=LS?JSON.parse(LS):[
+ {k:'base_room',cx:0.5,by:0.5,w:0.94,anchor:'roomfill',z:0,lock:true},
+ {k:'window_round',cx:0.71,by:0.34,w:0.16,anchor:'center',z:10},
+ {k:'desk_basic',cx:0.33,by:0.60,w:0.27,anchor:'bottom',z:30},
+ {k:'monitor_crt',cx:0.31,by:0.455,w:0.135,anchor:'bottom',z:40},
+ {k:'keyboard_membrane',cx:0.34,by:0.515,w:0.155,anchor:'bottom',z:45},
+ {k:'periph_simple_mouse',cx:0.44,by:0.52,w:0.095,anchor:'bottom',z:46},
+ {k:'chair_simple',cx:0.48,by:0.69,w:0.22,anchor:'bottom',z:50},
+ {k:'base_character',cx:0.475,by:0.635,w:0.185,anchor:'bottom',z:55},
+ {k:'env_messy',cx:0.60,by:0.71,w:0.21,anchor:'bottom',z:60},
+];
+items.forEach(function(it){ if(it.rot==null)it.rot=0; if(it.flip==null)it.flip=false; });
+var els={},asp={},sel=null;
+items.forEach(function(it){
+ var img=new Image(); img.src='/_preview/'+it.k+'.png';
+ img.onload=function(){ asp[it.k]=img.naturalWidth/img.naturalHeight; layout(it); };
+ img.style.zIndex=it.z;
+ if(it.lock){ img.style.pointerEvents='none'; }
+ else { img.addEventListener('pointerdown',function(e){ startDrag(it,e); });
+        img.addEventListener('wheel',function(e){ e.preventDefault(); resize(it,e.deltaY<0?1:-1,e.shiftKey); },{passive:false}); }
+ stage.appendChild(img); els[it.k]=img;
+});
+function layout(it){ var img=els[it.k],a=asp[it.k]||1,D=getD();
+ if(it.anchor==='roomfill'){ var w=a>=1?D:D*a, h=a>=1?D/a:D; img.style.width=w+'px';img.style.height=h+'px';img.style.left=((D-w)/2)+'px';img.style.top=((D-h)/2)+'px'; return; }
+ var w=it.w*D,h=w/a; img.style.width=w+'px';img.style.height=h+'px';
+ img.style.left=(it.cx*D-w/2)+'px'; img.style.top=(it.anchor==='bottom'?it.by*D-h:it.by*D-h/2)+'px';
+ img.style.transformOrigin=(it.anchor==='bottom'?'center bottom':'center center');
+ img.style.transform='rotate('+(it.rot||0)+'deg) scaleX('+(it.flip?-1:1)+')'; }
+function relayoutAll(){ items.forEach(layout); }
+function select(it){ sel=it; Object.keys(els).forEach(function(k){els[k].classList.remove('sel')}); if(it&&!it.lock)els[it.k].classList.add('sel'); renderList(); }
+var drag=null;
+function startDrag(it,e){ select(it); drag={it:it,x:e.clientX,y:e.clientY,cx:it.cx,by:it.by}; try{e.target.setPointerCapture(e.pointerId)}catch(_){} e.preventDefault(); }
+window.addEventListener('pointermove',function(e){ if(!drag)return; var it=drag.it,D=getD(); it.cx=drag.cx+(e.clientX-drag.x)/D; it.by=drag.by+(e.clientY-drag.y)/D; layout(it); renderList(); save(); });
+window.addEventListener('pointerup',function(){ drag=null; });
+function resize(it,dir,fine){ it.w=Math.max(0.02,Math.round((it.w+dir*(fine?0.003:0.008))*1000)/1000); layout(it); renderList(); save(); }
+function rsz(d){ if(sel)resize(sel,d,false); }
+function zc(d){ if(!sel)return; sel.z+=d; els[sel.k].style.zIndex=sel.z; renderList(); save(); }
+function rot(d){ if(!sel)return; sel.rot=Math.round(((sel.rot||0)+d)*10)/10; layout(sel); renderList(); save(); }
+function flip(){ if(!sel)return; sel.flip=!sel.flip; layout(sel); renderList(); save(); }
+window.addEventListener('keydown',function(e){ if(!sel||sel.lock)return; var s=e.shiftKey?0.001:0.004;
+ if(e.key==='ArrowLeft')sel.cx-=s; else if(e.key==='ArrowRight')sel.cx+=s; else if(e.key==='ArrowUp')sel.by-=s; else if(e.key==='ArrowDown')sel.by+=s;
+ else if(e.key==='[')return zc(-1); else if(e.key===']')return zc(1); else if(e.key==='-')return rsz(-1); else if(e.key==='='||e.key==='+')return rsz(1);
+ else if(e.key===',')return rot(e.shiftKey?-0.5:-2); else if(e.key==='.')return rot(e.shiftKey?0.5:2); else if(e.key==='f'||e.key==='F')return flip();
+ else return; e.preventDefault(); layout(sel); renderList(); save(); });
+function renderList(){ var L=document.getElementById('list'); L.innerHTML='';
+ items.filter(function(i){return !i.lock}).forEach(function(it){ var d=document.createElement('div'); d.className='row'+(sel===it?' active':'');
+  d.innerHTML='<span>'+it.k+(it.flip?' ⇄':'')+(it.rot?' '+it.rot+'°':'')+'</span><span class="v">cx '+it.cx.toFixed(3)+' by '+it.by.toFixed(3)+' w '+it.w.toFixed(3)+' z'+it.z+'</span>';
+  d.onclick=function(){ select(it); }; L.appendChild(d); }); }
+function save(){ localStorage.setItem('habitexe_scene',JSON.stringify(items)); window.__LAYOUT=exportLayers(); }
+function exportLayers(){ return items.filter(function(i){return !i.lock}).map(function(it){ return {k:it.k,cx:Math.round(it.cx*1000)/1000,by:Math.round(it.by*1000)/1000,w:Math.round(it.w*1000)/1000,anchor:it.anchor,z:it.z,rot:it.rot||0,flip:!!it.flip}; }); }
+addEventListener('resize',relayoutAll);
+if(window.ResizeObserver){ new ResizeObserver(relayoutAll).observe(stage); }
+requestAnimationFrame(relayoutAll); setTimeout(relayoutAll,300);
+renderList(); save();
+</script></body></html>
