@@ -46,3 +46,6 @@ __pycache__/
 
 # Claude local
 .claude/settings.local.json
+
+# backup do editor de cena
+assets/sprites/placements.json.bak

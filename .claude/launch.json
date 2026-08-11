@@ -2,12 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "conversor",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8095", "--directory", "."],
-      "port": 8095
-    },
-    {
       "name": "landing",
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8090", "--directory", "public"],
