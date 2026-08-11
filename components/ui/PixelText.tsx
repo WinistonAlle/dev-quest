@@ -1,4 +1,5 @@
 import { Text, TextProps } from 'react-native';
+import { theme } from '@/lib/ui/theme';
 
 interface PixelTextProps extends TextProps {
   size?: 'xs' | 'sm' | 'md' | 'lg';
@@ -13,7 +14,7 @@ export function PixelText({ size = 'sm', style, ...props }: PixelTextProps) {
         {
           fontFamily: 'PressStart2P_400Regular',
           fontSize: sizes[size],
-          color: '#e0e0e0',
+          color: theme.text,
           lineHeight: sizes[size] * 1.8,
         },
         style,
