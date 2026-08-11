@@ -1,6 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import {
+  PREVIEW,
+  PREVIEW_USER_ID,
+  endPreviewSession,
+  isPreviewSessionActive,
+  subscribePreviewSession,
+} from '@/lib/dev/preview';
 
 interface AuthContextValue {
   session: Session | null;
@@ -21,6 +28,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // preview: sessão sintética só para os guards de rota deixarem passar.
+    // Não há token: nenhuma chamada autenticada ao Supabase funcionaria — por
+    // isso os hooks também devolvem dados de demonstração no modo preview.
+    // Ela só existe depois que o botão ENTRAR chama startPreviewSession(); antes
+    // disso a raiz mostra a landing e /login é alcançável, como para um visitante.
+    if (PREVIEW) {
+      const sync = () =>
+        setSession(
+          isPreviewSessionActive()
+            ? ({ user: { id: PREVIEW_USER_ID } } as unknown as Session)
+            : null,
+        );
+      sync();
+      setLoading(false);
+      return subscribePreviewSession(sync);
+    }
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setLoading(false);
@@ -34,6 +58,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = async () => {
+    if (PREVIEW) {
+      endPreviewSession();
+      return;
+    }
     await supabase.auth.signOut();
   };
 
