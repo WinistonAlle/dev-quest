@@ -1,9 +1,10 @@
-import { View, TouchableOpacity } from 'react-native';
-import { PixelText } from '@/components/ui/PixelText';
+import { View, Pressable } from 'react-native';
+import { MonoText } from '@/components/ui/MonoText';
+import { theme } from '@/lib/ui/theme';
 import type { Habit } from '@/lib/game/types';
 
-const DIFFICULTY_COLORS = { easy: '#00ff88', medium: '#ffd700', hard: '#e94560' };
-const DIFFICULTY_LABELS = { easy: 'FACIL', medium: 'MEDIO', hard: 'DIFICIL' };
+const DIFFICULTY_COLORS = { easy: theme.green, medium: theme.gold, hard: theme.red };
+const DIFFICULTY_LABELS = { easy: 'fácil', medium: 'médio', hard: 'difícil' };
 
 interface HabitCardProps {
   habit: Habit;
@@ -16,54 +17,69 @@ export function HabitCard({ habit, isCompletedToday, onComplete, onDelete }: Hab
   return (
     <View
       style={{
-        backgroundColor: '#10162e',
-        borderWidth: 2,
-        borderColor: isCompletedToday ? '#00ff88' : '#232742',
-        padding: 12,
+        backgroundColor: theme.card,
+        borderWidth: 1,
+        borderColor: isCompletedToday ? theme.green : theme.line,
+        borderRadius: 8,
+        paddingVertical: 14,
+        paddingHorizontal: 16,
         marginBottom: 8,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
+        gap: 14,
+        opacity: isCompletedToday ? 0.72 : 1,
       }}
     >
-      <TouchableOpacity
+      <Pressable
         onPress={onComplete}
         disabled={isCompletedToday}
+        hitSlop={6}
         style={{
-          width: 28,
-          height: 28,
+          width: 24,
+          height: 24,
+          borderRadius: 4,
           borderWidth: 2,
-          borderColor: isCompletedToday ? '#00ff88' : '#e0e0e0',
-          backgroundColor: isCompletedToday ? '#00ff88' : 'transparent',
+          borderColor: isCompletedToday ? theme.green : theme.faint,
+          backgroundColor: isCompletedToday ? theme.green : 'transparent',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
         {isCompletedToday && (
-          <PixelText size="xs" style={{ color: '#0d0e16' }}>v</PixelText>
+          <MonoText size="xs" style={{ color: theme.onAccent, lineHeight: 14 }}>✓</MonoText>
         )}
-      </TouchableOpacity>
+      </Pressable>
 
-      <View style={{ flex: 1 }}>
-        <PixelText size="xs" style={{ color: isCompletedToday ? '#888888' : '#e0e0e0', marginBottom: 4 }}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <MonoText
+          size="sm"
+          tone={isCompletedToday ? 'faint' : 'ink'}
+          style={isCompletedToday ? { textDecorationLine: 'line-through' } : undefined}
+        >
           {habit.name}
-        </PixelText>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          <PixelText size="xs" style={{ color: DIFFICULTY_COLORS[habit.difficulty] }}>
+        </MonoText>
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <MonoText size="xs" style={{ color: DIFFICULTY_COLORS[habit.difficulty] }}>
             {DIFFICULTY_LABELS[habit.difficulty]}
-          </PixelText>
-          <PixelText size="xs" style={{ color: '#ffd700' }}>
-            {habit.current_streak}d
-          </PixelText>
-          <PixelText size="xs" style={{ color: '#666666' }}>
-            {habit.frequency === 'daily' ? 'DIARIO' : 'SEMANAL'}
-          </PixelText>
+          </MonoText>
+          <MonoText size="xs" tone="faint">·</MonoText>
+          <MonoText size="xs" tone="faint">
+            {habit.frequency === 'daily' ? 'diário' : 'semanal'}
+          </MonoText>
+          {habit.current_streak > 0 && (
+            <>
+              <MonoText size="xs" tone="faint">·</MonoText>
+              <MonoText size="xs" tone="red">{habit.current_streak}d streak</MonoText>
+            </>
+          )}
         </View>
       </View>
 
-      <TouchableOpacity onPress={onDelete} style={{ padding: 4 }}>
-        <PixelText size="xs" style={{ color: '#e94560' }}>X</PixelText>
-      </TouchableOpacity>
+      <Pressable onPress={onDelete} hitSlop={10} style={{ padding: 4 }}>
+        {({ pressed }) => (
+          <MonoText size="sm" tone={pressed ? 'red' : 'faint'}>✕</MonoText>
+        )}
+      </Pressable>
     </View>
   );
 }

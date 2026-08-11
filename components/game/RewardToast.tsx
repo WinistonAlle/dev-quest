@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { View, Animated } from 'react-native';
-import { PixelText } from '@/components/ui/PixelText';
+import { MonoText } from '@/components/ui/MonoText';
+import { theme } from '@/lib/ui/theme';
 import type { RewardResult } from '@/lib/game/types';
 
 interface RewardToastProps {
@@ -36,14 +37,24 @@ export function RewardToast({ reward, onDismiss }: RewardToastProps) {
       }}
       pointerEvents="none"
     >
-      <View style={{ backgroundColor: '#232742', borderWidth: 2, borderColor: '#ffd700', paddingHorizontal: 16, paddingVertical: 10, gap: 4 }}>
-        <PixelText size="xs" style={{ color: '#ffd700', textAlign: 'center' }}>
-          +{reward.coins} COINS  +{reward.xp} XP
-        </PixelText>
+      <View
+        style={{
+          backgroundColor: theme.chip,
+          borderWidth: 1,
+          borderColor: theme.gold,
+          borderRadius: 10,
+          paddingHorizontal: 20,
+          paddingVertical: 12,
+          gap: 4,
+        }}
+      >
+        <MonoText size="md" tone="gold" style={{ textAlign: 'center' }}>
+          +{reward.coins} moedas · +{reward.xp} XP
+        </MonoText>
         {reward.streakBonus && (
-          <PixelText size="xs" style={{ color: '#e94560', textAlign: 'center' }}>
-            STREAK BONUS!
-          </PixelText>
+          <MonoText size="xs" tone="red" style={{ textAlign: 'center' }}>
+            bônus de streak!
+          </MonoText>
         )}
       </View>
     </Animated.View>

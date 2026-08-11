@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { calculateLevel, xpForCurrentLevel } from '@/lib/game/levelup';
+import { PREVIEW, PREVIEW_PROFILE } from '@/lib/dev/preview';
 import type { Profile } from '@/lib/game/types';
 
 interface ProfileState {
@@ -26,6 +27,16 @@ export function useProfile(userId: string | undefined): UseProfileReturn {
 
   const fetchProfile = useCallback(async () => {
     if (!userId) return;
+    if (PREVIEW) {
+      setState({
+        profile: PREVIEW_PROFILE,
+        level: calculateLevel(PREVIEW_PROFILE.xp),
+        xpProgress: xpForCurrentLevel(PREVIEW_PROFILE.xp),
+        loading: false,
+        error: null,
+      });
+      return;
+    }
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
@@ -50,7 +61,7 @@ export function useProfile(userId: string | undefined): UseProfileReturn {
   useEffect(() => {
     fetchProfile();
 
-    if (!userId) return;
+    if (!userId || PREVIEW) return;
     const channel = supabase
       .channel(`profile:${userId}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles', filter: `id=eq.${userId}` },

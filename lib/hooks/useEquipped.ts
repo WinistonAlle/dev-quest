@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { PREVIEW, PREVIEW_EQUIPPED } from '@/lib/dev/preview';
 import type { Slot } from '@/lib/game/types';
 
 type EquippedRow = { slot: Slot; items: { asset_key: string } | { asset_key: string }[] | null };
@@ -26,6 +27,11 @@ export function useEquipped(userId: string | undefined): UseEquippedReturn {
 
   const fetch = useCallback(async () => {
     if (!userId) {
+      setLoading(false);
+      return;
+    }
+    if (PREVIEW) {
+      setEquippedMap(PREVIEW_EQUIPPED);
       setLoading(false);
       return;
     }

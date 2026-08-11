@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { View, Modal, TextInput, TouchableOpacity } from 'react-native';
-import { PixelText } from '@/components/ui/PixelText';
+import { TextInput } from 'react-native';
+import { MonoText } from '@/components/ui/MonoText';
 import { Button } from '@/components/ui/Button';
+import { Sheet, OptionRow, sheetInput } from '@/components/ui/Sheet';
+import { theme } from '@/lib/ui/theme';
 import type { Difficulty } from '@/lib/game/types';
 
 interface CreateTodoModalProps {
@@ -11,15 +13,17 @@ interface CreateTodoModalProps {
 }
 
 const DIFFICULTIES: { key: Difficulty; label: string; color: string; coins: number }[] = [
-  { key: 'easy',   label: 'FACIL',   color: '#00ff88', coins: 15 },
-  { key: 'medium', label: 'MEDIO',   color: '#ffd700', coins: 35 },
-  { key: 'hard',   label: 'DIFICIL', color: '#e94560', coins: 70 },
+  { key: 'easy', label: 'fácil', color: theme.green, coins: 15 },
+  { key: 'medium', label: 'médio', color: theme.gold, coins: 35 },
+  { key: 'hard', label: 'difícil', color: theme.red, coins: 70 },
 ];
 
 export function CreateTodoModal({ visible, onClose, onCreate }: CreateTodoModalProps) {
   const [name, setName] = useState('');
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [loading, setLoading] = useState(false);
+
+  const selected = DIFFICULTIES.find(d => d.key === difficulty)!;
 
   async function handleCreate() {
     if (!name.trim()) return;
@@ -32,58 +36,28 @@ export function CreateTodoModal({ visible, onClose, onCreate }: CreateTodoModalP
   }
 
   return (
-    <Modal visible={visible} transparent animationType="slide">
-      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.7)' }}>
-        <View style={{ backgroundColor: '#0d0e16', borderTopWidth: 2, borderColor: '#232742', padding: 24, gap: 16 }}>
-          <PixelText size="sm" style={{ color: '#ffd700', marginBottom: 8 }}>NOVA TAREFA</PixelText>
+    <Sheet visible={visible} title="NOVA TAREFA" onClose={onClose}>
+      <TextInput
+        placeholder="ex.: revisar PR do time"
+        placeholderTextColor={theme.faint}
+        value={name}
+        onChangeText={setName}
+        selectionColor={theme.green}
+        style={sheetInput}
+      />
 
-          <TextInput
-            placeholder="Nome da tarefa..."
-            placeholderTextColor="#666"
-            value={name}
-            onChangeText={setName}
-            style={{
-              backgroundColor: '#10162e',
-              borderWidth: 1,
-              borderColor: '#e0e0e0',
-              paddingHorizontal: 16,
-              paddingVertical: 12,
-              color: '#e0e0e0',
-              fontFamily: 'PressStart2P_400Regular',
-              fontSize: 10,
-            }}
-          />
+      <OptionRow label="DIFICULDADE" options={DIFFICULTIES} value={difficulty} onChange={setDifficulty} />
 
-          <View>
-            <PixelText size="xs" style={{ color: '#888888', marginBottom: 8 }}>DIFICULDADE:</PixelText>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {DIFFICULTIES.map(d => (
-                <TouchableOpacity
-                  key={d.key}
-                  onPress={() => setDifficulty(d.key)}
-                  style={{
-                    flex: 1,
-                    padding: 10,
-                    borderWidth: 2,
-                    borderColor: difficulty === d.key ? d.color : '#232742',
-                    backgroundColor: difficulty === d.key ? '#232742' : '#10162e',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
-                >
-                  <PixelText size="xs" style={{ color: difficulty === d.key ? d.color : '#e0e0e0' }}>
-                    {d.label}
-                  </PixelText>
-                  <PixelText size="xs" style={{ color: '#ffd700' }}>+{d.coins}</PixelText>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
+      <MonoText size="xs" tone="gold" style={{ textAlign: 'center' }}>
+        vale {selected.coins} moedas ao concluir
+      </MonoText>
 
-          <Button label={loading ? 'CRIANDO...' : 'CRIAR'} onPress={handleCreate} disabled={loading || !name.trim()} variant="gold" />
-          <Button label="CANCELAR" onPress={onClose} variant="secondary" />
-        </View>
-      </View>
-    </Modal>
+      <Button
+        label={loading ? 'CRIANDO...' : 'CRIAR TAREFA'}
+        onPress={handleCreate}
+        disabled={loading || !name.trim()}
+        variant="gold"
+      />
+    </Sheet>
   );
 }

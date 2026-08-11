@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { PREVIEW, PREVIEW_TODOS } from '@/lib/dev/preview';
 import { completeTodo, CompleteTodoResult } from '@/lib/game/completion';
 import { checkAndUnlockAchievements } from '@/lib/hooks/useAchievements';
 import type { Todo, Difficulty, Achievement } from '@/lib/game/types';
@@ -22,6 +23,10 @@ export function useTodos(userId: string | undefined): UseTodosReturn {
 
   const fetchTodos = useCallback(async () => {
     if (!userId) return;
+    if (PREVIEW) {
+      setState({ todos: PREVIEW_TODOS, loading: false, error: null });
+      return;
+    }
     const { data, error } = await supabase
       .from('todos')
       .select('*')

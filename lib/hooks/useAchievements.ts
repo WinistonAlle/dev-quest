@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { PREVIEW, PREVIEW_ACHIEVEMENTS, PREVIEW_UNLOCKED } from '@/lib/dev/preview';
 import { getNewlyUnlockedKeys } from '@/lib/game/achievements';
 import type { Achievement } from '@/lib/game/types';
 
@@ -17,6 +18,12 @@ export function useAchievements(userId: string | undefined): UseAchievementsRetu
 
   const fetchAll = useCallback(async () => {
     if (!userId) { setLoading(false); return; }
+    if (PREVIEW) {
+      setCatalog(PREVIEW_ACHIEVEMENTS);
+      setUnlockedIds(new Set(PREVIEW_UNLOCKED));
+      setLoading(false);
+      return;
+    }
 
     const [catalogRes, userAchRes] = await Promise.all([
       supabase.from('achievements').select('*').order('key'),

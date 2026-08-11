@@ -2,13 +2,22 @@ import { View, FlatList, ActivityIndicator } from 'react-native';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useAchievements } from '@/lib/hooks/useAchievements';
 import { PixelText } from '@/components/ui/PixelText';
+import { MonoText } from '@/components/ui/MonoText';
+import { Column, EmptyState } from '@/components/ui/Screen';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { useLayout } from '@/lib/ui/layout';
 import { theme } from '@/lib/ui/theme';
+import { useScreenFocused } from '@/lib/ui/useScreenFocused';
 
 export default function AchievementsScreen() {
+  const focused = useScreenFocused();
   const { user } = useAuth();
   const { catalog, unlockedIds, loading } = useAchievements(user?.id);
+  const { shopColumns, gutter, topInset, tabBarHeight } = useLayout();
 
-  if (loading) {
+if (!focused) return null;
+
+    if (loading) {
     return (
       <View style={{ flex: 1, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator color={theme.green} />
@@ -22,54 +31,63 @@ export default function AchievementsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: 'transparent' }}>
-      <View style={{ paddingTop: 48, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: 'rgba(16,22,46,0.72)', borderBottomWidth: 2, borderBottomColor: theme.line, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <PixelText size="sm" style={{ color: theme.gold }}>CONQUISTAS</PixelText>
-        <PixelText size="xs" style={{ color: theme.muted }}>{unlocked.length}/{catalog.length}</PixelText>
+      <View style={{ paddingTop: topInset, paddingBottom: 16, backgroundColor: theme.headerBg, borderBottomWidth: 1, borderBottomColor: theme.line }}>
+        <Column>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <PixelText size="sm" style={{ color: theme.ink }}>CONQUISTAS</PixelText>
+            <MonoText size="sm" tone="gold">{unlocked.length} de {catalog.length}</MonoText>
+          </View>
+          <ProgressBar current={unlocked.length} max={catalog.length || 1} color={theme.gold} />
+        </Column>
       </View>
 
       <FlatList
         data={ordered}
         keyExtractor={a => a.id}
-        numColumns={2}
-        contentContainerStyle={{ padding: 12, gap: 8 }}
-        columnWrapperStyle={{ gap: 8 }}
+        numColumns={shopColumns}
+        key={shopColumns}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: tabBarHeight + 32 }}
+        columnWrapperStyle={{ gap: 12, paddingHorizontal: gutter, maxWidth: 1120, alignSelf: 'center', width: '100%' }}
+        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        ListEmptyComponent={<EmptyState title="nenhuma conquista no catálogo" />}
         renderItem={({ item }) => {
           const isUnlocked = unlockedIds.has(item.id);
           return (
-            <View style={{
-              flex: 1,
-              backgroundColor: isUnlocked ? '#10162e' : '#0d0d1a',
-              borderWidth: 2,
-              borderColor: isUnlocked ? '#ffd700' : '#0d0e16',
-              padding: 12,
-              gap: 8,
-              alignItems: 'center',
-              opacity: isUnlocked ? 1 : 0.4,
-            }}>
-              {/* Badge icon placeholder */}
-              <View style={{
-                width: 48,
-                height: 48,
-                backgroundColor: isUnlocked ? '#232742' : '#111111',
-                borderWidth: 2,
-                borderColor: isUnlocked ? '#ffd700' : '#333333',
+            <View
+              style={{
+                flex: 1 / shopColumns,
+                backgroundColor: theme.card,
+                borderWidth: 1,
+                borderColor: isUnlocked ? theme.gold : theme.line,
+                borderRadius: 10,
+                padding: 16,
+                gap: 10,
                 alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <PixelText size="xs" style={{ color: isUnlocked ? '#ffd700' : '#333333', textAlign: 'center', fontSize: 6, lineHeight: 9 }}>
-                  {isUnlocked ? item.badge_asset_key.replace('badge_', '').toUpperCase() : '???'}
-                </PixelText>
+                opacity: isUnlocked ? 1 : 0.55,
+              }}
+            >
+              <View
+                style={{
+                  width: 52, height: 52, borderRadius: 26,
+                  backgroundColor: isUnlocked ? theme.chip : theme.field,
+                  borderWidth: 1,
+                  borderColor: isUnlocked ? theme.gold : theme.line,
+                  alignItems: 'center', justifyContent: 'center',
+                }}
+              >
+                <MonoText size="md" tone={isUnlocked ? 'gold' : 'faint'}>
+                  {isUnlocked ? '★' : '?'}
+                </MonoText>
               </View>
 
-              <PixelText size="xs" style={{ color: isUnlocked ? '#ffd700' : '#333333', textAlign: 'center' }}>
-                {isUnlocked ? item.name : '?????'}
-              </PixelText>
+              <MonoText size="sm" tone={isUnlocked ? 'gold' : 'faint'} style={{ textAlign: 'center' }}>
+                {isUnlocked ? item.name : 'bloqueada'}
+              </MonoText>
 
-              {isUnlocked && (
-                <PixelText size="xs" style={{ color: '#888888', textAlign: 'center', fontSize: 6, lineHeight: 10 }}>
-                  {item.description}
-                </PixelText>
-              )}
+              <MonoText size="xs" tone="faint" style={{ textAlign: 'center' }}>
+                {item.description}
+              </MonoText>
             </View>
           );
         }}

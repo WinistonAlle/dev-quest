@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { PREVIEW, PREVIEW_ITEMS, PREVIEW_OWNED, PREVIEW_EQUIPPED } from '@/lib/dev/preview';
 import { buildEquippedMap } from '@/lib/hooks/useEquipped';
 import { checkAndUnlockAchievements } from '@/lib/hooks/useAchievements';
 import type { Item, Slot, Achievement } from '@/lib/game/types';
@@ -32,6 +33,13 @@ export function useShop(userId: string | undefined): UseShopReturn {
 
   const fetchAll = useCallback(async () => {
     if (!userId) {
+      setLoading(false);
+      return;
+    }
+    if (PREVIEW) {
+      setItems(PREVIEW_ITEMS);
+      setUserItemIds(new Set(PREVIEW_OWNED));
+      setEquippedMap(PREVIEW_EQUIPPED);
       setLoading(false);
       return;
     }

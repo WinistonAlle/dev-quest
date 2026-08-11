@@ -1,7 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { completeHabit, CompleteHabitResult } from '@/lib/game/completion';
+import { calculateReward } from '@/lib/game/rewards';
 import { checkAndUnlockAchievements } from '@/lib/hooks/useAchievements';
+import { PREVIEW, PREVIEW_HABITS, PREVIEW_COMPLETED_TODAY } from '@/lib/dev/preview';
 import type { Habit, Difficulty, Achievement } from '@/lib/game/types';
 
 function todayISO(): string {
@@ -34,6 +36,16 @@ export function useHabits(userId: string | undefined): UseHabitsReturn {
 
   const fetchHabits = useCallback(async () => {
     if (!userId) return;
+    if (PREVIEW) {
+      setState({
+        habits: PREVIEW_HABITS,
+        completedTodayIds: new Set(PREVIEW_COMPLETED_TODAY),
+        lastCompletionDateMap: new Map(),
+        loading: false,
+        error: null,
+      });
+      return;
+    }
     const today = todayISO();
 
     const [habitsRes, completionsRes] = await Promise.all([
@@ -69,6 +81,25 @@ export function useHabits(userId: string | undefined): UseHabitsReturn {
 
   const complete = useCallback(async (habit: Habit) => {
     if (!userId) return { reward: { coins: 0, xp: 0, streakBonus: false }, alreadyDoneToday: true, newStreak: 0, newAchievements: [] as Achievement[] };
+
+    // preview: recompensa calculada localmente, sem gravar nada. Usa a mesma
+    // calculateReward da produção, então o toast mostra os números reais.
+    if (PREVIEW) {
+      if (state.completedTodayIds.has(habit.id)) {
+        return { reward: { coins: 0, xp: 0, streakBonus: false }, alreadyDoneToday: true, newStreak: habit.current_streak, newAchievements: [] as Achievement[] };
+      }
+      const newStreak = habit.current_streak + 1;
+      const reward = calculateReward('habit', habit.difficulty, newStreak);
+      setState(s => ({
+        ...s,
+        habits: s.habits.map(h => h.id === habit.id
+          ? { ...h, current_streak: newStreak, longest_streak: Math.max(h.longest_streak, newStreak) }
+          : h),
+        completedTodayIds: new Set([...s.completedTodayIds, habit.id]),
+      }));
+      return { reward, alreadyDoneToday: false, newStreak, newAchievements: [] as Achievement[] };
+    }
+
     const lastCompletionDate = state.lastCompletionDateMap.get(habit.id) ?? null;
     const result = await completeHabit(supabase, userId, habit.id, habit.difficulty, habit.current_streak, habit.longest_streak, lastCompletionDate);
     if (!result.alreadyDoneToday) {

@@ -1,10 +1,11 @@
-import { View, TouchableOpacity } from 'react-native';
-import { PixelText } from '@/components/ui/PixelText';
+import { View, Pressable } from 'react-native';
+import { MonoText } from '@/components/ui/MonoText';
+import { theme } from '@/lib/ui/theme';
 import type { Todo } from '@/lib/game/types';
 
 const DIFFICULTY_COINS = { easy: 15, medium: 35, hard: 70 };
-const DIFFICULTY_COLORS = { easy: '#00ff88', medium: '#ffd700', hard: '#e94560' };
-const DIFFICULTY_LABELS = { easy: 'FACIL', medium: 'MEDIO', hard: 'DIFICIL' };
+const DIFFICULTY_COLORS = { easy: theme.green, medium: theme.gold, hard: theme.red };
+const DIFFICULTY_LABELS = { easy: 'fácil', medium: 'médio', hard: 'difícil' };
 
 interface TodoCardProps {
   todo: Todo;
@@ -16,46 +17,48 @@ export function TodoCard({ todo, onComplete, onDelete }: TodoCardProps) {
   return (
     <View
       style={{
-        backgroundColor: '#10162e',
-        borderWidth: 2,
-        borderColor: '#232742',
-        padding: 12,
+        backgroundColor: theme.card,
+        borderWidth: 1,
+        borderColor: theme.line,
+        borderRadius: 8,
+        paddingVertical: 14,
+        paddingHorizontal: 16,
         marginBottom: 8,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
+        gap: 14,
       }}
     >
-      <TouchableOpacity
+      <Pressable
         onPress={onComplete}
+        hitSlop={6}
         style={{
-          width: 28,
-          height: 28,
+          width: 24,
+          height: 24,
+          borderRadius: 4,
           borderWidth: 2,
-          borderColor: '#e0e0e0',
-          backgroundColor: 'transparent',
+          borderColor: theme.faint,
           alignItems: 'center',
           justifyContent: 'center',
         }}
-      >
-        <PixelText size="xs" style={{ color: '#232742' }}>v</PixelText>
-      </TouchableOpacity>
+      />
 
-      <View style={{ flex: 1 }}>
-        <PixelText size="xs" style={{ color: '#e0e0e0', marginBottom: 4 }}>{todo.name}</PixelText>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <PixelText size="xs" style={{ color: DIFFICULTY_COLORS[todo.difficulty] }}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <MonoText size="sm">{todo.name}</MonoText>
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <MonoText size="xs" style={{ color: DIFFICULTY_COLORS[todo.difficulty] }}>
             {DIFFICULTY_LABELS[todo.difficulty]}
-          </PixelText>
-          <PixelText size="xs" style={{ color: '#ffd700' }}>
-            +{DIFFICULTY_COINS[todo.difficulty]}
-          </PixelText>
+          </MonoText>
+          <MonoText size="xs" tone="faint">·</MonoText>
+          <MonoText size="xs" tone="gold">+{DIFFICULTY_COINS[todo.difficulty]} moedas</MonoText>
         </View>
       </View>
 
-      <TouchableOpacity onPress={onDelete} style={{ padding: 4 }}>
-        <PixelText size="xs" style={{ color: '#e94560' }}>X</PixelText>
-      </TouchableOpacity>
+      <Pressable onPress={onDelete} hitSlop={10} style={{ padding: 4 }}>
+        {({ pressed }) => (
+          <MonoText size="sm" tone={pressed ? 'red' : 'faint'}>✕</MonoText>
+        )}
+      </Pressable>
     </View>
   );
 }

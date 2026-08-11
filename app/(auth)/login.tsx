@@ -8,7 +8,9 @@ import { PixelText } from '@/components/ui/PixelText';
 import { TerminalCard } from '@/components/ui/TerminalCard';
 import { FadeIn } from '@/components/ui/FadeIn';
 import { TypeLine } from '@/components/ui/TypeLine';
+import { HoloFrame } from '@/components/ui/HoloFrame';
 import { theme } from '@/lib/ui/theme';
+import { PREVIEW, startPreviewSession } from '@/lib/dev/preview';
 
 const label = {
   fontFamily: theme.mono,
@@ -35,6 +37,12 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
 
   async function handleLogin() {
+    // preview: entra com o usuário de demonstração sem validar nem consultar o
+    // Supabase — é o caminho para revisar o app sem ter conta.
+    if (PREVIEW) {
+      startPreviewSession();
+      return;
+    }
     if (!email || !password) {
       showAlert('Erro', 'Preencha email e senha.');
       return;
@@ -61,6 +69,7 @@ export default function LoginScreen() {
           </FadeIn>
 
           <FadeIn delay={180}>
+          <HoloFrame>
           <TerminalCard title="bash — ~/habit.exe/login">
             <Text style={label}>$ login --email</Text>
             <TextInput
@@ -91,6 +100,7 @@ export default function LoginScreen() {
               disabled={loading}
             />
           </TerminalCard>
+          </HoloFrame>
           </FadeIn>
 
           <FadeIn delay={300}>
