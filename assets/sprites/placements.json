@@ -1,0 +1,23 @@
+{
+  "_doc": "Posicionamento da cena. Editado pelo editor visual (tools/placement_server.py + public/_editor.html), lido pelo app em lib/game/sceneLayout.ts. Frações do container quadrado: cx = centro horizontal, by = y de ancoragem, w = largura. anchor 'bottom' ancora pelo ponto de contato (chão/mesa), 'center' pela metade (parede). rot em graus, flip espelha em X.",
+
+  "slots": {
+    "window":      { "cx": 0.71,  "by": 0.34,  "w": 0.16,  "anchor": "center", "z": 10, "fallbackColor": "#1e3a5f" },
+    "desk":        { "cx": 0.315, "by": 0.625, "w": 0.35,  "anchor": "bottom", "z": 30, "fallbackColor": "#5c3317" },
+    "monitor":     { "cx": 0.265, "by": 0.437, "w": 0.125, "anchor": "bottom", "z": 40, "fallbackColor": "#0d7a5f" },
+    "keyboard":    { "cx": 0.325, "by": 0.487, "w": 0.135, "anchor": "bottom", "z": 45, "fallbackColor": "#3a3a4a" },
+    "peripherals": { "cx": 0.262, "by": 0.478, "w": 0.07,  "anchor": "bottom", "z": 46, "fallbackColor": "#4a2060" },
+    "chair":       { "cx": 0.48,  "by": 0.69,  "w": 0.22,  "anchor": "bottom", "z": 50, "fallbackColor": "#2c2c2c" },
+    "environment": { "cx": 0.60,  "by": 0.71,  "w": 0.21,  "anchor": "bottom", "z": 60, "fallbackColor": "#1e3a5f" }
+  },
+
+  "items": {},
+
+  "character": { "cx": 0.475, "by": 0.635, "w": 0.185, "anchor": "bottom", "z": 55 },
+
+  "glass": {
+    "window_round":     { "x": 0.655, "y": 0.30, "w": 0.11, "h": 0.10, "borderRadiusRatio": 0.5 },
+    "window_panoramic": { "x": 0.64,  "y": 0.30, "w": 0.14, "h": 0.10, "borderRadiusRatio": 0.1 },
+    "window_neon":      { "x": 0.65,  "y": 0.30, "w": 0.12, "h": 0.10, "borderRadiusRatio": 0.25 }
+  }
+}
