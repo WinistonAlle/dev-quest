@@ -10,6 +10,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="https://unpkg.com/three@0.184.0/build/three.module.js" crossorigin>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.184.0/build/three.module.js"
+  },
+  "integrity": {
+    "https://unpkg.com/three@0.184.0/build/three.module.js": "sha384-8FCZ1eVO6it4+pbec2aDtnTrwjWXZLJRC+MAGCIPDgsYnUrl/E0A2YlF8ioMKI/J",
+    "https://unpkg.com/three@0.184.0/build/three.core.js": "sha384-dw2ooPewaEIrAgl6oFDBmmBWCE9oW9LxRGcfwZ0hLvEprzo202wXl7vCYHRlSnOT"
+  }
+}
+</script>
 <style>
 :root {
   --bg: #0d0e16;
@@ -277,59 +289,22 @@ h1.focusing .fw.on.ac-au { text-shadow: 0 0 40px rgba(255,215,0,.45); }
 /* ============ parallax (transform via lerp, sem hijack do scroll) ============ */
 .hero-copy, .hero-vis, .glow-a, .glow-b { will-change: transform; }
 
-/* ============ cubo XP (CSS 3D) ============ */
+/* ============ notebook holográfico (three.js) ============
+   Canvas fixo e transparente, atrás do conteúdo (.wrap é z-index 3) — o
+   holograma nunca cobre o texto, e na última dobra o bloco do waitlist cai
+   exatamente dentro da tela dele. Glow via drop-shadow: bem mais barato que
+   um passe de bloom. */
 .hero-vis { position: relative; }
-.cube-home {
-  --cz: 56px;
-  position: absolute; top: -64px; right: 28px;
-  width: calc(var(--cz) * 2); height: calc(var(--cz) * 2);
-  z-index: 5;
+#holo-canvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 2;
   pointer-events: none;
+  filter: drop-shadow(0 0 7px rgba(0, 255, 136, .42)) drop-shadow(0 0 22px rgba(0, 255, 136, .18));
+  opacity: 0;
+  transition: opacity 1.1s ease;
 }
-.cube-zone {
-  --cz: 56px;
-  position: absolute; inset: 0;
-  perspective: 760px;
-  pointer-events: none;
-}
-/* modo companheiro: viaja fixo pela página, posicionado via transform no rAF */
-.cube-zone.fly {
-  position: fixed; top: 0; left: 0;
-  width: calc(var(--cz) * 2); height: calc(var(--cz) * 2);
-  transform-origin: 0 0;
-  z-index: 40;
-}
-.cube-float { position: absolute; inset: 0; animation: cubeFloat 5.2s ease-in-out infinite; will-change: transform; }
-@keyframes cubeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
-.cube {
-  position: absolute; inset: 0;
-  transform-style: preserve-3d;
-  transform: rotateX(-18deg) rotateY(32deg);
-  will-change: transform;
-}
-.face {
-  position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(160deg, rgba(0,255,136,.16), rgba(10,14,30,.92) 70%);
-  border: 1.5px solid rgba(0,255,136,.75);
-  box-shadow: inset 0 0 24px rgba(0,255,136,.14);
-  font-family: var(--pixel); font-size: 22px;
-  color: var(--gold); text-shadow: 0 0 16px rgba(255,215,0,.5);
-}
-.f-front  { transform: translateZ(var(--cz)); }
-.f-back   { transform: rotateY(180deg) translateZ(var(--cz)); }
-.f-right  { transform: rotateY(90deg) translateZ(var(--cz)); }
-.f-left   { transform: rotateY(-90deg) translateZ(var(--cz)); }
-.f-top    { transform: rotateX(90deg) translateZ(var(--cz)); }
-.f-bottom { transform: rotateX(-90deg) translateZ(var(--cz)); }
-.cube-shadow {
-  position: absolute; bottom: -42px; left: 12%;
-  width: 76%; height: 16px; border-radius: 50%;
-  background: rgba(0,255,136,.28);
-  filter: blur(15px);
-  animation: shadowPulse 5.2s ease-in-out infinite;
-}
-@keyframes shadowPulse { 0%, 100% { transform: scale(1); opacity: .8; } 50% { transform: scale(.78); opacity: .45; } }
+#holo-canvas.on { opacity: 1; }
 
 /* ============ marquee ============ */
 .marquee {
@@ -564,10 +539,6 @@ footer {
 /* responsivo */
 @media (max-width: 920px) {
   .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 64px; gap: 44px; }
-  .cube-home { --cz: 34px; top: -40px; right: 12px; }
-  .cube-zone { --cz: 34px; }
-  .face { font-size: 13px; border-width: 1px; }
-  .cube-shadow { bottom: -26px; height: 10px; }
   .quests { grid-template-columns: 1fr; }
   .qpanel { min-height: 350px; }
   .qview { inset: 50px 18px 18px; }
@@ -582,9 +553,8 @@ footer {
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  #bg, .cursorfx { display: none; }
+  #bg, .cursorfx, #holo-canvas { display: none; }
   .mq-track { animation: none; }
-  .cube-float, .cube-shadow { animation: none; }
   .io { opacity: 1; transform: none; transition: none; }
   .cursor::after { animation: none; }
   .cell::before { display: none; }
@@ -595,6 +565,7 @@ footer {
 <body>
 
 <canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="holo-canvas" aria-hidden="true"></canvas>
 <div class="cursorfx" id="cursorfx" aria-hidden="true"></div>
 <div class="glow-a" aria-hidden="true"></div>
 <div class="glow-b" aria-hidden="true"></div>
@@ -615,7 +586,7 @@ footer {
   </div>
 </nav>
 
-<header class="hero">
+<header class="hero" id="hero">
   <div class="hero-copy">
     <p class="boot mono"><span class="ps">~/produtividade $</span> <span id="typed"></span><span class="cursor" aria-hidden="true"></span></p>
     <h1 id="heroTitle"><span class="fw">Hábitos</span> <span class="fw">viram</span> <span class="fw ac-g">XP.</span><br><span class="fw">Progresso</span> <span class="fw">vira</span> <span class="fw ac-au">pixels.</span></h1>
@@ -631,21 +602,6 @@ footer {
   </div>
 
   <div class="hero-vis">
-    <div class="cube-home" aria-hidden="true">
-      <div class="cube-zone">
-        <div class="cube-float">
-          <div class="cube" id="cube">
-            <div class="face f-front">XP</div>
-            <div class="face f-back">DQ</div>
-            <div class="face f-right">$</div>
-            <div class="face f-left">▲</div>
-            <div class="face f-top">+</div>
-            <div class="face f-bottom">{ }</div>
-          </div>
-        </div>
-        <div class="cube-shadow"></div>
-      </div>
-    </div>
     <div class="term" role="img" aria-label="Demonstração do habit.exe no terminal: completar um hábito gera moedas, XP e mantém o streak">
       <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>bash — ~/habit.exe</span></div>
       <div class="term-body" id="demo" aria-hidden="true"></div>
@@ -866,93 +822,156 @@ footer {
   'use strict';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- fundo "commit graph vivo" + cursor pixel ----------
-     Malha estilo gráfico de contribuições: ondas de verde ripplam pela
-     grade, células acendem perto do mouse e commits dourados raros piscam.
-     O cursor pixel segue com inércia e expande sobre elementos clicáveis.
-     Tudo num único rAF: cursor a 60fps, grade repintada a ~24fps. */
+  /* ---------- fundo DotField + cursor pixel ----------
+     Porte vanilla do <DotField /> (React Bits) para a landing, que não usa
+     React. Mecânica preservada: grade de pontos, "engajamento" derivado da
+     VELOCIDADE do mouse (parado = nada acontece), bulge afastando os pontos
+     do cursor com retorno elástico, preenchimento por gradiente diagonal e
+     glow radial seguindo o ponteiro.
+     Adaptações: canvas é fixed em viewport inteira (usa clientX/clientY em
+     vez de pageX - offset); o glow virou gradiente de canvas em vez de um
+     <circle> SVG à parte; e o repintar pausa quando o campo está em repouso.
+     O cursor pixel segue com inércia e expande sobre elementos clicáveis. */
   var canvas = document.getElementById('bg');
   var fx = document.getElementById('cursorfx');
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (canvas && !reduced) {
     (function () {
-      var ctx = canvas.getContext('2d');
-      var pitch = 22, cell = 13, cols = 0, rows = 0;
-      var mx = -9999, my = -9999, fxX = -100, fxY = -100, hot = false;
-      var sparks = [];
-      var running = !document.hidden, last = 0;
+      var ctx = canvas.getContext('2d', { alpha: true });
+
+      /* props do DotField, em verde da marca */
+      var DOT_RADIUS = 1.5;
+      var DOT_SPACING = 14;
+      var CURSOR_RADIUS = 500;
+      var BULGE_STRENGTH = 67;
+      var GLOW_RADIUS = 160;
+      var GRAD_FROM = 'rgba(0, 255, 136, 0.38)';
+      var GRAD_TO = 'rgba(0, 229, 255, 0.16)';
+      var GLOW_COLOR = 'rgba(0, 255, 136, 0.20)';
+
+      var dots = [], vw = 0, vh = 0;
+      var mx = -9999, my = -9999, pmx = -9999, pmy = -9999, speed = 0;
+      var eng = 0, glowA = 0;
+      var fxX = -100, fxY = -100, hot = false;
+      var running = !document.hidden, dirty = 90;
+
+      function build() {
+        var step = DOT_RADIUS + DOT_SPACING;
+        var cols = Math.floor(vw / step), rows = Math.floor(vh / step);
+        var padX = (vw % step) / 2, padY = (vh % step) / 2;
+        dots = new Array(rows * cols);
+        var i = 0;
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var ax = padX + c * step + step / 2;
+            var ay = padY + r * step + step / 2;
+            dots[i++] = { ax: ax, ay: ay, sx: ax, sy: ay };
+          }
+        }
+      }
 
       function resize() {
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = innerWidth * dpr;
-        canvas.height = innerHeight * dpr;
-        canvas.style.width = innerWidth + 'px';
-        canvas.style.height = innerHeight + 'px';
+        vw = innerWidth; vh = innerHeight;
+        canvas.width = vw * dpr;
+        canvas.height = vh * dpr;
+        canvas.style.width = vw + 'px';
+        canvas.style.height = vh + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        pitch = innerWidth < 920 ? 28 : 22;
-        cell = pitch - 9;
-        cols = Math.ceil(innerWidth / pitch) + 1;
-        rows = Math.ceil(innerHeight / pitch) + 1;
+        /* menos pontos em tela pequena — o custo é linear na contagem */
+        DOT_SPACING = vw < 920 ? 20 : 14;
+        build();
+        dirty = 90;
       }
       resize();
       addEventListener('resize', resize);
 
       if (fine) {
-        addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; });
+        addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
         document.addEventListener('mouseover', function (e) {
           hot = !!(e.target.closest && e.target.closest('a, button, input'));
           if (fx) fx.classList.toggle('hot', hot);
         });
       }
 
-      function paint(ts) {
-        ctx.clearRect(0, 0, innerWidth, innerHeight);
-        var t = ts * 0.00045;
-        for (var gy = 0; gy < rows; gy++) {
-          for (var gx = 0; gx < cols; gx++) {
-            var w = Math.sin(gx * 0.32 + t * 2.1) * Math.sin(gy * 0.24 - t * 1.7);
-            var b = w > 0 ? w * w * 0.085 : 0;
-            var px = gx * pitch, py = gy * pitch;
-            if (mx > -999) {
-              var dx = px - mx, dy = py - my;
-              var d2 = dx * dx + dy * dy;
-              if (d2 < 32400) b += (1 - Math.sqrt(d2) / 180) * 0.3;
-            }
-            if (b < 0.018) continue; /* não desenha o que não se vê */
-            ctx.fillStyle = 'rgba(0,255,136,' + Math.min(b, 0.4).toFixed(3) + ')';
-            ctx.fillRect(px, py, cell, cell);
+      /* velocidade do ponteiro amostrada em intervalo fixo, como no original */
+      setInterval(function () {
+        var dx = pmx - mx, dy = pmy - my;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        speed += (d - speed) * 0.5;
+        if (speed < 0.001) speed = 0;
+        pmx = mx; pmy = my;
+      }, 20);
+
+      function paint() {
+        ctx.clearRect(0, 0, vw, vh);
+
+        /* glow radial atrás dos pontos */
+        if (glowA > 0.002 && mx > -999) {
+          var g = ctx.createRadialGradient(mx, my, 0, mx, my, GLOW_RADIUS);
+          g.addColorStop(0, GLOW_COLOR);
+          g.addColorStop(1, 'rgba(0, 255, 136, 0)');
+          ctx.globalAlpha = glowA;
+          ctx.fillStyle = g;
+          ctx.fillRect(mx - GLOW_RADIUS, my - GLOW_RADIUS, GLOW_RADIUS * 2, GLOW_RADIUS * 2);
+          ctx.globalAlpha = 1;
+        }
+
+        var grad = ctx.createLinearGradient(0, 0, vw, vh);
+        grad.addColorStop(0, GRAD_FROM);
+        grad.addColorStop(1, GRAD_TO);
+        ctx.fillStyle = grad;
+
+        var crSq = CURSOR_RADIUS * CURSOR_RADIUS;
+        var rad = DOT_RADIUS / 2;
+        ctx.beginPath();
+        for (var i = 0; i < dots.length; i++) {
+          var d = dots[i];
+          var dx = mx - d.ax, dy = my - d.ay;
+          var dsq = dx * dx + dy * dy;
+          if (dsq < crSq && eng > 0.01) {
+            var dist = Math.sqrt(dsq);
+            var k = 1 - dist / CURSOR_RADIUS;
+            var push = k * k * BULGE_STRENGTH * eng;
+            var a = Math.atan2(dy, dx);
+            d.sx += (d.ax - Math.cos(a) * push - d.sx) * 0.15;
+            d.sy += (d.ay - Math.sin(a) * push - d.sy) * 0.15;
+          } else {
+            d.sx += (d.ax - d.sx) * 0.1;
+            d.sy += (d.ay - d.sy) * 0.1;
           }
+          ctx.moveTo(d.sx + rad, d.sy);
+          ctx.arc(d.sx, d.sy, rad, 0, 6.283185307179586);
         }
-        if (Math.random() < 0.06 && sparks.length < 10) {
-          sparks.push({ x: (Math.random() * cols | 0) * pitch, y: (Math.random() * rows | 0) * pitch, life: 1 });
-        }
-        for (var i = sparks.length - 1; i >= 0; i--) {
-          var sp = sparks[i];
-          sp.life -= 0.012;
-          if (sp.life <= 0) { sparks.splice(i, 1); continue; }
-          var a = sp.life < 0.7 ? sp.life * 0.5 : (1 - sp.life) * 1.2;
-          ctx.fillStyle = 'rgba(255,215,0,' + Math.min(a, 0.5).toFixed(3) + ')';
-          ctx.fillRect(sp.x, sp.y, cell, cell);
-        }
+        ctx.fill();
       }
 
-      function loop(ts) {
+      function loop() {
         if (!running) return;
         requestAnimationFrame(loop);
+
         if (fx && fine) {
           fxX += (mx - fxX) * 0.2;
           fxY += (my - fxY) * 0.2;
           var off = hot ? 17 : 9;
           fx.style.transform = 'translate(' + (fxX - off).toFixed(1) + 'px,' + (fxY - off).toFixed(1) + 'px)';
         }
-        if (ts - last < 42) return;
-        last = ts;
-        paint(ts);
+
+        var target = Math.min(speed / 5, 1);
+        eng += (target - eng) * 0.06;
+        if (eng < 0.001) eng = 0;
+        glowA += (eng - glowA) * 0.08;
+
+        /* em repouso a grade é estática: não repinta e devolve a CPU.
+           Qualquer movimento reacende o contador até os pontos assentarem. */
+        if (eng > 0.001) dirty = 90;
+        else if (dirty > 0) dirty--;
+        if (dirty > 0 || eng > 0.001) paint();
       }
       requestAnimationFrame(loop);
       document.addEventListener('visibilitychange', function () {
         running = !document.hidden;
-        if (running) requestAnimationFrame(loop);
+        if (running) { dirty = 90; requestAnimationFrame(loop); }
       });
     })();
   }
@@ -1135,54 +1154,6 @@ footer {
     })();
   }
 
-  /* ---------- cubo XP: companheiro de rolagem ----------
-     No hero fica no poleiro; ao rolar, decola (lerp da âncora real para
-     o trilho fixo na margem direita) e desce a tela junto com o progresso
-     da página, girando o tempo todo. Mobile: fica no hero (só o float CSS). */
-  (function () {
-    var cube = document.getElementById('cube');
-    var zone = document.querySelector('.cube-zone');
-    var home = document.querySelector('.cube-home');
-    if (!cube || !zone || !home || reduced) return;
-    var wideQ = window.matchMedia('(min-width: 920px)');
-    function ease(t) { return t * t * (3 - 2 * t); }
-
-    smooth.subs.push(function (y) {
-      if (!wideQ.matches) {
-        cube.style.transform = '';
-        zone.classList.remove('fly');
-        zone.style.transform = '';
-        return;
-      }
-      /* rotação contínua pela página inteira */
-      var rx = -18 - y * 0.02;
-      var ry = 32 + y * 0.085;
-      cube.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-
-      var vh = window.innerHeight;
-      var t = ease(Math.min(1, Math.max(0, (y - vh * 0.32) / (vh * 0.6))));
-      if (t <= 0) {
-        zone.classList.remove('fly');
-        zone.style.transform = '';
-        /* pousa de volta no poleiro do hero */
-        if (zone.parentNode !== home) home.appendChild(zone);
-        return;
-      }
-      /* decola: sai do hero (que tem transform de parallax — quebraria o fixed) */
-      if (zone.parentNode !== document.body) document.body.appendChild(zone);
-      zone.classList.add('fly');
-      var hr = home.getBoundingClientRect();
-      var doc = document.documentElement.scrollHeight - vh;
-      var p = doc > 0 ? Math.min(1, Math.max(0, y / doc)) : 0;
-      var sc = 1 - 0.36 * t;
-      var tx = window.innerWidth - hr.width * sc - 26;
-      var ty = vh * (0.12 + 0.7 * p);
-      var x = hr.left + (tx - hr.left) * t;
-      var yy = hr.top + (ty - hr.top) * t;
-      zone.style.transform = 'translate(' + x.toFixed(1) + 'px,' + yy.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
-    });
-  })();
-
   /* ---------- parallax sutil em camadas (hero + fundo + numerais) ---------- */
   (function () {
     if (reduced) return;
@@ -1288,6 +1259,162 @@ footer {
     logoTimer = setTimeout(function () { logoClicks = 0; }, 600);
   });
 })();
+</script>
+
+<!-- ============ notebook holográfico: companheiro de rolagem ============
+     Substitui o cubo XP. Canvas fixo transparente atrás do conteúdo; a
+     trajetória é definida por keyframes ancorados nas seções reais, com
+     interpolação smoothstep + inércia. Só LineSegments aditivos: 7 draw
+     calls, sem luzes/sombras/texturas. -->
+<script type="module">
+import * as THREE from 'three';
+import { createHoloLaptop } from './holo-laptop.js';
+
+const canvas = document.getElementById('holo-canvas');
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* respeita reduced-motion e telas muito pequenas: nem carrega a cena */
+if (canvas && !reduced && window.innerWidth >= 420) {
+
+  /* Trajetória: cada seção pega o notebook num lugar e ângulo diferentes —
+     direita alto → esquerda → direita em mergulho → esquerda baixo de perfil
+     → e no fim vira de frente e dá zoom até a tela emoldurar o bloco do
+     waitlist. x/y em fração da viewport (y para cima), s = escala,
+     rot = [x,y,z] em radianos.
+     O último ponto ancora na .wait-box com align 0.5: o encaixe acontece
+     exatamente quando o bloco está centrado na tela. x/y/s dele são só o
+     chute inicial — quem manda no valor final é o ajuste medido abaixo. */
+  const KEYFRAMES = [
+    { anchor: '#hero',     align: 0.06, x:  0.56, y:  0.26, s: 0.60, rot: [ 0.12, -0.55,  0.07] },
+    { anchor: '#features', align: 0.30, x: -0.60, y: -0.02, s: 0.48, rot: [-0.16,  0.98, -0.13] },
+    { anchor: '#how',      align: 0.38, x:  0.54, y:  0.24, s: 0.74, rot: [ 0.38, -1.28,  0.11] },
+    { anchor: '#devs',     align: 0.44, x: -0.48, y: -0.32, s: 0.42, rot: [-0.30,  1.58,  0.19] },
+    { anchor: '.wait-box', align: 0.50, x:  0.00, y:  0.00, s: 1.90, rot: [ 0.02,  0.00,  0.00] },
+  ];
+  /* folga entre a borda do bloco e a moldura da tela, em px */
+  const FIT_PAD = 30;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setClearAlpha(0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 20);
+  const DIST = 0.95;
+  camera.position.set(0, 0, DIST);
+
+  /* verde da marca (#00ff88) no lugar do cyan do pacote */
+  const laptop = createHoloLaptop({
+    colors: { edge: 0x00ff88, ui: 0x8ffcc8, accent: 0x00d17a },
+  });
+  scene.add(laptop.group);
+
+  let vw = 0, vh = 0, mobile = false;
+  const halfH = Math.tan((38 * Math.PI / 180) / 2) * DIST;
+  const smoothstep = t => t * t * (3 - 2 * t);
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  let stops = [];
+  function measure() {
+    const max = Math.max(1, document.documentElement.scrollHeight - vh);
+    stops = KEYFRAMES.map(k => {
+      const el = document.querySelector(k.anchor);
+      if (!el) return 0;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      return Math.min(1, Math.max(0, (top + k.align * el.offsetHeight - vh / 2) / max));
+    });
+  }
+
+  function resize() {
+    vw = window.innerWidth; vh = window.innerHeight;
+    mobile = vw < 760;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(vw, vh, false);
+    camera.aspect = vw / vh;
+    camera.updateProjectionMatrix();
+    measure();
+  }
+
+  function sample(p) {
+    let i = 0;
+    while (i < stops.length - 2 && p > stops[i + 1]) i++;
+    const a = KEYFRAMES[i], b = KEYFRAMES[i + 1];
+    const span = Math.max(1e-4, stops[i + 1] - stops[i]);
+    const t = smoothstep(Math.min(1, Math.max(0, (p - stops[i]) / span)));
+    return {
+      x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), s: lerp(a.s, b.s, t),
+      rot: a.rot.map((v, k) => lerp(v, b.rot[k], t)),
+    };
+  }
+
+  const cur = { x: 0, y: 0, s: 1, rx: 0, ry: 0, rz: 0 };
+  let inited = false;
+  const clock = new THREE.Clock();
+
+  /* Encaixe da última dobra: correções acumuladas (escala + deslocamento em
+     mundo) que levam a tela do notebook a emoldurar a .wait-box. Em vez de
+     chutar números, projetamos os 4 cantos reais da tela e convergimos por
+     realimentação — o encaixe se mantém em qualquer viewport. */
+  const finaleEl = document.querySelector('.wait-box');
+  const fit = { s: 1, dx: 0, dy: 0 };
+
+  function frame() {
+    const max = Math.max(1, document.documentElement.scrollHeight - vh);
+    const p = Math.min(1, Math.max(0, window.scrollY / max));
+    const k = sample(p);
+    /* mobile: comprime a trajetória horizontal e reduz a escala */
+    const xf = mobile ? k.x * 0.30 : k.x;
+    const sf = mobile ? k.s * 0.68 : k.s;
+    const e = inited ? 0.12 : 1;
+    cur.x = lerp(cur.x, xf, e); cur.y = lerp(cur.y, k.y, e); cur.s = lerp(cur.s, sf, e);
+    cur.rx = lerp(cur.rx, k.rot[0], e);
+    cur.ry = lerp(cur.ry, k.rot[1], e);
+    cur.rz = lerp(cur.rz, k.rot[2], e);
+    inited = true;
+
+    /* peso da última dobra: 0 no keyframe anterior, 1 com o bloco centrado */
+    const li = KEYFRAMES.length - 1;
+    const fw = smoothstep(Math.min(1, Math.max(0,
+      (p - stops[li - 1]) / Math.max(1e-4, stops[li] - stops[li - 1]))));
+
+    laptop.group.position.set(
+      cur.x * halfH * (vw / vh) + fit.dx * fw,
+      cur.y * halfH + fit.dy * fw,
+      0);
+    laptop.group.scale.setScalar(cur.s * 1.55 * (1 + (fit.s - 1) * fw));
+    laptop.group.rotation.set(cur.rx, cur.ry, cur.rz);
+
+    /* no encaixe a respiração é amortecida, senão o bloco dança dentro da tela */
+    laptop.update(clock.getElapsedTime(), 1 - 0.92 * fw);
+
+    if (finaleEl && fw > 0.35) {
+      /* cantos da tela → NDC → px da viewport (o canvas é fixed fullscreen) */
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const v of laptop.screenQuad()) {
+        const n = v.clone().project(camera);
+        const px = (n.x * 0.5 + 0.5) * vw, py = (-n.y * 0.5 + 0.5) * vh;
+        x0 = Math.min(x0, px); x1 = Math.max(x1, px);
+        y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+      }
+      const sw = Math.max(1, x1 - x0), sh = Math.max(1, y1 - y0);
+      const r = finaleEl.getBoundingClientRect();
+      /* a tela precisa cobrir o bloco nas duas dimensões → o maior fator */
+      const need = Math.max((r.width + FIT_PAD * 2) / sw, (r.height + FIT_PAD * 2) / sh);
+      const worldPerPx = (2 * halfH) / vh;
+      /* ganho dividido por fw: o efeito medido já vem atenuado pelo peso */
+      const g = Math.min(0.35, 0.12 / fw);
+      fit.s = Math.min(8, Math.max(0.4, fit.s + fit.s * (need - 1) * g));
+      fit.dx += ((r.left + r.width / 2) - (x0 + sw / 2)) * worldPerPx * g;
+      fit.dy -= ((r.top + r.height / 2) - (y0 + sh / 2)) * worldPerPx * g;
+    }
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('load', measure);
+  resize();
+  frame();
+  requestAnimationFrame(() => canvas.classList.add('on'));
+}
 </script>
 </body>
 </html>
