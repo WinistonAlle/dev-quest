@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react';
 import { Animated, Image, View } from 'react-native';
 import { PixelText } from '@/components/ui/PixelText';
 import { SkyLayer } from '@/components/scene/SkyLayer';
+import { AnimatedGroup } from '@/components/scene/AnimatedGroup';
 import { useWeather } from '@/lib/hooks/useWeather';
 import { getDayPhase } from '@/lib/game/sky';
+import { useSceneClock } from '@/lib/game/animation/useSceneClock';
+import { CLIPS } from '@/lib/game/animation/clips';
 import { getSprite, BASE_SPRITES, type SpriteAsset } from '@/lib/game/spriteAssets';
 import { theme } from '@/lib/ui/theme';
-import { SCENE_LAYERS, CHARACTER_LAYER, GLASS_RECTS, getPlacement, hasItemOverride } from '@/lib/game/sceneLayout';
+import { SCENE_LAYERS, CHARACTER_LAYER, GLASS_RECTS, getPlacement, getLayerForSlot, hasItemOverride } from '@/lib/game/sceneLayout';
 import type { Slot } from '@/lib/game/types';
 
 export interface SceneRendererProps {
@@ -54,25 +56,24 @@ function frameSprite(frame: NonNullable<SpriteAsset['frame']>, dim: number, z: n
   };
 }
 
-function PulsingGlow({ style, color }: { style: object; color: string }) {
-  const pulse = useRef(new Animated.Value(0.18)).current;
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 0.4, duration: 1800, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0.18, duration: 1800, useNativeDriver: true }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [pulse]);
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', backgroundColor: color, opacity: pulse }, style]} />;
+// Brilho do LED derivado do relógio ÚNICO. Antes este componente abria o
+// próprio Animated.loop — um segundo relógio rodando em paralelo, exatamente o
+// que a §6.2 da spec de animação manda evitar.
+function PulsingGlow({ style, color, progress }: { style: object; color: string; progress: Animated.Value }) {
+  const opacity = progress.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [0.18, 0.4, 0.18],
+  });
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', backgroundColor: color, opacity }, style]} />;
 }
 
 export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) {
   const dim = typeof size === 'number' ? size : CANVAS_SIZES[size];
   const { weather } = useWeather();
   const phase = getDayPhase(new Date().getHours());
+
+  const clip = CLIPS.idle;
+  const { progress } = useSceneClock(clip.duration);
 
   const windowKey = equippedMap.get('window');
   const glass = windowKey ? GLASS_RECTS[windowKey] : undefined;
@@ -117,6 +118,8 @@ export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) 
       {SCENE_LAYERS.map(slotLayer => {
         const assetKey = equippedMap.get(slotLayer.slot);
         if (!assetKey) return null;
+        // a cadeira é desenhada dentro do seatGroup, junto do personagem
+        if (slotLayer.slot === 'chair') return null;
         // o ajuste do item manda sobre o padrão do slot: itens do mesmo slot têm
         // silhuetas diferentes e não podem dividir a mesma âncora
         const layer = getPlacement(slotLayer.slot, assetKey) ?? slotLayer;
@@ -149,17 +152,33 @@ export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) 
         );
       })}
 
-      {BASE_SPRITES.character && (
-        <Image
-          source={BASE_SPRITES.character.src}
-          style={
-            BASE_SPRITES.character.frame
-              ? frameSprite(BASE_SPRITES.character.frame, dim, CHARACTER_LAYER.z)
-              : placeSprite(CHARACTER_LAYER, dim, BASE_SPRITES.character)
-          }
-          resizeMode="contain"
-        />
-      )}
+      {/* Cadeira e personagem giram JUNTOS em torno do assento (§6.3): é o que
+          faz o balanço custar zero geração de asset. */}
+      <AnimatedGroup group="seatGroup" clip={clip} progress={progress} dim={dim} zIndex={50}>
+        {(() => {
+          const chairKey = equippedMap.get('chair');
+          if (!chairKey) return null;
+          const layer = getPlacement('chair', chairKey) ?? getLayerForSlot('chair');
+          const sprite = getSprite(chairKey);
+          if (!sprite || !layer) return null;
+          const style = sprite.frame && !hasItemOverride(chairKey)
+            ? frameSprite(sprite.frame, dim, 50)
+            : placeSprite(layer, dim, sprite);
+          return <Image source={sprite.src} style={style} resizeMode="contain" />;
+        })()}
+
+        {BASE_SPRITES.character && (
+          <Image
+            source={BASE_SPRITES.character.src}
+            style={
+              BASE_SPRITES.character.frame
+                ? frameSprite(BASE_SPRITES.character.frame, dim, 55)
+                : placeSprite(CHARACTER_LAYER, dim, BASE_SPRITES.character)
+            }
+            resizeMode="contain"
+          />
+        )}
+      </AnimatedGroup>
 
       {/* Brilho ambiente sob a mesa (LED). Segue a MESA EQUIPADA — estava com
           posição fixa no código, então quando a mesa mudava de lugar (ou não
@@ -167,6 +186,7 @@ export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) 
       {deskGlow && (
         <PulsingGlow
           color="#00e5ff"
+          progress={progress}
           style={{
             left: deskGlow.left,
             top: deskGlow.top,

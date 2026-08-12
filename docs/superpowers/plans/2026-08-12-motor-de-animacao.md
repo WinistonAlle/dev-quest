@@ -826,10 +826,20 @@ Esperado: a cena fica completamente estática, sem balanço e sem pulso no LED.
 - [ ] **Step 5: Conferir que existe um relógio só**
 
 Run: `grep -rn "Animated.loop" components lib`
-Expected: exatamente **uma** ocorrência, em `lib/game/animation/useSceneClock.ts`.
 
-Qualquer segunda ocorrência é um relógio paralelo — foi assim que o
-`PulsingGlow` nasceu, e é o que a §6.2 manda evitar.
+Esperado: **uma** ocorrência em `lib/game/animation/useSceneClock.ts` — este é o
+relógio da cena e tem de ser único — mais as **três** do `components/scene/SkyLayer.tsx`
+(chuva, neve, relâmpago).
+
+As três do céu são exceção deliberada, não dívida: têm períodos incomensuráveis
+entre si (700ms, 3500ms) e o relâmpago é uma sequência com `delay`, que não vira
+interpolação normalizada de 0 a 1 sem distorcer. Além disso só montam com janela
+equipada e são quase todas mutuamente exclusivas — o pior caso simultâneo é
+tempestade (chuva + relâmpago + relógio da cena).
+
+O que este passo pega de verdade: qualquer `Animated.loop` **novo** fora desses
+quatro lugares. Foi assim que o `PulsingGlow` nasceu, e é o que a §6.2 manda
+evitar.
 
 - [ ] **Step 6: Commit final**
 
