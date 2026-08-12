@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { supabase } from '@/lib/supabase';
+import { ArrangeMode } from '@/components/scene/ArrangeMode';
+import { parseUserLayout, type UserLayout } from '@/lib/game/userLayout';
 import { showAlert, showConfirm } from '@/lib/ui/dialogs';
 import { useProfile } from '@/lib/hooks/useProfile';
 import { useHabits } from '@/lib/hooks/useHabits';
@@ -131,6 +134,32 @@ export default function HomeScreen() {
   const { equippedMap } = useEquipped(user?.id);
   const { weather } = useWeather();
   const [lastReward, setLastReward] = useState<RewardResult | null>(null);
+
+  const [arranging, setArranging] = useState(false);
+  const [layout, setLayout] = useState<UserLayout>({});
+  const [savedLayout, setSavedLayout] = useState<UserLayout>({});
+
+  // o arranjo vem junto do perfil (select('*')); sem a migration 007 o campo
+  // volta indefinido e a cena renderiza no padrão, sem quebrar
+  useEffect(() => {
+    const parsed = parseUserLayout((profile as { scene_layout?: unknown } | null)?.scene_layout);
+    setLayout(parsed);
+    setSavedLayout(parsed);
+  }, [profile]);
+
+  async function saveLayout() {
+    if (!user) return;
+    const { error } = await supabase
+      .from('profiles')
+      .update({ scene_layout: layout })
+      .eq('id', user.id);
+    if (error) {
+      showAlert('Não deu para salvar', 'O arranjo continua na tela, mas não foi gravado.');
+      return;
+    }
+    setSavedLayout(layout);
+    setArranging(false);
+  }
   const { isDesktop, sceneSize, gutter, topInset, tabBarHeight } = useLayout();
 
   const todayHabits = habits.slice(0, isDesktop ? 5 : 3);
@@ -159,7 +188,22 @@ export default function HomeScreen() {
         equippedMap={equippedMap}
         size={sceneSize}
         weather={weather}
+        layout={layout}
         onPressShop={() => router.push('/(app)/shop')}
+        actionLabel={arranging ? 'salvar arranjo ✓' : 'reorganizar ✥'}
+        onPressAction={arranging ? saveLayout : () => setArranging(true)}
+        overlay={
+          arranging ? (
+            <ArrangeMode
+              dim={sceneSize}
+              layout={layout}
+              equippedMap={equippedMap}
+              onChange={(slot, dx, dy) => setLayout(prev => ({ ...prev, [slot]: { dx, dy } }))}
+              onCancel={() => { setLayout(savedLayout); setArranging(false); }}
+              onReset={() => setLayout({})}
+            />
+          ) : null
+        }
       />
     </FadeIn>
   );

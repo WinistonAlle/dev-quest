@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { MonoText } from '@/components/ui/MonoText';
+import type { UserLayout } from '@/lib/game/userLayout';
 import { SceneRenderer } from '@/components/scene/SceneRenderer';
 import { getDayPhase, SKY_PALETTES, type DayPhase, type WeatherKind } from '@/lib/game/sky';
 import { theme } from '@/lib/ui/theme';
@@ -59,9 +61,16 @@ export interface SceneStageProps {
   size: number;
   weather: WeatherKind;
   onPressShop: () => void;
+  /** arranjo do usuário, repassado ao renderer */
+  layout?: UserLayout;
+  /** conteúdo sobreposto à cena (modo de arranjo) */
+  overlay?: ReactNode;
+  /** rótulo e ação do botão à direita da barra de contexto */
+  actionLabel?: string;
+  onPressAction?: () => void;
 }
 
-export function SceneStage({ equippedMap, size, weather, onPressShop }: SceneStageProps) {
+export function SceneStage({ equippedMap, size, weather, onPressShop, layout, overlay, actionLabel, onPressAction }: SceneStageProps) {
   const phase = getDayPhase(new Date().getHours());
   const light = SKY_PALETTES[phase].celestial;
 
@@ -97,7 +106,8 @@ export function SceneStage({ equippedMap, size, weather, onPressShop }: SceneSta
         }}
       >
         <View style={{ position: 'relative' }}>
-          <SceneRenderer equippedMap={equippedMap} size={size} />
+          <SceneRenderer equippedMap={equippedMap} size={size} layout={layout} />
+          {overlay}
 
           <Corner x="left" y="top" color={theme.greenLine} />
           <Corner x="right" y="top" color={theme.greenLine} />
@@ -134,9 +144,11 @@ export function SceneStage({ equippedMap, size, weather, onPressShop }: SceneSta
             </MonoText>
           </View>
 
-          <Pressable onPress={onPressShop} hitSlop={8}>
+          <Pressable onPress={onPressAction ?? onPressShop} hitSlop={8}>
             {({ pressed }) => (
-              <MonoText size="xs" tone={pressed ? 'ink' : 'green'}>evoluir setup →</MonoText>
+              <MonoText size="xs" tone={pressed ? 'ink' : 'green'}>
+                {actionLabel ?? 'evoluir setup →'}
+              </MonoText>
             )}
           </Pressable>
         </View>
