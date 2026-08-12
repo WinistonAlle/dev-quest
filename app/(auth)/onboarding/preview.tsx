@@ -1,46 +1,43 @@
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { PixelText } from '@/components/ui/PixelText';
+import { MonoText } from '@/components/ui/MonoText';
 import { FadeIn } from '@/components/ui/FadeIn';
+import { SceneRenderer } from '@/components/scene/SceneRenderer';
 import { theme } from '@/lib/ui/theme';
+import type { Slot } from '@/lib/game/types';
+
+// Mostra a cena de verdade, não um retângulo escrito [PIXEL ART].
+// É a melhor prova visual que o produto tem: o diorama é o que separa isto de
+// mais um checklist. Mapa vazio = setup inicial, sem nada equipado.
+
+const NOTHING_EQUIPPED = new Map<Slot, string>();
 
 export default function PreviewScreen() {
   return (
-    <View style={{ flex: 1, paddingHorizontal: 24, justifyContent: 'center', alignItems: 'center', gap: 32, paddingVertical: 48 }}>
+    <View style={{ flex: 1, paddingHorizontal: 24, justifyContent: 'center', alignItems: 'center', gap: 28, paddingVertical: 48 }}>
       <FadeIn style={{ alignItems: 'center', gap: 12 }}>
-        <Text style={{ fontFamily: theme.mono, color: theme.green, fontSize: 12 }}>$ devquest init --step 3/4</Text>
+        <MonoText size="xs" tone="green">$ habit.exe render --scene</MonoText>
         <PixelText size="sm" style={{ color: theme.ink, textAlign: 'center' }}>
           SEU SETUP INICIAL
         </PixelText>
       </FadeIn>
 
-      <View
-        style={{
-          width: 256,
-          height: 192,
-          backgroundColor: '#10162e',
-          borderWidth: 1,
-          borderColor: '#232742',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <PixelText size="xs" style={{ color: '#666666', textAlign: 'center', lineHeight: 20 }}>
-          [PIXEL ART]{'\n'}SETUP BASICO
-        </PixelText>
-      </View>
+      <FadeIn delay={150}>
+        <SceneRenderer equippedMap={NOTHING_EQUIPPED} size="md" />
+      </FadeIn>
 
-      <Text style={{ fontFamily: theme.mono, color: theme.muted, fontSize: 13, textAlign: 'center', lineHeight: 22 }}>
-        É aqui que você começa.{'\n'}Vai depender de você{'\n'}até onde chega.
-      </Text>
+      <MonoText size="sm" tone="muted" style={{ textAlign: 'center' }}>
+        É aqui que você começa.{'\n'}Cada hábito concluído muda alguma coisa nessa tela.
+      </MonoText>
 
-      <FadeIn delay={180}>
-      <Button
-        label="VER MINHA MISSAO >"
-        onPress={() => router.push('/(auth)/onboarding/plus')}
-        variant="gold"
-      />
+      <FadeIn delay={280}>
+        <Button
+          label="VER MINHA MISSAO >"
+          onPress={() => router.push('/(auth)/onboarding/plus')}
+          variant="gold"
+        />
       </FadeIn>
     </View>
   );

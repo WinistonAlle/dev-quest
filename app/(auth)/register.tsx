@@ -120,7 +120,7 @@ export default function RegisterScreen() {
     }
 
     setLoading(false);
-    router.replace('/(auth)/onboarding/goals');
+    router.replace('/(auth)/onboarding/1');
   }
 
   const userHint = () => {
