@@ -24,8 +24,10 @@ assets/sprites/keyboard/keyboard_custom_rgb.emissive.png   só as luzes, em bran
 ```
 
 Na renderização, o componente empilha **N cópias da mesma máscara**, cada uma
-dentro de uma `View` com `overflow: 'hidden'` cobrindo uma fatia vertical, e
-cada fatia recebe um matiz com defasagem de fase. A cor corre pela peça com **um
+dentro de uma `View` com `overflow: 'hidden'` recortando uma **coluna** (fatia
+de largura `1/N`, altura inteira, avançando da esquerda para a direita), e cada
+coluna recebe um matiz com defasagem de fase. A direção é horizontal porque é
+assim que fita de LED e teclado RGB correm na vida real. A cor corre pela peça com **um
 asset só, nenhuma dependência nova e nenhum quadro gerado**.
 
 ### Por que `tintColor` serve aqui e não serviu na parede
