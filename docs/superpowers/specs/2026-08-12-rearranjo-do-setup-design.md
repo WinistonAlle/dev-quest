@@ -14,7 +14,8 @@ disponível **sem gerar um único asset novo**. É código e dados.
 
 ## O que o usuário controla
 
-Somente **posição** (`cx`, `by`). Não largura, não rotação.
+Somente **posição**, expressa como deslocamento (`dx`, `dy`) sobre a posição
+base do item. Não largura, não rotação.
 
 A cena é isométrica com ponto de fuga fixo. Escalar quebra a coerência de
 tamanho entre móveis; girar destrói a perspectiva e o item passa a parecer
@@ -69,17 +70,29 @@ que a mesa passe a cobrir o monitor.
 
 ## Dados
 
-Coluna nova `profiles.scene_layout jsonb`, default `null`, guardando **apenas o
-que difere do padrão**:
+Coluna nova `profiles.scene_layout jsonb`, default `null`, guardando
+**deslocamento**, não posição absoluta:
 
 ```json
-{ "chair": { "cx": 0.52, "by": 0.71 }, "environment": { "cx": 0.34, "by": 0.68 } }
+{ "chair": { "dx": 0.02, "dy": -0.01 }, "environment": { "dx": -0.05, "dy": 0.03 } }
 ```
 
-Vem junto com o perfil, sem consulta adicional. Slot sem entrada herda o
-`placements.json`, que segue sendo a fonte da verdade do padrão.
+**Por que deslocamento e não `cx`/`by`.** Todo sprite atual é co-registrado: traz
+um `frame` (retângulo de origem em frações) e o `SceneRenderer` o posiciona por
+`frameSprite()`, lendo o quadro direto. O `cx`/`by` de `placements.json` só entra
+quando o item tem ajuste manual no editor de dev (`hasItemOverride`). Guardar a
+posição do usuário como `cx`/`by` absoluto trocaria o modo de renderização no
+primeiro toque e o item **pularia de lugar**.
 
-**O valor gravado nunca é confiado.** A leitura passa pelo mesmo `clampToZone`
+Deslocamento se soma a qualquer base — quadro ou âncora — e resolve mais duas
+coisas: recalibrar o item no editor de dev depois não invalida o ajuste do
+usuário, porque ele é relativo; e o deslocamento é por **slot**, então trocar de
+cadeira preserva "eu gosto da cadeira ali".
+
+Vem junto com o perfil, sem consulta adicional. Slot sem entrada renderiza
+exatamente como hoje.
+
+**O valor gravado nunca é confiado.** A leitura passa pelo mesmo `clampDelta`
 da escrita: se as zonas mudarem numa versão futura, layouts antigos são
 corrigidos na leitura em vez de renderizarem item fora do lugar.
 
@@ -98,7 +111,7 @@ Botão `REORGANIZAR` na barra de contexto do `SceneStage`. No modo de arranjo:
 ## Arquitetura
 
 ```
-lib/game/sceneZones.ts     ZONES por slot + clampToZone()          (pura)
+lib/game/sceneZones.ts     ZONES por slot + clampDelta()           (pura)
 lib/game/sceneLayout.ts    + mergeUserLayout(defaults, user)       (pura)
 lib/game/depthSort.ts      separa pilha fixa de atores de chão     (pura)
 components/scene/ArrangeMode.tsx    PanResponder, alças, zona visível
@@ -107,7 +120,8 @@ supabase/migrations/007_scene_layout.sql
 
 Três funções puras concentram a lógica e são testáveis sem React:
 
-- `clampToZone(slot, cx, by)` — nunca devolve ponto fora da zona
+- `clampDelta(slot, base, delta)` — limita o deslocamento para que o retângulo
+  resultante fique dentro da zona; nunca devolve posição fora
 - `mergeUserLayout(defaults, user)` — override vence, ausente herda, entrada
   desconhecida é ignorada
 - `depthSort(items)` — mesa nunca cobre item de mesa; ator mais embaixo na tela
@@ -123,8 +137,9 @@ reservado para o `mascot_and_room` proposto na spec de personalização e anima�
 
 Funções puras, em `jest.game.config.js`:
 
-- `clampToZone` — ponto dentro é devolvido intacto; ponto fora cola no limite;
-  o resultado sempre satisfaz a própria zona (propriedade de idempotência)
+- `clampDelta` — deslocamento que mantém o item dentro da zona é devolvido
+  intacto; deslocamento que sairia é reduzido até encostar no limite; aplicar
+  duas vezes dá o mesmo resultado (idempotência)
 - `mergeUserLayout` — layout nulo devolve os padrões; override parcial só afeta
   os slots citados; slot inexistente no padrão é descartado
 - `depthSort` — a mesa precede seus itens independentemente do `by`; entre dois
