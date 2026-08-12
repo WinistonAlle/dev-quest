@@ -9,12 +9,16 @@ import { CLIPS } from '@/lib/game/animation/clips';
 import { getSprite, BASE_SPRITES, type SpriteAsset } from '@/lib/game/spriteAssets';
 import { theme } from '@/lib/ui/theme';
 import { SCENE_LAYERS, CHARACTER_LAYER, GLASS_RECTS, getPlacement, getLayerForSlot, hasItemOverride } from '@/lib/game/sceneLayout';
+import { deltaFor, withDelta, type UserLayout } from '@/lib/game/userLayout';
+import { depthSort, type DepthItem } from '@/lib/game/depthSort';
 import type { Slot } from '@/lib/game/types';
 
 export interface SceneRendererProps {
   equippedMap: Map<Slot, string>;
   /** preset ou lado em px — numérico deixa a cena acompanhar a viewport */
   size?: 'sm' | 'md' | 'lg' | number;
+  /** arranjo do usuário: deslocamento por slot. Ausente = padrão do projeto. */
+  layout?: UserLayout;
 }
 
 const CANVAS_SIZES = { sm: 120, md: 220, lg: 320 } as const;
@@ -67,13 +71,24 @@ function PulsingGlow({ style, color, progress }: { style: object; color: string;
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', backgroundColor: color, opacity }, style]} />;
 }
 
-export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) {
+export function SceneRenderer({ equippedMap, size = 'md', layout = {} }: SceneRendererProps) {
   const dim = typeof size === 'number' ? size : CANVAS_SIZES[size];
   const { weather } = useWeather();
   const phase = getDayPhase(new Date().getHours());
 
   const clip = CLIPS.idle;
   const { progress } = useSceneClock(clip.duration);
+
+  // Cadeira/personagem e ambiente são atores de chão: quem está mais embaixo na
+  // tela fica na frente. O resto mantém o z declarado (ver lib/game/depthSort).
+  const seatBy = 0.69 + deltaFor(layout, 'chair').dy;
+  const envLayer = getLayerForSlot('environment');
+  const envBy = (envLayer?.by ?? 0.71) + deltaFor(layout, 'environment').dy;
+  const depths = depthSort([
+    { key: 'seatGroup', by: seatBy, baseZ: 0, group: 'floor' },
+    { key: 'environment', by: envBy, baseZ: 0, group: 'floor' },
+  ] as DepthItem[]);
+  const zOf = (key: string) => depths.find(d => d.key === key)?.z ?? 50;
 
   const windowKey = equippedMap.get('window');
   const glass = windowKey ? GLASS_RECTS[windowKey] : undefined;
@@ -131,20 +146,27 @@ export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) 
           //
           // Ajuste manual no editor vence o quadro: quem arrastou o item assumiu
           // a posição dele de propósito.
-          const style = sprite.frame && !hasItemOverride(assetKey)
+          const baseStyle = sprite.frame && !hasItemOverride(assetKey)
             ? frameSprite(sprite.frame, dim, layer.z)
             : placeSprite(layer, dim, sprite);
+          // ambiente é ator de chão: o z sai da profundidade, não da constante
+          const withZ = slotLayer.slot === 'environment'
+            ? { ...baseStyle, zIndex: zOf('environment') }
+            : baseStyle;
+          const style = withDelta(withZ, deltaFor(layout, slotLayer.slot), dim);
           return <Image key={layer.slot} source={sprite.src} style={style} resizeMode="contain" />;
         }
         // fallback (item sem sprite): caixa quadrada ancorada, com o asset_key
         const w = layer.w * dim;
         const left = layer.cx * dim - w / 2;
         const top = layer.anchor === 'bottom' ? layer.by * dim - w : layer.by * dim - w / 2;
+        const fallbackStyle = withDelta(
+          { position: 'absolute' as const, left, top, width: w, height: w, zIndex: layer.z, backgroundColor: layer.fallbackColor, borderWidth: 1, borderColor: '#ffffff22', alignItems: 'center' as const, justifyContent: 'center' as const, overflow: 'hidden' as const },
+          deltaFor(layout, slotLayer.slot),
+          dim,
+        );
         return (
-          <View
-            key={layer.slot}
-            style={{ position: 'absolute', left, top, width: w, height: w, zIndex: layer.z, backgroundColor: layer.fallbackColor, borderWidth: 1, borderColor: '#ffffff22', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
-          >
+          <View key={layer.slot} style={fallbackStyle}>
             <PixelText size="xs" style={{ color: '#ffffff99', fontSize: 6, textAlign: 'center', lineHeight: 8 }}>
               {assetKey}
             </PixelText>
@@ -154,27 +176,34 @@ export function SceneRenderer({ equippedMap, size = 'md' }: SceneRendererProps) 
 
       {/* Cadeira e personagem giram JUNTOS em torno do assento (§6.3): é o que
           faz o balanço custar zero geração de asset. */}
-      <AnimatedGroup group="seatGroup" clip={clip} progress={progress} dim={dim} zIndex={50}>
+      <AnimatedGroup group="seatGroup" clip={clip} progress={progress} dim={dim} zIndex={zOf('seatGroup')}>
         {(() => {
           const chairKey = equippedMap.get('chair');
           if (!chairKey) return null;
-          const layer = getPlacement('chair', chairKey) ?? getLayerForSlot('chair');
+          const chairLayer = getPlacement('chair', chairKey) ?? getLayerForSlot('chair');
           const sprite = getSprite(chairKey);
-          if (!sprite || !layer) return null;
-          const style = sprite.frame && !hasItemOverride(chairKey)
-            ? frameSprite(sprite.frame, dim, 50)
-            : placeSprite(layer, dim, sprite);
+          if (!sprite || !chairLayer) return null;
+          const style = withDelta(
+            sprite.frame && !hasItemOverride(chairKey)
+              ? frameSprite(sprite.frame, dim, 50)
+              : placeSprite(chairLayer, dim, sprite),
+            deltaFor(layout, 'chair'),
+            dim,
+          );
           return <Image source={sprite.src} style={style} resizeMode="contain" />;
         })()}
 
+        {/* O personagem acompanha o deslocamento da CADEIRA: ele senta nela. */}
         {BASE_SPRITES.character && (
           <Image
             source={BASE_SPRITES.character.src}
-            style={
+            style={withDelta(
               BASE_SPRITES.character.frame
                 ? frameSprite(BASE_SPRITES.character.frame, dim, 55)
-                : placeSprite(CHARACTER_LAYER, dim, BASE_SPRITES.character)
-            }
+                : placeSprite(CHARACTER_LAYER, dim, BASE_SPRITES.character),
+              deltaFor(layout, 'chair'),
+              dim,
+            )}
             resizeMode="contain"
           />
         )}
