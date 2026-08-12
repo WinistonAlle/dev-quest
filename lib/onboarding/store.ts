@@ -1,15 +1,18 @@
-import { DevLevel } from '@/lib/game/types';
+import { emptyAnswers, type Answers } from './answers';
 
-interface OnboardingData {
-  goals: string[];
-  devLevel: DevLevel | null;
-}
+// Store em memória do fluxo de onboarding (módulo singleton, sem Context nem
+// Zustand — os dados só precisam sobreviver entre as telas do fluxo).
+//
+// A gravação no Supabase acontece a cada passo, na própria tela: esta store é
+// só o espelho local do que já foi respondido.
 
-let data: OnboardingData = { goals: [], devLevel: null };
+let answers: Answers = emptyAnswers();
+let step = 0;
 
 export const onboardingStore = {
-  setGoals: (goals: string[]) => { data.goals = goals; },
-  setDevLevel: (level: DevLevel) => { data.devLevel = level; },
-  getData: () => ({ ...data }),
-  reset: () => { data = { goals: [], devLevel: null }; },
+  get: (): Answers => ({ ...answers }),
+  set: (next: Answers) => { answers = next; },
+  getStep: () => step,
+  setStep: (n: number) => { step = n; },
+  reset: () => { answers = emptyAnswers(); step = 0; },
 };
