@@ -47,3 +47,5 @@ __pycache__/
 # Claude local
 .claude/settings.local.json
 
+.vercel
+.env*

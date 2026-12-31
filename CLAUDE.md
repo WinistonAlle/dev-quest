@@ -43,6 +43,9 @@ Fonte de verdade: `lib/ui/theme.ts`. Verde é ação, dourado é recompensa. Pre
 ## Nuvem (falta ligar)
 O projeto no Supabase ainda não existe. Para ligar: aplicar `supabase/migrations/001_saves.sql` e definir `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` (em `.env.local` e na Vercel). Nunca testado contra um banco real.
 
+## Publicação
+No ar em https://habit-exe-three.vercel.app (Vercel, conta gmggdev). O deploy é manual, o push não publica: `npx vercel deploy --prod --yes --scope team_0wt8UutoP1HLaj11SUUObVAa`
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
