@@ -12,7 +12,8 @@ Jogo de hábitos para devs. Cumprir um hábito dá moedas e XP e acerta um golpe
 npm run web          # app em dev (a raiz manda para /landing.html)
 npm run check        # tipos + testes
 npm run build        # gera dist/: landing em /, app em /app.html (vercel.json faz o rewrite)
-node tools/build-room.mjs   # refaz public/room.js, o motor 3D que a LANDING usa. Rodar ao mexer em lib/room
+node tools/build-room.mjs   # refaz public/room.js e public/landing.js. Rodar ao mexer em lib/room ou landing/
+PW=<playwright> node tools/build-thumbs.mjs   # refaz public/itens/*.webp. Rodar ao criar ou mudar item, classe, cabelo ou chefe
 ```
 
 ## Como está montado
@@ -20,22 +21,27 @@ node tools/build-room.mjs   # refaz public/room.js, o motor 3D que a LANDING usa
 |---|---|
 | `lib/core/game.ts` | Todas as regras, puras: `(save, agora) => { save, events }`. Sem tela, sem rede |
 | `lib/core/catalog.ts` | Itens, preços, níveis, chefes, classes, conquistas, missões |
+| `lib/core/hero.ts` | Corpo do herói (raça, pele, cabelo, altura, peso...) e as 8 classes com promoção nos níveis 5 e 12 |
 | `lib/core/dates.ts` | "Hoje" e "semana" no fuso do aparelho. Nunca usar `toISOString()` para o dia |
 | `lib/core/store.ts` | O save vivo em `localStorage` (`habitexe.save`), eventos e desfazer |
-| `lib/room/` | Motor 3D em three.js puro: `engine` (cena, câmera, golpes), `items`, `character`, `bosses` |
+| `lib/room/` | Motor 3D em three.js puro: `engine` (cena, câmera, golpes), `items`, `character` (corpo e movimento), `look` (rosto, cabelo, roupa, arma), `bosses`, `arena` (palco do chefe) |
 | `components/game/Stage.web.tsx` | Um único canvas que nunca desmonta. As telas só pedem câmera e prévia com `useStage()` |
 | `components/game/` | HUD, painel, avisos, tour com máscara |
 | `lib/cloud.ts` + `lib/supabase.ts` | Conta opcional. Sem Supabase configurado, tudo de conta some da interface |
-| `public/landing.html` | Landing estática, com o mesmo motor 3D |
+| `landing/main.ts` + `public/landing.html` + `landing.css` | Landing com o mesmo motor 3D: cada seção pede uma cena |
+| `docs/IDEIAS-RPG.md` | Pesquisa de RPGs: o que entrou e o que vem depois |
 
 ## Regras que não podem quebrar
-- **Item novo:** entra em `catalog.ts` e em `lib/room/items.ts` com a mesma chave.
+- **Item novo:** entra em `catalog.ts` e em `lib/room/items.ts` (quarto) ou `lib/room/look.ts` (roupa) com a mesma chave, e ganha miniatura.
 - **Desfazer** só vale para a última jogada (`undoTo`); voltar um save antigo apagaria as seguintes.
 - **Perder a sequência** nunca tira moedas, XP ou itens.
 - **Nada inventado na landing:** sem depoimento, número de usuários ou uptime falsos.
 - **Plus e pagamento** saíram da interface: a ativação era de mentira. Só voltam com cobrança real.
 - Texto para o usuário sem travessão. Fonte de pixel (`Px`) só em múltiplos de 8.
 - Feature nova ganha passo no `Tour.tsx`.
+
+- **Motor 3D:** mudança de cena passa pela fila `safe()` até os shaders compilarem. Antisserrilhado só na `ScenePass`: no composer inteiro dobra o custo por quadro.
+- **Aparência e troca de classe** são sempre grátis.
 
 ## Visual
 Fonte de verdade: `lib/ui/theme.ts`. Verde é ação, dourado é recompensa. Press Start 2P nos títulos, JetBrains Mono no resto. Cantos em degrau (`notch`). Movimento: 120, 240 e 520 ms.

@@ -191,7 +191,7 @@ export function createRoom(canvas: HTMLCanvasElement, opt: RoomOptions) {
   if (opt.interactive !== false) { canvas.style.touchAction = 'pan-y'; canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerup', onUp); canvas.addEventListener('pointercancel', onCancel); }
 
   // ---------- laço ----------
-  let raf = 0, last = 0, alive = true, ready = false, dpr = Math.min(window.devicePixelRatio || 1, opt.maxPixelRatio ?? 1.75), visible = true, frames = 0, spent = 0, level = 0, first = 0, locked = false, skyNext = 0;
+  let raf = 0, last = 0, alive = true, ready = false, dpr = Math.min(window.devicePixelRatio || 1, opt.maxPixelRatio ?? 1.75), visible = true, frames = 0, spent = 0, level = 0, first = 0, locked = false, warm = false, skyNext = 0;
   const top = dpr; const tune = (n: number) => { level = n; if (ao) ao.enabled = !n; dpr = n < 2 ? top : Math.min(top, n === 2 ? 1.25 : 1); resize(W, H); };
   function resize(w: number, h: number) { if (!w || !h) return; W = w; H = h; cam.aspect = w / h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); composer.setPixelRatio(dpr); composer.setSize(w, h); grade.uniforms.res.value.set(w * dpr, h * dpr); if (!ready) snap = true; }
   function step(dt: number) {
@@ -219,7 +219,7 @@ export function createRoom(canvas: HTMLCanvasElement, opt: RoomOptions) {
   function loop(ms: number) {
     if (!alive) return; raf = requestAnimationFrame(loop); if (document.hidden || !visible) { last = ms; return; } const raw = (ms - last) / 1000; last = ms; const dt = Math.min(0.05, Math.max(0.001, raw)); step(dt); composer.render(dt);
     // Máquina apertada: tira a oclusão, depois resolução. Se nada disso ajudar, o teto é do navegador (economia de bateria trava em 30) e a qualidade volta.
-    if (raw < 0.2 && !locked) { frames++; spent += raw; if (frames >= 50) { const avg = spent / frames; frames = spent = 0; if (avg > 0.024) { if (!level) first = avg; if (level < 3) tune(level + 1); else { locked = true; if (avg > first * 0.85) tune(0); } } } }
+    if (raw < 0.2 && !locked) { frames++; spent += raw; if (frames >= 50) { const avg = spent / frames; frames = spent = 0; if (avg > 0.024) { if (!level && !warm) { warm = true; } else if (!level) { first = avg; tune(1); } else if (level < 3) tune(level + 1); else { locked = true; if (avg > first * 0.85) tune(0); } } } }
     if (!ready) { ready = true; opt.onReady?.(); }
   }
   setSky(phase, weather); setLoadout(opt.loadout, false); resize(canvas.clientWidth, canvas.clientHeight); hero.go(VIEWS[view].spot, true);

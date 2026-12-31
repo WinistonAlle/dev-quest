@@ -36,7 +36,7 @@ export function Stage() {
   useEffect(() => { if (bossKind) room.current?.setBoss(bossKind); else if (!inGame) room.current?.setBoss(null); }, [bossKind, inGame]);
   useEffect(() => onEvents(ev => { const r = room.current; if (!r) return; const hit = ev.find(e => e.type === 'hit'), rew = ev.find(e => e.type === 'reward'); if (hit?.type === 'hit') r.attack(hit.dmg, hit.crit, hit.kill); else if (rew) r.cheer(); if (rew?.type === 'reward') r.reward(`+${rew.xp}xp`); if (ev.some(e => e.type === 'level')) setTimeout(() => room.current?.cheer(), hit ? 900 : 0); }), []);
 
-  return <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: stageH, background: `radial-gradient(circle at ${wide ? '35%' : '50%'} 45%, #1f2442, ${theme.bg} 70%)` }}>
+  return <div role="region" aria-label="Quarto em 3D" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: stageH, background: `radial-gradient(circle at ${wide ? '35%' : '50%'} 45%, #1f2442, ${theme.bg} 70%)` }}>
     <canvas ref={ref} aria-label={save?.boss ? `Seu quarto em 3D. Chefe da semana: ${bossOf(save.boss.kind).name}` : 'Seu quarto em 3D'} role="img" style={{ width: '100%', height: '100%', display: 'block', opacity: ready ? 1 : 0, transition: 'opacity 700ms ease-out', cursor: 'grab' }} />
     {!ready && <div style={{ position: 'absolute', top: '46%', left: wide ? 0 : '50%', width: wide ? `calc(100% - ${panel}px)` : 'auto', transform: wide ? undefined : 'translateX(-50%)', textAlign: 'center', fontFamily: theme.mono, fontSize: 13, color: theme.muted }}>{broken ? 'Seu navegador não abriu o quarto 3D. O resto funciona normalmente.' : 'montando seu quarto…'}</div>}
   </div>;
