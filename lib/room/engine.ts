@@ -36,10 +36,10 @@ const VIEWS: Record<ViewName, View> = {
   pet: { to: [-0.45, 0.55, 1.75], dir: [0.9, 0.42, 1], w: 2.5, h: 2.1, spot: 'desk' },
 };
 const LIGHT: Record<DayPhase, { hemi: number; ground: number; hi: number; key: number; ki: number; win: number; bg: number }> = {
-  morning: { hemi: 0xffe3c4, ground: 0x3a3f7a, hi: 1.15, key: 0xffdfb0, ki: 1.8, win: 4, bg: 0x1f2346 },
-  day: { hemi: 0xdce8ff, ground: 0x444b8c, hi: 1.3, key: 0xfff4e2, ki: 1.9, win: 4, bg: 0x20274c },
-  sunset: { hemi: 0xffb08a, ground: 0x30285f, hi: 1.0, key: 0xff9f6b, ki: 1.9, win: 5, bg: 0x211b3c },
-  night: { hemi: 0xa3aef0, ground: 0x1c1f3c, hi: 0.95, key: 0xd3d9ff, ki: 1.35, win: 1.8, bg: 0x171a30 },
+  morning: { hemi: 0xffe3c4, ground: 0x3a3f7a, hi: 1.15, key: 0xffdfb0, ki: 1.8, win: 4, bg: 0x323a6e },
+  day: { hemi: 0xdce8ff, ground: 0x444b8c, hi: 1.3, key: 0xfff4e2, ki: 1.9, win: 4, bg: 0x35407a },
+  sunset: { hemi: 0xffb08a, ground: 0x30285f, hi: 1.0, key: 0xff9f6b, ki: 1.9, win: 5, bg: 0x3a2f60 },
+  night: { hemi: 0xa3aef0, ground: 0x1c1f3c, hi: 0.95, key: 0xd3d9ff, ki: 1.35, win: 1.8, bg: 0x1e2238 },
 };
 const DESK_SLOTS: Record<string, [number, number, number]> = { desk: [0, 0, 0], monitor: [0.05, DESK_H, -0.26], keyboard: [-0.08, DESK_H, 0.32], peripherals: [-0.06, DESK_H, 0.2], pc: [1.42, DESK_H, -0.06] };
 const AVATAR = ['skin_tone', 'hair', 'outfit', 'accessory'];

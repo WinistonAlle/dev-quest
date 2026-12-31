@@ -1,0 +1,41 @@
+import { useEffect, useRef, useState } from 'react';
+import { router, usePathname } from 'expo-router';
+import type { Room, ViewName } from '@/lib/room/engine';
+import { bossOf, STARTER } from '@/lib/core/catalog';
+import { getSave, onEvents, useSave } from '@/lib/core/store';
+import { useStageState } from '@/lib/ui/stage';
+import { useLayout } from '@/lib/ui/layout';
+import { useSky } from '@/lib/weather';
+import { theme } from '@/lib/ui/theme';
+
+export function Stage() {
+  const ref = useRef<HTMLCanvasElement>(null), room = useRef<Room | null>(null); const [ready, setReady] = useState(false), [broken, setBroken] = useState(false);
+  const save = useSave(), stage = useStageState(), sky = useSky(), path = usePathname(); const { width, wide, panel, stageH } = useLayout();
+  const inGame = !!save && !['/start', '/login', '/'].includes(path); const load = { ...(save?.equipped ?? STARTER), ...stage.look, ...stage.preview }; const loadKey = JSON.stringify(load);
+
+  useEffect(() => {
+    let dead = false; const el = ref.current!;
+    import('@/lib/room/engine').then(({ createRoom }) => {
+      if (dead) return; const r = createRoom(el, { loadout: JSON.parse(loadKey), ...sky, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, onReady: () => setReady(true), onPick: s => { if (!getSave() || ['/start', '/login'].includes(location.pathname)) return; if (s === 'boss') router.navigate('/boss'); else router.navigate({ pathname: '/shop', params: { slot: s === 'avatar' ? 'hair' : s } }); } });
+      room.current = r; if (process.env.NODE_ENV !== 'production') (window as unknown as { __room: Room }).__room = r; setReady(x => x || false); sync.current?.();
+    }).catch(() => setBroken(true));
+    return () => { dead = true; room.current?.dispose(); room.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const bossKind = inGame && save.boss && !save.boss.beaten ? save.boss.kind : null; const sync = useRef<() => void>(undefined);
+  sync.current = () => { const r = room.current; if (!r) return; r.resize(width, stageH); r.setInsets(wide ? { left: 24, right: panel + 40, top: inGame ? 96 : 30, bottom: 30 } : { left: 0, right: 0, top: inGame ? 84 : 16, bottom: 14 }); r.setView(stage.view as ViewName); r.setSky(sky.phase, sky.weather); r.setLoadout(load); r.setTrophies(save?.trophies ?? []); if (bossKind) r.setBoss(bossKind); else if (!inGame) r.setBoss(null); r.showBoss(!['avatar', 'window', 'chair', 'keyboard', 'monitor'].includes(stage.view)); };
+  useEffect(() => { room.current?.resize(width, stageH); room.current?.setInsets(wide ? { left: 24, right: panel + 40, top: inGame ? 96 : 30, bottom: 30 } : { left: 0, right: 0, top: inGame ? 84 : 16, bottom: 14 }); }, [width, stageH, wide, panel, inGame]);
+  useEffect(() => { room.current?.setView(stage.view); room.current?.showBoss(!['avatar', 'window', 'chair', 'keyboard', 'monitor'].includes(stage.view)); }, [stage.view]);
+  useEffect(() => { room.current?.setLoadout(JSON.parse(loadKey)); }, [loadKey]);
+  useEffect(() => { room.current?.setSky(sky.phase, sky.weather); }, [sky.phase, sky.weather]);
+  const trophies = (save?.trophies ?? []).join(); useEffect(() => { room.current?.setTrophies(getSave()?.trophies ?? []); }, [trophies]);
+  // ao vencer, quem tira o chefe de cena é a própria animação de derrota
+  useEffect(() => { if (bossKind) room.current?.setBoss(bossKind); else if (!inGame) room.current?.setBoss(null); }, [bossKind, inGame]);
+  useEffect(() => onEvents(ev => { const r = room.current; if (!r) return; const hit = ev.find(e => e.type === 'hit'), rew = ev.find(e => e.type === 'reward'); if (hit?.type === 'hit') r.attack(hit.dmg, hit.crit, hit.kill); else if (rew) r.cheer(); if (rew?.type === 'reward') r.reward(`+${rew.xp}xp`); if (ev.some(e => e.type === 'level')) setTimeout(() => room.current?.cheer(), hit ? 900 : 0); }), []);
+
+  return <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: stageH, background: `radial-gradient(circle at ${wide ? '35%' : '50%'} 45%, #1f2442, ${theme.bg} 70%)` }}>
+    <canvas ref={ref} aria-label={save?.boss ? `Seu quarto em 3D. Chefe da semana: ${bossOf(save.boss.kind).name}` : 'Seu quarto em 3D'} role="img" style={{ width: '100%', height: '100%', display: 'block', opacity: ready ? 1 : 0, transition: 'opacity 700ms ease-out', cursor: 'grab' }} />
+    {!ready && <div style={{ position: 'absolute', top: '46%', left: wide ? 0 : '50%', width: wide ? `calc(100% - ${panel}px)` : 'auto', transform: wide ? undefined : 'translateX(-50%)', textAlign: 'center', fontFamily: theme.mono, fontSize: 13, color: theme.muted }}>{broken ? 'Seu navegador não abriu o quarto 3D. O resto funciona normalmente.' : 'montando seu quarto…'}</div>}
+  </div>;
+}

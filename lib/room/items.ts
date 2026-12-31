@@ -211,8 +211,8 @@ function wallFloppy(): Part {
 
 // ---------- chão ----------
 function envMessy(): Part {
-  const g = group(box(0.62, 0.05, 0.62, 0xb98555, 0.55, 0.03, 0.5, 0.012)); const lid = box(0.62, 0.62, 0.03, 0xc7935f, 0, 0.31, 0, 0.012); const p = at(group(lid), 0.55, 0.05, 0.19); p.rotation.x = -0.35; g.add(p);
-  const pz = mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 24, 1, false, 0, 4.6), 0xf2b544, 0.55, 0.07, 0.5); g.add(pz); for (let i = 0; i < 5; i++) g.add(cyl(0.035, 0.035, 0.012, C.red, 0.55 + Math.cos(i * 0.95 + 1.8) * 0.15, 0.09, 0.5 + Math.sin(i * 0.95 + 4.2) * 0.13));
+  const g = group(box(0.62, 0.05, 0.62, 0xb98555, 1.2, 0.03, -0.1, 0.012)); const lid = box(0.62, 0.62, 0.03, 0xc7935f, 0, 0.31, 0, 0.012); const p = at(group(lid), 1.2, 0.05, -0.41); p.rotation.x = -0.35; g.add(p);
+  const pz = mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 24, 1, false, 0, 4.6), 0xf2b544, 1.2, 0.07, -0.1); g.add(pz); for (let i = 0; i < 5; i++) g.add(cyl(0.035, 0.035, 0.012, C.red, 1.2 + Math.cos(i * 0.95 + 1.8) * 0.15, 0.09, -0.1 + Math.sin(i * 0.95 + 4.2) * 0.13));
   [[1.35, 1.5, 0.4], [-0.1, 1.75, 1.2], [1.75, 0.55, 2]].forEach(([x, z, r]) => { const s = box(0.3, 0.006, 0.4, 0xe7e9f5, x, 0.006, z, 0.002); s.rotation.y = r; g.add(s); });
   [[1.55, 1.05, C.red], [1.7, 1.2, C.green]].forEach(([x, z, c]) => g.add(cyl(0.06, 0.06, 0.2, mat(c, { metal: 0.6, rough: 0.3 }), x, 0.1, z))); const fallen = cyl(0.06, 0.06, 0.2, mat(C.cyan, { metal: 0.6, rough: 0.3 }), 1.35, 0.06, 0.85); fallen.rotation.set(Math.PI / 2, 0, 0.6); g.add(fallen);
   [0x3f6fb5, 0x35609e, 0x4d7dc4].forEach((c, i) => g.add(ball(0.2, c, 0.15 + i * 0.16, 0.07, 1.6 + (i % 2) * 0.12, 1.1, 0.42, 0.9))); return part(g);

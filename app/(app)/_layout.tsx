@@ -1,104 +1,17 @@
-import { Tabs } from 'expo-router';
-import { Redirect } from 'expo-router';
-import { useAuth } from '@/lib/auth/AuthContext';
-import { View, ActivityIndicator } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Redirect, Slot, router, usePathname } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useSave } from '@/lib/core/store';
+import { theme, transition } from '@/lib/ui/theme';
 import { useLayout } from '@/lib/ui/layout';
-import { theme } from '@/lib/ui/theme';
-
-export default function AppLayout() {
-  const { session, loading } = useAuth();
-  const { isDesktop } = useLayout();
-
-  if (loading) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.bg }}>
-        <ActivityIndicator color={theme.green} />
-      </View>
-    );
-  }
-
-  if (!session) {
-    return <Redirect href="/(auth)/login" />;
-  }
-
-  // O fundo animado é montado na raiz (app/_layout.tsx), uma instância só.
-  //
-  // Aqui ele é ABAFADO. O campo de pontos foi desenhado para a landing, onde é
-  // o protagonista e não disputa com nada. Atrás das telas do app — que são
-  // densas, com listas, números e a cena — ele competia: o mesmo verde da cor
-  // de ação piscando sob o conteúdo. Um véu deixa ele como textura de
-  // profundidade, que é o papel dele aqui. A landing e as telas de auth
-  // continuam recebendo o fundo em intensidade cheia.
-  return (
-    <View style={{ flex: 1 }}>
-      <View
-        pointerEvents="none"
-        style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(9,10,18,0.62)' }}
-      />
-      <Tabs
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: { backgroundColor: 'transparent' },
-        // a barra respira mais e o rótulo sai da fonte pixel de 7px, que era
-        // ilegível; no desktop ela fica mais alta porque não há gesto de home
-        tabBarStyle: {
-          backgroundColor: theme.headerBg,
-          borderTopColor: theme.line,
-          borderTopWidth: 1,
-          height: isDesktop ? 68 : 64,
-          paddingTop: 8,
-          paddingBottom: isDesktop ? 12 : 8,
-        },
-        tabBarActiveTintColor: theme.green,
-        tabBarInactiveTintColor: theme.faint,
-        tabBarLabelStyle: {
-          fontFamily: theme.mono,
-          fontSize: 11,
-          letterSpacing: 0.5,
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="home"
-        options={{
-          title: 'home',
-          tabBarIcon: ({ color }) => <Ionicons name="home" size={20} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="habits"
-        options={{
-          title: 'hábitos',
-          tabBarIcon: ({ color }) => <Ionicons name="repeat" size={20} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="todos"
-        options={{
-          title: 'tarefas',
-          tabBarIcon: ({ color }) => <Ionicons name="checkmark-done" size={20} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="shop"
-        options={{
-          title: 'loja',
-          tabBarIcon: ({ color }) => <Ionicons name="cart-outline" size={20} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="achievements"
-        options={{
-          title: 'conquistas',
-          tabBarIcon: ({ color }) => <Ionicons name="trophy-outline" size={20} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{ href: null }}
-      />
-      </Tabs>
-    </View>
-  );
+import { Hud } from '@/components/game/Hud';
+import { PanelFrame } from '@/components/game/Panel';
+import { Tour } from '@/components/game/Tour';
+import { T } from '@/components/ui/kit';
+const TABS = [['/home', 'hoje', 'checkbox-outline'], ['/boss', 'chefe', 'skull-outline'], ['/shop', 'loja', 'storefront-outline'], ['/profile', 'perfil', 'person-outline']] as const;
+export default function App() {
+  const save = useSave(), path = usePathname(), { wide, tabs } = useLayout(); if (!save) return <Redirect href="/start" />;
+  const nav = <View accessibilityRole="tablist" style={[{ flexDirection: 'row' }, wide ? { borderBottomWidth: 1.5, borderBottomColor: theme.line } : { position: 'absolute', left: 0, right: 0, bottom: 0, height: tabs, backgroundColor: theme.bg, borderTopWidth: 1.5, borderTopColor: theme.line }]}>
+    {TABS.map(([to, label, icon]) => { const on = path === to; return <Pressable key={to} nativeID={to === '/shop' ? 'tour-shop' : undefined} accessibilityRole="tab" aria-selected={on} onPress={() => router.navigate(to)} style={s => [{ flex: 1, height: wide ? 66 : tabs - 2, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: on ? theme.raise : (s as { hovered?: boolean }).hovered ? theme.lineSoft : 'transparent', borderBottomWidth: wide ? 3 : 0, borderTopWidth: wide ? 0 : 3, borderColor: on ? theme.green : 'transparent' }, transition('background-color', 120)] as StyleProp<ViewStyle>}><Ionicons name={icon} size={20} color={on ? theme.green : theme.muted} /><T size={12} bold={on} tone={on ? 'ink' : 'muted'}>{label}</T></Pressable>; })}</View>;
+  return <View pointerEvents="box-none" style={{ flex: 1 }}><Hud save={save} /><PanelFrame top={wide ? nav : undefined}><Slot /></PanelFrame>{!wide && nav}{!save.tour && path === '/home' && <Tour />}</View>;
 }
