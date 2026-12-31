@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { router, usePathname } from 'expo-router';
 import type { Room, ViewName } from '@/lib/room/engine';
 import { bossOf, STARTER } from '@/lib/core/catalog';
+import { rankOf } from '@/lib/core/hero';
+import { levelInfo } from '@/lib/core/game';
 import { getSave, onEvents, useSave } from '@/lib/core/store';
 import { useStageState } from '@/lib/ui/stage';
 import { useLayout } from '@/lib/ui/layout';
@@ -11,12 +13,12 @@ import { theme } from '@/lib/ui/theme';
 export function Stage() {
   const ref = useRef<HTMLCanvasElement>(null), room = useRef<Room | null>(null); const [ready, setReady] = useState(false), [broken, setBroken] = useState(false);
   const save = useSave(), stage = useStageState(), sky = useSky(), path = usePathname(); const { width, wide, panel, stageH } = useLayout();
-  const inGame = !!save && !['/start', '/login', '/'].includes(path); const load = { ...(save?.equipped ?? STARTER), ...stage.look, ...stage.preview }; const loadKey = JSON.stringify(load);
+  const inGame = !!save && !['/start', '/login', '/'].includes(path); const load = { ...(save?.equipped ?? STARTER), ...(save ? { body: JSON.stringify(save.body), cls: save.cls, rank: String(rankOf(levelInfo(save.xp).level)) } : {}), ...stage.look, ...stage.preview }; const loadKey = JSON.stringify(load);
 
   useEffect(() => {
     let dead = false; const el = ref.current!;
     import('@/lib/room/engine').then(({ createRoom }) => {
-      if (dead) return; const r = createRoom(el, { loadout: JSON.parse(loadKey), ...sky, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, onReady: () => setReady(true), onPick: s => { if (!getSave() || ['/start', '/login'].includes(location.pathname)) return; if (s === 'boss') router.navigate('/boss'); else router.navigate({ pathname: '/shop', params: { slot: s === 'avatar' ? 'hair' : s } }); } });
+      if (dead) return; const r = createRoom(el, { loadout: JSON.parse(loadKey), ...sky, quality: matchMedia('(pointer: fine)').matches ? 'high' : 'normal', reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, onReady: () => setReady(true), onPick: s => { if (!getSave() || ['/start', '/login'].includes(location.pathname)) return; if (s === 'boss') router.navigate('/boss'); else if (s === 'avatar') router.navigate('/hero'); else router.navigate({ pathname: '/shop', params: { slot: s } }); } });
       room.current = r; if (process.env.NODE_ENV !== 'production') (window as unknown as { __room: Room }).__room = r; setReady(x => x || false); sync.current?.();
     }).catch(() => setBroken(true));
     return () => { dead = true; room.current?.dispose(); room.current = null; };
@@ -24,10 +26,10 @@ export function Stage() {
   }, []);
 
   const bossKind = inGame && save.boss && !save.boss.beaten ? save.boss.kind : null; const sync = useRef<() => void>(undefined);
-  sync.current = () => { const r = room.current; if (!r) return; r.resize(width, stageH); r.setInsets(wide ? { left: 24, right: panel + 40, top: inGame ? 96 : 30, bottom: 30 } : { left: 0, right: 0, top: inGame ? 84 : 16, bottom: 14 }); r.setView(stage.view as ViewName); r.setSky(sky.phase, sky.weather); r.setLoadout(load); r.setTrophies(save?.trophies ?? []); if (bossKind) r.setBoss(bossKind); else if (!inGame) r.setBoss(null); r.showBoss(!['avatar', 'window', 'chair', 'keyboard', 'monitor'].includes(stage.view)); };
+  sync.current = () => { const r = room.current; if (!r) return; r.resize(width, stageH); r.setInsets(wide ? { left: 24, right: panel + 40, top: inGame ? 96 : 30, bottom: 30 } : { left: 0, right: 0, top: inGame ? 84 : 16, bottom: 14 }); r.setView(stage.view as ViewName); r.setSky(sky.phase, sky.weather); r.setLoadout(load); r.setTrophies(save?.trophies ?? []); if (bossKind) r.setBoss(bossKind); else if (!inGame) r.setBoss(null); r.showBoss(!['avatar', 'face', 'back', 'window', 'chair', 'keyboard', 'monitor'].includes(stage.view)); };
   useEffect(() => { room.current?.resize(width, stageH); room.current?.setInsets(wide ? { left: 24, right: panel + 40, top: inGame ? 96 : 30, bottom: 30 } : { left: 0, right: 0, top: inGame ? 84 : 16, bottom: 14 }); }, [width, stageH, wide, panel, inGame]);
-  useEffect(() => { room.current?.setView(stage.view); room.current?.showBoss(!['avatar', 'window', 'chair', 'keyboard', 'monitor'].includes(stage.view)); }, [stage.view]);
-  useEffect(() => { room.current?.setLoadout(JSON.parse(loadKey)); }, [loadKey]);
+  useEffect(() => { room.current?.setView(stage.view); room.current?.showBoss(!['avatar', 'face', 'back', 'window', 'chair', 'keyboard', 'monitor'].includes(stage.view)); }, [stage.view]);
+  const cls = useRef(load.cls); useEffect(() => { room.current?.setLoadout(JSON.parse(loadKey)); if (cls.current !== load.cls) { cls.current = load.cls; const t = setTimeout(() => room.current?.emote(), 260); return () => clearTimeout(t); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [loadKey]);
   useEffect(() => { room.current?.setSky(sky.phase, sky.weather); }, [sky.phase, sky.weather]);
   const trophies = (save?.trophies ?? []).join(); useEffect(() => { room.current?.setTrophies(getSave()?.trophies ?? []); }, [trophies]);
   // ao vencer, quem tira o chefe de cena é a própria animação de derrota

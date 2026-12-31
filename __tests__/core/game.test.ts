@@ -1,6 +1,7 @@
-import { addHabit, bossHp, buy, buyBlock, completeHabit, completeTodo, addTodo, damage, editHabit, equip, globalStreak, isDone, levelInfo, liveStreak, newSave, refresh, removeHabit, reviveSave } from '@/lib/core/game';
+import { addHabit, bossHp, buy, buyBlock, completeHabit, completeTodo, addTodo, damage, editHabit, equip, globalStreak, isDone, levelInfo, liveStreak, newSave, refresh, removeHabit, reviveSave, setClass } from '@/lib/core/game';
 import { addDays, dayKey, daysLeft, weekKey } from '@/lib/core/dates';
 import { BOSSES, ITEMS, STARTER } from '@/lib/core/catalog';
+import { BODY, BODY_OPTIONS, CLASS_KEYS, SKINS, randomBody, reviveBody } from '@/lib/core/hero';
 import type { Save } from '@/lib/core/types';
 
 const at = (day: string, h = 10) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d, h, 30); };
@@ -60,11 +61,30 @@ describe('missões, tarefas e nível', () => {
 
 describe('loja', () => {
   it('bloqueia por nível, saldo e item de chefe', () => { const s = start(); expect(buyBlock(s, 'monitor_triple')).toBe('level'); expect(buyBlock(s, 'pet_bug')).toBe('loot'); expect(buyBlock(s, 'outfit_hoodie')).toBe('coins'); expect(buyBlock(s, 'desk_basic')).toBe('owned'); expect(buy(s, 'pet_bug', at(MON)).save).toBe(s); });
-  it('compra debita e já equipa; acessório sai com segundo toque', () => { const a = buy(start({ coins: 60 }), 'acc_glasses', at(MON)).save; expect(a.coins).toBe(0); expect(a.equipped.accessory).toBe('acc_glasses'); expect(equip(a, 'acc_glasses').equipped.accessory).toBeUndefined(); });
+  it('compra debita e já equipa; acessório sai com segundo toque', () => { const a = buy(start({ coins: 60 }), 'acc_glasses', at(MON)).save; expect(a.coins).toBe(0); expect(a.equipped.face).toBe('acc_glasses'); expect(equip(a, 'acc_glasses').equipped.face).toBeUndefined(); });
   it('catálogo coerente: chaves únicas, kit inicial grátis, todo chefe tem prêmio', () => { expect(new Set(ITEMS.map(i => i.key)).size).toBe(ITEMS.length); for (const k of Object.values(STARTER)) expect(start().owned).toContain(k); for (const b of BOSSES) expect(ITEMS.find(i => i.key === b.loot)?.loot).toBe(b.kind); });
 });
 
 describe('save de fora', () => {
   it('ida e volta preserva', () => { const s = completeHabit(start(), start().habits[0].id, at(MON)).save; expect(reviveSave(JSON.parse(JSON.stringify(s)), at(MON))).toEqual(s); });
   it('recusa lixo e limpa valores impossíveis', () => { expect(reviveSave({ oi: 1 }, at(MON))).toBeNull(); expect(reviveSave(null, at(MON))).toBeNull(); const r = reviveSave({ ...start(), coins: -5, owned: ['nada'], equipped: { desk: 'desk_standing' } }, at(MON))!; expect(r.coins).toBe(0); expect(r.owned).not.toContain('nada'); expect(r.equipped.desk).toBe('desk_basic'); });
+});
+
+describe('classes', () => {
+  const c = (cls: Save['cls'], over: Partial<Save> = {}): Save => ({ ...start(), cls, ...over }); const log = (habits: number, todos = 0) => ({ [MON]: { habits, todos, xp: 0 } });
+  it('ladino abre o dia com crítico, e só abre', () => { const s = { ...start(), cls: 'security' as const, boss: { ...start().boss!, hp: 9999, max: 9999 } }; const a = completeHabit(s, s.habits[0].id, at(MON)); expect(a.events).toContainEqual({ type: 'hit', dmg: 40, crit: true, kill: false }); expect(completeHabit(a.save, s.habits[1].id, at(MON)).events).toContainEqual({ type: 'hit', dmg: 34, crit: false, kill: false }); });
+  it('vidente cresce com os hábitos já feitos, até 50%', () => { expect(damage(c('data', { log: log(1) }), 'medium', 'habit', false, MON).dmg).toBe(20); expect(damage(c('data', { log: log(3) }), 'medium', 'habit', false, MON).dmg).toBe(24); expect(damage(c('data', { log: log(30) }), 'medium', 'habit', false, MON).dmg).toBe(30); });
+  it('arqueiro, bardo e caçador', () => { expect(damage(c('mobile'), 'easy', 'habit', false, MON).dmg).toBe(19); expect(damage(c('indie'), 'hard', 'todo', false, MON).dmg).toBe(48); const s = c('qa'); expect(damage(s, 'medium', 'habit', false, MON).dmg).toBe(20); expect(damage({ ...s, boss: { ...s.boss!, hp: 1 } }, 'medium', 'habit', false, MON).dmg).toBe(30); });
+  it('trocar entrega o traje, veste se usava o antigo e respeita roupa própria', () => { const a = setClass(start(), 'indie', at(MON)).save; expect(a.equipped).toMatchObject({ outfit: 'set_indie', hat: 'hat_indie' }); expect(a.owned).toEqual(expect.arrayContaining(['set_backend', 'set_indie'])); const own = setClass(equip(start(), 'outfit_tshirt'), 'data', at(MON)).save; expect(own.equipped.outfit).toBe('outfit_tshirt'); expect(buyBlock(own, 'set_qa')).toBe('class'); });
+  it('promove no nível 5 e no 12', () => { const s = start({ xp: 995 }); expect(completeHabit(s, s.habits[1].id, at(MON)).events).toContainEqual({ type: 'rank', rank: 1 }); });
+});
+
+describe('aparência', () => {
+  it('corpo inválido vira corpo válido', () => { expect(reviveBody(null)).toEqual(BODY); expect(reviveBody({ height: 9, skin: 'xx', hair: 'afro' })).toEqual({ ...BODY, height: 1, hair: 'afro' }); });
+  it('todo sorteio é um herói que o save aceita', () => { for (let i = 0; i < 300; i++) { const b = randomBody(); expect(reviveBody(b)).toEqual(b); } });
+  it('opções sem chave repetida e classes com item próprio', () => { for (const l of Object.values(BODY_OPTIONS)) expect(new Set(l.map(o => o.key)).size).toBe(l.length); for (const k of CLASS_KEYS) for (const p of ['set_', 'hat_']) expect(ITEMS.some(i => i.key === p + k)).toBe(true); expect(SKINS.length).toBeGreaterThan(12); });
+  it('save antigo: pele e cabelo viram corpo, compra volta em moedas, capa e acessório continuam', () => {
+    const { body: _b, ...old } = start({ coins: 10 }); const r = reviveSave({ ...old, owned: ['tone_5', 'hair_mohawk', 'outfit_cape', 'acc_glasses'], equipped: { ...STARTER, skin_tone: 'tone_4', hair: 'hair_mohawk', outfit: 'outfit_cape', accessory: 'acc_glasses' } }, at(MON))!;
+    expect(r.coins).toBe(540); expect(r.body).toMatchObject({ skin: 's9', hair: 'mohawk' }); expect(r.equipped).toMatchObject({ outfit: 'outfit_cape', back: 'back_cape', face: 'acc_glasses' }); expect(r.equipped.hat).toBeUndefined(); expect(reviveSave(r, at(MON))!.coins).toBe(540);
+  });
 });

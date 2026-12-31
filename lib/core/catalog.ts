@@ -1,8 +1,11 @@
 import type { BossKind, DevClass, Difficulty, Slot } from './types';
+import { CLASSES, CLASS_KEYS, hatOf, outfitOf } from './hero';
+export { CLASSES };
 
-export interface Item { key: string; name: string; slot: Slot; price: number; level: number; loot?: BossKind; note: string }
+export interface Item { key: string; name: string; slot: Slot; price: number; level: number; loot?: BossKind; cls?: DevClass; note: string }
 const i = (key: string, name: string, slot: Slot, price: number, level: number, note: string, loot?: BossKind): Item => ({ key, name, slot, price, level, note, loot });
 
+const HAT: Record<DevClass, string> = { frontend: 'Chapéu de mago', backend: 'Elmo de crista', devops: 'Elmo alado', security: 'Capuz', data: 'Diadema', mobile: 'Chapéu de pena', qa: 'Chapéu com lentes', indie: 'Boina com pluma' };
 export const ITEMS: Item[] = [
   i('desk_basic', 'Mesa de pinus', 'desk', 0, 1, 'Quatro pernas e muita esperança.'),
   i('desk_normal', 'Mesa de escritório', 'desk', 120, 2, 'Com gaveta para esconder cabos.'),
@@ -33,31 +36,32 @@ export const ITEMS: Item[] = [
   i('pet_duck', 'Pato de borracha', 'pet', 0, 1, 'Explique o bug para ele.'),
   i('pet_cat', 'Gato laranja', 'pet', 300, 4, 'Vai deitar no teclado.'),
   i('pet_drone', 'Robô flutuante', 'pet', 560, 7, 'Faz code review com o olhar.'),
-  i('tone_1', 'Pele 1', 'skin_tone', 0, 1, ''), i('tone_2', 'Pele 2', 'skin_tone', 0, 1, ''), i('tone_3', 'Pele 3', 'skin_tone', 0, 1, ''), i('tone_4', 'Pele 4', 'skin_tone', 0, 1, ''),
-  i('tone_5', 'Alienígena', 'skin_tone', 250, 5, 'Trabalha em outro fuso.'),
-  i('hair_basic', 'Bagunçado', 'hair', 0, 1, 'Acordei assim.'), i('hair_long', 'Comprido', 'hair', 0, 1, 'Cai nos ombros.'),
-  i('hair_spiky', 'Espetado', 'hair', 90, 2, 'Nível de poder: alto.'), i('hair_mohawk', 'Moicano neon', 'hair', 280, 5, 'Punk de terminal.'),
   i('outfit_tshirt', 'Camiseta', 'outfit', 0, 1, 'De algum evento de tech.'), i('outfit_hoodie', 'Moletom', 'outfit', 80, 1, 'O uniforme oficial.'),
   i('outfit_flannel', 'Camisa xadrez', 'outfit', 190, 3, 'Clássico do backend.'), i('outfit_hoodie_python', 'Moletom Python', 'outfit', 320, 5, 'import conforto'),
-  i('outfit_cape', 'Capa de deploy', 'outfit', 700, 8, 'Para subir na sexta-feira.'),
-  i('acc_glasses', 'Óculos', 'accessory', 60, 1, 'Para ver C#.'), i('acc_headphones', 'Headset neon', 'accessory', 170, 2, 'Não me interrompa.'), i('acc_cap', 'Boné', 'accessory', 110, 2, 'Aba reta é opcional.'),
+  i('outfit_pajama', 'Pijama de xadrez', 'outfit', 150, 2, 'Home office levado a sério.'), i('outfit_suit', 'Terno da demo', 'outfit', 450, 6, 'O cliente está na call.'),
+  i('outfit_cape', 'Traje de deploy', 'outfit', 600, 8, 'Para subir na sexta-feira.'), i('outfit_astro', 'Traje espacial', 'outfit', 980, 10, 'Em órbita desde a última sprint.'),
+  i('acc_cap', 'Boné', 'hat', 110, 2, 'Aba reta é opcional.'), i('acc_beanie', 'Gorro de lã', 'hat', 130, 2, 'Veste bem até em 40 graus.'), i('acc_headphones', 'Headset neon', 'hat', 170, 2, 'Não me interrompa.'),
+  i('acc_glasses', 'Óculos', 'face', 60, 1, 'Para ver C#.'), i('acc_patch', 'Tapa-olho', 'face', 120, 3, 'Perdeu num conflito de merge.'), i('acc_mask', 'Máscara ninja', 'face', 210, 4, 'Commit sem deixar rastro.'), i('acc_shades', 'Óculos pixelados', 'face', 260, 5, 'Deploy feito. Lide com isso.'), i('acc_vr', 'Visor VR', 'face', 540, 8, 'A daily agora é imersiva.'),
+  i('back_pack', 'Mochila', 'back', 140, 2, 'Carregador, cabo, outro cabo.'), i('back_cape', 'Capa vermelha', 'back', 380, 5, 'Balança sozinha. É de propósito.'), i('back_jet', 'Mochila a jato', 'back', 820, 9, 'Sai da reunião voando.'), i('back_wings', 'Asas', 'back', 1300, 11, 'Trinta dias sem quebrar a produção.'),
   // só caem de chefe
   i('pet_bug', 'Bug domesticado', 'pet', 0, 1, 'Agora é uma feature.', 'bug'),
   i('wall_clock', 'Relógio do Deadline', 'wall', 0, 1, 'Marca a hora de verdade.', 'deadline'),
   i('wall_floppy', 'Disquete de ouro', 'wall', 0, 1, 'O último backup que funcionou.', 'legacy'),
   i('window_neon', 'Portal neon', 'window', 0, 1, 'As duas branches, enfim em paz.', 'merge'),
-  i('acc_crown', 'Coroa do Foco', 'accessory', 0, 1, 'Isso podia ser um e-mail.', 'meeting'),
+  i('acc_crown', 'Coroa do Foco', 'hat', 0, 1, 'Isso podia ser um e-mail.', 'meeting'),
   i('pc_reactor', 'Núcleo do Kernel', 'pc', 0, 1, 'Roda qualquer coisa. Até Java.', 'panic'),
   i('chair_throne', 'Trono dourado', 'chair', 1500, 12, 'Para quem não falha.'),
+  // cada classe chega vestida: de graça ao escolher a classe
+  ...CLASS_KEYS.flatMap((c): Item[] => [{ ...i(outfitOf(c), `Traje de ${CLASSES[c].short}`, 'outfit', 0, 1, `Muda no nível 5 e no 12, com a sua classe.`), cls: c }, { ...i(hatOf(c), HAT[c], 'hat', 0, 1, `Parte do traje de ${CLASSES[c].short}.`), cls: c }]),
 ];
 export const itemOf = (key: string) => ITEMS.find(x => x.key === key);
 export const STARTER: Partial<Record<Slot, string>> = {
   desk: 'desk_basic', chair: 'chair_simple', monitor: 'monitor_crt', keyboard: 'keyboard_membrane', peripherals: 'periph_simple_mouse', pc: 'pc_beige', window: 'window_round', wall: 'wall_poster', environment: 'env_messy', pet: 'pet_duck',
-  skin_tone: 'tone_1', hair: 'hair_basic', outfit: 'outfit_tshirt',
+  outfit: 'outfit_tshirt',
 };
 export const ROOM_SLOTS: Slot[] = ['desk', 'monitor', 'keyboard', 'peripherals', 'pc', 'chair', 'window', 'wall', 'environment', 'pet'];
-export const AVATAR_SLOTS: Slot[] = ['skin_tone', 'hair', 'outfit', 'accessory'];
-export const SLOT_LABEL: Record<Slot, string> = { desk: 'mesa', chair: 'cadeira', monitor: 'monitor', keyboard: 'teclado', peripherals: 'periféricos', pc: 'gabinete', window: 'janela', wall: 'parede', environment: 'ambiente', pet: 'mascote', skin_tone: 'pele', hair: 'cabelo', outfit: 'roupa', accessory: 'acessório' };
+export const AVATAR_SLOTS: Slot[] = ['outfit', 'hat', 'face', 'back'];
+export const SLOT_LABEL: Record<Slot, string> = { desk: 'mesa', chair: 'cadeira', monitor: 'monitor', keyboard: 'teclado', peripherals: 'periféricos', pc: 'gabinete', window: 'janela', wall: 'parede', environment: 'ambiente', pet: 'mascote', outfit: 'roupa', hat: 'cabeça', face: 'rosto', back: 'costas' };
 
 export interface BossDef { kind: BossKind; name: string; title: string; line: string; loot: string; color: string }
 export const BOSSES: BossDef[] = [
@@ -70,11 +74,6 @@ export const BOSSES: BossDef[] = [
 ];
 export const bossOf = (k: BossKind) => BOSSES.find(b => b.kind === k)!;
 
-export const CLASSES: Record<DevClass, { name: string; perk: string; blurb: string }> = {
-  frontend: { name: 'Frontend', perk: 'Todo 4º golpe é crítico (dano x2)', blurb: 'Rápido e chamativo.' },
-  backend: { name: 'Backend', perk: 'Hábitos difíceis dão 30% mais dano', blurb: 'Bate pouco, bate pesado.' },
-  devops: { name: 'DevOps', perk: 'Cada dia de streak dá +2% de dano, até 30%', blurb: 'Constância vira força.' },
-};
 export const ACHIEVEMENTS: { key: string; name: string; how: string }[] = [
   { key: 'first_commit', name: 'Primeiro Commit', how: 'Conclua seu primeiro hábito' },
   { key: 'code_streak', name: 'Code Streak', how: 'Sete dias seguidos' },
@@ -85,6 +84,8 @@ export const ACHIEVEMENTS: { key: string; name: string; how: string }[] = [
   { key: 'exterminador', name: 'Rollback Total', how: 'Derrote os seis chefes' },
   { key: 'setup_master', name: 'Setup Master', how: 'Compre algo para cada canto do quarto' },
   { key: 'perfect_day', name: 'Build Verde', how: 'Feche um dia com três ou mais hábitos, todos feitos' },
+  { key: 'poliglota', name: 'Poliglota', how: 'Jogue com quatro classes diferentes' },
+  { key: 'promovido', name: 'Promovido', how: 'Evolua sua classe até a forma final, no nível 12' },
   { key: 'full_stack', name: 'Full Stack', how: 'Tenha hábitos fáceis, médios e difíceis' },
 ];
 export const DIFF: Record<Difficulty, { label: string; habit: [number, number]; todo: [number, number]; dmg: number; todoDmg: number }> = {

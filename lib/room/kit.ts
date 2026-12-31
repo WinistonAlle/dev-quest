@@ -88,6 +88,47 @@ export function codeScreen(w: number, h: number, mono?: string) {
   return { tex: s.tex, tick: (t: number) => { if (t > next) { next = t + 0.42; line++; s.redraw(); } } };
 }
 
+/** Texto que o tubo mostra no lugar do código. A landing digita aqui. */
+export const terminal: { lines: string[] | null; v: number } = { lines: null, v: 0 };
+/** Tela de fósforo: código rolando ou terminal, com linhas de varredura e borda queimada. */
+export function crtScreen(w = 1024, h = 744) {
+  const code = codeScreen(512, 372, '#3dff9a'); let seen = -1, blink = 0;
+  const s = canvasTex(w, h, g => {
+    g.fillStyle = '#021009'; g.fillRect(0, 0, w, h);
+    if (terminal.lines) {
+      const fs = Math.round(w * 0.043); g.font = `700 ${fs}px "JetBrains Mono", JetBrainsMono_700Bold, monospace`; g.textBaseline = 'top'; g.shadowColor = '#00ff88'; g.shadowBlur = 16;
+      terminal.lines.slice(-9).forEach((l, i, all) => { g.fillStyle = l.startsWith('+') ? '#ffc93c' : l.startsWith('>') ? '#d8ffe9' : '#3dff9a'; const y = h * 0.24 + i * fs * 1.7; g.fillText(l, w * 0.2, y); if (i === all.length - 1 && blink % 2 === 0) g.fillRect(w * 0.2 + g.measureText(l).width + 8, y + fs * 0.06, fs * 0.56, fs * 0.98); });
+      g.shadowBlur = 0;
+    } else g.drawImage(code.tex.image as CanvasImageSource, 0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,.26)'; for (let y = 0; y < h; y += 6) g.fillRect(0, y, w, 2.4);
+    const v = g.createRadialGradient(w / 2, h / 2, h * 0.32, w / 2, h / 2, w * 0.66); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.78)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
+  });
+  let next = 0; return { tex: s.tex, tick: (t: number) => { code.tick(t); const due = t > next; if (due) { next = t + 0.45; blink++; } if (due || seen !== terminal.v) { seen = terminal.v; s.redraw(); } } };
+}
+
+const rand = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+/** Assoalho: tábuas de tons diferentes, veio e fresta escura. Devolve cor e aspereza. */
+export function planks(size = 1024, n = 9, tone: [number, number, number] = [21, 38, 25]) {
+  const paint = (rough: boolean) => canvasTex(size, size, (g, w, h) => {
+    const pw = w / n; for (let i = 0; i < n; i++) for (let j = 0, y = -rand(i + 3) * h * 0.4; y < h; j++) {
+      const len = h * (0.36 + rand(i * 7 + j) * 0.3), k = rand(i * 13 + j * 5); g.fillStyle = rough ? `rgb(${95 + k * 60},${95 + k * 60},${95 + k * 60})` : `hsl(${tone[0] + k * 5} ${tone[1]}% ${tone[2] + (k - 0.5) * 9}%)`; g.fillRect(i * pw, y, pw, len);
+      g.save(); g.beginPath(); g.rect(i * pw, y, pw, len); g.clip(); for (let q = 0; q < 26; q++) { const x = i * pw + rand(q + i * 31 + j * 17) * pw; g.strokeStyle = rough ? `rgba(255,255,255,${0.03 + rand(q) * 0.07})` : `rgba(${rand(q + j) > 0.6 ? '255,200,150' : '10,4,2'},${0.03 + rand(q * 3 + i) * 0.1})`; g.lineWidth = 0.8 + rand(q * 9) * 2; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 9, y + len * 0.3, x - 9, y + len * 0.7, x + 3, y + len); g.stroke(); } g.restore();
+      g.fillStyle = rough ? '#fff' : 'rgba(6,3,4,.85)'; g.fillRect(i * pw, y, 2.4, len); g.fillRect(i * pw, y, pw, 2.4); y += len;
+    }
+  }).tex;
+  const map = paint(false), roughnessMap = paint(true); roughnessMap.colorSpace = THREE.NoColorSpace; return new THREE.MeshStandardMaterial({ map, roughnessMap, roughness: 0.86, metalness: 0.05 });
+}
+/** Parede: tinta com variação leve e ripado até a altura da mesa. */
+export function plaster() {
+  const tex = canvasTex(1024, 768, (g, w, h) => {
+    const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, '#2d3468'); v.addColorStop(0.7, '#262c5a'); v.addColorStop(1, '#1f244b'); g.fillStyle = v; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rand(i) > 0.5 ? '150,165,255' : '4,5,22'},${0.012 + rand(i * 3) * 0.022})`; g.beginPath(); g.ellipse(rand(i * 5) * w, rand(i * 7) * h, 8 + rand(i * 11) * 46, 6 + rand(i * 13) * 30, rand(i) * 3, 0, 7); g.fill(); }
+    const top = h * 0.715; g.fillStyle = '#1c2147'; g.fillRect(0, top, w, h - top); const nn = 26; for (let i = 0; i < nn; i++) { const x = i * w / nn; g.fillStyle = 'rgba(3,4,16,.62)'; g.fillRect(x, top, 5, h); g.fillStyle = 'rgba(130,145,230,.13)'; g.fillRect(x + 5, top, 3, h); }
+  }).tex; return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88 });
+}
+/** Mancha de contato: ancora o objeto no chão. */
+export function blob(w: number, d: number, x: number, z: number, a = 0.6) { const t = canvasTex(128, 128, (g, s) => { const r = g.createRadialGradient(s / 2, s / 2, 4, s / 2, s / 2, s / 2); r.addColorStop(0, `rgba(2,2,10,${a})`); r.addColorStop(0.55, `rgba(2,2,10,${a * 0.5})`); r.addColorStop(1, 'rgba(2,2,10,0)'); g.fillStyle = r; g.fillRect(0, 0, s, s); }).tex; const o = mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }), x, 0.006, z, false); o.rotation.x = -Math.PI / 2; o.userData.noAO = true; return o; }
+
 export const hsl = (h: number, s = 1, l = 0.55) => new THREE.Color().setHSL(((h % 1) + 1) % 1, s, l);
 
 export function disposeTree(o: THREE.Object3D) {

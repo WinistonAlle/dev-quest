@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { ACHIEVEMENTS, QUESTS, bossOf, itemOf } from '@/lib/core/catalog';
+import { CLASSES } from '@/lib/core/hero';
 import { getSave, onEvents, patch, undoTo, useSave } from '@/lib/core/store';
 import { equip } from '@/lib/core/game';
 import type { BossKind, GameEvent, Save } from '@/lib/core/types';
@@ -27,6 +28,7 @@ export function Toasts() {
         if (e.type === 'hit') play(e.crit ? 'crit' : 'hit', on, 0.75);
         if (e.type === 'quest') later(() => toast('Missão do dia cumprida', { body: `${QUESTS.find(q => q.key === e.key)?.name}: +${e.coins} moedas`, color: theme.cyan }), 900);
         if (e.type === 'level') later(() => { play('level', on); toast(`Nível ${e.level}!`, { body: `+${e.level * 10} moedas e itens novos na loja`, color: theme.gold, ms: 5500 }); }, 1300);
+        if (e.type === 'rank') later(() => { const s = getSave(); if (s) { play('level', on); toast(`Promoção: ${CLASSES[s.cls].ranks[e.rank]}`, { body: 'Sua arma e seu traje evoluíram', color: CLASSES[s.cls].color, ms: 8000 }); } }, 2100);
         if (e.type === 'achievement') later(() => toast(`Conquista: ${ACHIEVEMENTS.find(a => a.key === e.key)?.name}`, { body: ACHIEVEMENTS.find(a => a.key === e.key)?.how, color: theme.gold }), 1700);
         if (e.type === 'loot') later(() => { play('level', on); setLoot(e); }, 2600);
       } }); const t = timers.current; return () => { off(); t.forEach(clearTimeout); }; }, []);

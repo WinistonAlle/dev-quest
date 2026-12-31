@@ -11,6 +11,7 @@ const STEPS = [
   { id: 'tour-boss', title: 'Todo hábito é um golpe', body: 'Cada semana um chefe invade seu quarto. Seus hábitos tiram a vida dele. Se vencer até domingo, o item raro é seu.' },
   { id: 'tour-hud', title: 'Seu progresso', body: 'Nível, moedas e dias seguidos. Perder a sequência nunca tira o que você já ganhou.' },
   { id: 'tour-shop', title: 'Melhore o quarto', body: 'Na loja você vê cada item dentro do seu quarto antes de comprar. Arraste a cena para girar.' },
+  { id: 'tour-hero', title: 'O herói é você', body: 'No perfil você muda raça, corpo, rosto, cabelo e classe quando quiser. Nos níveis 5 e 12 sua classe evolui.' },
 ];
 export function Tour() {
   const [i, setI] = useState(0), [r, setR] = useState<{ x: number; y: number; w: number; h: number } | null>(null); const { width, height } = useLayout();

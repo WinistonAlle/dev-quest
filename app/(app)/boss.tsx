@@ -11,7 +11,7 @@ import { Page } from '@/components/game/Panel';
 import { Bar, Btn, H, Px, T } from '@/components/ui/kit';
 export default function Boss() {
   const save = useSave(), [peek, setPeek] = useState(false); const b = save?.boss, def = b ? bossOf(b.kind) : null, loot = def ? itemOf(def.loot) : undefined;
-  useStage(peek && loot ? ((loot.slot === 'accessory' ? 'avatar' : loot.slot) as ViewName) : 'boss', peek && loot ? { [loot.slot]: loot.key } : null); if (!save || !b || !def || !loot) return null;
+  useStage(peek && loot ? ((loot.slot === 'hat' ? 'face' : loot.slot) as ViewName) : 'boss', peek && loot ? { [loot.slot]: loot.key } : null); if (!save || !b || !def || !loot) return null;
   const today = dayKey(new Date()), left = daysLeft(today), open = save.habits.filter(h => !isDone(h, today));
   return <Page>
     <Px size={17} color={def.color} accessibilityRole="header">{def.name}</Px><T tone="muted" style={{ marginTop: 6 }}>{def.title}</T>

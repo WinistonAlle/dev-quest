@@ -1,25 +1,28 @@
 // Todos os móveis do quarto, modelados em código. Convenção: cada peça é
 // construída olhando para +z; a montagem (engine.ts) a encosta na parede certa.
 import * as THREE from 'three';
-import { C, Part, at, ball, box, canvasTex, codeScreen, cone, cyl, group, hsl, mat, mesh, screenMat, torus, tube } from './kit';
+import { C, Part, at, ball, box, canvasTex, codeScreen, crtScreen, cone, cyl, group, hsl, mat, mesh, screenMat, torus, tube } from './kit';
 
 export const DESK_H = 1.0;
 export const SEAT_H = 0.66;
 
 const part = (obj: THREE.Object3D, update?: Part['update']): Part => ({ obj, update });
+const grainTex = (base: string, dark: string) => { const t = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 150; i++) { const y = (i * 53.7) % h; g.strokeStyle = `rgba(${dark},${0.05 + (i % 6) * 0.035})`; g.lineWidth = 0.7 + (i % 4) * 0.6; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 9 * Math.sin(i), w * 0.6, y - 9 * Math.cos(i), w, y + 4); g.stroke(); } }).tex; return t; };
+const pine = () => new THREE.MeshStandardMaterial({ map: grainTex('#c08550', '70,32,10'), roughness: 0.5 });
+const walnut = () => new THREE.MeshStandardMaterial({ map: grainTex('#7d4a30', '25,8,2'), roughness: 0.42 });
 const metal = () => mat(0x30344d, { rough: 0.35, metal: 0.7 });
 
 // ---------- mesas (3.6 de largura, 1.15 de profundidade) ----------
 function deskBasic() {
-  const g = group(box(3.5, 0.08, 1.1, C.pine, 0, DESK_H - 0.04, 0));
+  const g = group(box(3.5, 0.08, 1.1, pine(), 0, DESK_H - 0.04, 0));
   for (const x of [-1.62, 1.62]) for (const z of [-0.45, 0.45]) g.add(box(0.09, DESK_H - 0.08, 0.09, 0xa26c3c, x, (DESK_H - 0.08) / 2, z));
   g.add(box(3.2, 0.12, 0.04, 0xa26c3c, 0, 0.82, -0.45));
   return part(g);
 }
 function deskNormal() {
-  const g = group(box(3.6, 0.1, 1.15, C.wood, 0, DESK_H - 0.05, 0));
+  const g = group(box(3.6, 0.1, 1.15, walnut(), 0, DESK_H - 0.05, 0));
   g.add(box(0.8, 0.84, 1.0, C.woodDark, -1.35, 0.45, 0));
-  for (let i = 0; i < 3; i++) { g.add(box(0.7, 0.23, 0.03, C.wood, -1.35, 0.2 + i * 0.26, 0.51)); g.add(box(0.2, 0.025, 0.03, C.gold, -1.35, 0.2 + i * 0.26, 0.54, 0.01)); }
+  for (let i = 0; i < 3; i++) { g.add(box(0.7, 0.23, 0.03, walnut(), -1.35, 0.2 + i * 0.26, 0.51)); g.add(box(0.2, 0.025, 0.03, C.gold, -1.35, 0.2 + i * 0.26, 0.54, 0.01)); }
   g.add(box(0.1, 0.9, 1.05, C.woodDark, 1.7, 0.45, 0));
   return part(g);
 }
@@ -52,7 +55,7 @@ function deskStanding() {
 // ---------- monitores ----------
 function stand(g: THREE.Group, h = 0.34, w = 0.5) { g.add(box(w, 0.03, 0.26, metal(), 0, 0.015, -0.05), box(0.07, h, 0.05, metal(), 0, h / 2, -0.1)); }
 function monCrt() {
-  const scr = codeScreen(256, 200, '#3dff9a'); const beige = mat(C.cream, { rough: 0.75 });
+  const scr = crtScreen(); const beige = mat(C.cream, { rough: 0.75 });
   const g = group(box(0.92, 0.74, 0.34, beige, 0, 0.5, 0.05, 0.07), box(0.7, 0.56, 0.4, beige, 0, 0.5, -0.24, 0.1), box(0.6, 0.1, 0.5, beige, 0, 0.06, 0), box(0.76, 0.58, 0.04, 0x2a2820, 0, 0.53, 0.21, 0.05));
   g.add(at(mesh(new THREE.PlaneGeometry(0.66, 0.48), screenMat(scr.tex, 1.25), 0, 0, 0, false), 0, 0.53, 0.236), box(0.05, 0.03, 0.02, mat(C.green, { glow: 3 }), 0.36, 0.18, 0.225, 0.008));
   return part(g, t => scr.tick(t));
@@ -253,6 +256,24 @@ function petBug(): Part {
   const s = mat(C.green, { rough: 0.25, metal: 0.4 }); const g = group(ball(0.2, s, 0, 0.17, -0.03, 1, 0.72, 1.2), ball(0.11, 0x15172a, 0, 0.17, 0.2), eye(-0.055, 0.21, 0.28, 0.03, 0xffffff), eye(0.055, 0.21, 0.28, 0.03, 0xffffff), box(0.012, 0.02, 0.42, 0x0b3d26, 0, 0.31, -0.03, 0.005)); const legs: THREE.Object3D[] = []; for (let i = 0; i < 6; i++) { const L = tube([[0, 0, 0], [0.12, 0.05, 0], [0.18, -0.12, 0]], 0.014, 0x15172a); const p = at(group(L), (i % 2 ? 1 : -1) * 0.13, 0.13, (Math.floor(i / 2) - 1) * 0.13, i % 2 ? 0 : Math.PI); g.add(p); legs.push(p); }
   return part(group(g), t => { const a = t * 0.45; g.position.set(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.38); g.rotation.y = -a; legs.forEach((l, i) => { l.rotation.z = Math.sin(t * 12 + i * 2.1) * 0.22; }); });
 }
+
+// ---------- coisas que sempre moram no quarto ----------
+export function deskLamp() {
+  const m = mat(0xd9304a, { rough: 0.32, metal: 0.2 }), k = mat(0x9aa0bd, { metal: 0.85, rough: 0.25 }); const shade = mesh(new THREE.CylinderGeometry(0.05, 0.15, 0.2, 28, 1, true), m); (shade.material as THREE.Material).side = THREE.DoubleSide;
+  const headG = group(shade, ball(0.052, mat(0xffd9a0, { glow: 4 }), 0, -0.05, 0)); headG.position.set(0.12, 0.56, 0.2); headG.rotation.set(-0.45, 0, 0.35);
+  return group(cyl(0.12, 0.135, 0.035, m, 0, 0.017, 0), tube([[0, 0.02, 0], [-0.1, 0.34, -0.02], [0.1, 0.64, 0.14]], 0.012, k, false, 0.1), ball(0.024, k, -0.1, 0.34, -0.02), headG);
+}
+/** Estante baixa sob a janela: livros, cacto, rádio, disquetes. */
+export function lowShelf() {
+  const w = walnut(), d = mat(0x3b2118); const g = group(box(2.3, 0.06, 0.38, w, 0, 0.62, 0), box(2.3, 0.05, 0.38, w, 0, 0.06, 0), box(0.05, 0.6, 0.38, w, -1.12, 0.32, 0), box(0.05, 0.6, 0.38, w, 1.12, 0.32, 0), box(0.04, 0.54, 0.34, w, -0.25, 0.33, 0), box(2.24, 0.56, 0.02, d, 0, 0.33, -0.17));
+  const cs = [0xe94560, 0x2f6fb0, 0xffc93c, 0x35a85a, 0x8b5cff, 0xe9e2cf, 0xd2693c, 0x24305f]; let x = -1.05; for (let i = 0; x < -0.33; i++) { const t = 0.045 + (i * 7 % 5) * 0.011, h = 0.3 + (i * 11 % 6) * 0.028; const b = box(t, h, 0.25, mat(cs[(i * 3) % 8], { rough: 0.75 }), x + t / 2, 0.09 + h / 2, 0.02, 0.006); if (i % 6 === 5) b.rotation.z = -0.12; g.add(b, box(t * 0.7, 0.014, 0.004, mat(0xf4e7c0), x + t / 2, 0.09 + h * 0.8, 0.147, 0.001)); x += t + 0.006; }
+  g.add(box(0.5, 0.34, 0.3, mat(0xb98555, { rough: 0.95 }), 0.1, 0.26, 0.01, 0.015), box(0.5, 0.045, 0.302, mat(0xd8b27e, { rough: 0.9 }), 0.1, 0.3, 0.011, 0.004)); [0, 1, 2, 3].forEach(i => g.add(at(box(0.34, 0.034, 0.27, cs[(i + 1) % 8], 0, 0, 0, 0.006), 0.72, 0.105 + i * 0.038, 0.01, i * 0.12)));
+  const cactus = group(cyl(0.075, 0.058, 0.1, 0xd2693c, 0, 0.05, 0), mesh(new THREE.CapsuleGeometry(0.05, 0.13, 6, 14), 0x4fa866, 0, 0.18, 0), at(mesh(new THREE.CapsuleGeometry(0.022, 0.05, 5, 10), 0x4fa866), 0.07, 0.21, 0), ball(0.022, mat(C.pink, { glow: 0.4 }), 0, 0.3, 0)); g.add(at(cactus, 0.92, 0.65, 0.03));
+  const radio = group(box(0.36, 0.2, 0.13, mat(0x2b6f77, { rough: 0.4 }), 0, 0.1, 0, 0.03), cyl(0.06, 0.06, 0.012, 0xe9e2cf, -0.09, 0.1, 0.068).rotateX(Math.PI / 2), box(0.11, 0.045, 0.01, mat(0xffb347, { glow: 1.6 }), 0.085, 0.13, 0.066, 0.004), box(0.008, 0.24, 0.008, metal(), 0.14, 0.31, -0.03, 0.003)); g.add(at(radio, -0.72, 0.65, 0.02, 0.18));
+  return g;
+}
+/** Varal de lâmpadas no alto da parede da janela. */
+export function fairyLights() { const pts: [number, number, number][] = Array.from({ length: 25 }, (_, i) => { const u = i / 24; return [-2.3 + u * 4.6, 3.5 - Math.abs(Math.sin(u * Math.PI * 3)) * 0.3, 0.05]; }); const bulbs = [0, 1, 2].map(() => mat(0xffb765, { glow: 2.6 })); const g = group(tube(pts, 0.007, 0x0d0f1c, false, 0.5)); pts.forEach((p, i) => { const b = ball(0.032, bulbs[i % 3], p[0], p[1] - 0.045, p[2]); b.castShadow = false; g.add(b); }); return { obj: g, update: (t: number) => bulbs.forEach((b, i) => { b.emissiveIntensity = 2.1 + Math.sin(t * 1.3 + i * 2.1) * 0.9; }) }; }
 
 export const ITEMS: Record<string, () => Part> = {
   desk_basic: deskBasic, desk_normal: deskNormal, desk_waterfall: deskWaterfall, desk_standing: deskStanding,
