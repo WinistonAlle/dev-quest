@@ -11,7 +11,7 @@ export function levelInfo(xp: number) { let level = 1, rest = Math.max(0, xp); w
 
 export function newSave(name: string, cls: DevClass, goals: string[], habits: { name: string; diff: Difficulty; freq: Frequency }[], now: Date, body: Body = BODY): Save {
   const s: Save = {
-    v: 1, createdAt: dayKey(now), updatedAt: now.getTime(), name: name.trim() || 'dev', cls, body, goals, xp: 0, coins: 60, streak: { n: 0, best: 0, last: null },
+    v: 1, createdAt: dayKey(now), updatedAt: now.getTime(), name: name.trim() || 'você', cls, body, goals, xp: 0, coins: 60, streak: { n: 0, best: 0, last: null },
     habits: habits.map(h => makeHabit(h.name, h.freq, h.diff, now)), todos: [], log: {}, owned: [...ITEMS.filter(i => i.price === 0 && !i.loot && !i.cls).map(i => i.key), outfitOf(cls), hatOf(cls)], equipped: { ...STARTER, outfit: outfitOf(cls), hat: hatOf(cls) },
     achievements: {}, boss: null, trophies: [], bossesSeen: 0, quests: { day: dayKey(now), claimed: [], hard: 0 }, stats: { habits: 0, todos: 0, damage: 0, crits: 0 }, tour: false, sound: true,
   };

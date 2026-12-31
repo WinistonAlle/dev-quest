@@ -15,7 +15,8 @@ import { BodyEditor, ClassPicker, heroView, type HeroTab } from '@/components/ga
 import { Bar, Btn, Field, Px, Rise, T } from '@/components/ui/kit';
 type S = { name: string; diff: Difficulty; freq: Frequency };
 const GOALS: Record<string, { label: string; habits: S[] }> = {
-  code: { label: 'evoluir como dev', habits: [{ name: 'Codar 30 minutos', diff: 'medium', freq: 'daily' }, { name: 'Ler documentação', diff: 'easy', freq: 'daily' }, { name: 'Publicar algo no GitHub', diff: 'hard', freq: 'weekly' }] },
+  code: { label: 'estudar e evoluir', habits: [{ name: 'Estudar 30 minutos', diff: 'medium', freq: 'daily' }, { name: 'Praticar inglês', diff: 'easy', freq: 'daily' }, { name: 'Terminar uma aula do curso', diff: 'hard', freq: 'weekly' }] },
+  bonds: { label: 'ficar perto de quem importa', habits: [{ name: 'Mandar mensagem para um amigo', diff: 'easy', freq: 'daily' }, { name: 'Jantar sem celular', diff: 'medium', freq: 'daily' }, { name: 'Visitar a família', diff: 'medium', freq: 'weekly' }] },
   body: { label: 'cuidar do corpo', habits: [{ name: 'Beber 2 litros de água', diff: 'easy', freq: 'daily' }, { name: 'Treinar', diff: 'hard', freq: 'daily' }, { name: 'Alongar as costas', diff: 'easy', freq: 'daily' }] },
   mind: { label: 'descansar a cabeça', habits: [{ name: 'Dormir antes da meia-noite', diff: 'hard', freq: 'daily' }, { name: 'Ficar 1 hora sem tela', diff: 'medium', freq: 'daily' }, { name: 'Ler 10 páginas', diff: 'medium', freq: 'daily' }] },
   order: { label: 'botar a vida em ordem', habits: [{ name: 'Planejar o dia', diff: 'easy', freq: 'daily' }, { name: 'Arrumar a mesa', diff: 'easy', freq: 'daily' }, { name: 'Organizar as contas', diff: 'medium', freq: 'weekly' }] },

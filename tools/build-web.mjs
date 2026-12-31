@@ -2,7 +2,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 const sh = c => execSync(c, { stdio: 'inherit' });
-sh('node tools/build-room.mjs');
+sh('node tools/build-landing.mjs');
 sh('npx expo export -p web');
 renameSync('dist/index.html', 'dist/app.html');
 // WhatsApp e afins só aceitam a imagem do card com endereço completo.
