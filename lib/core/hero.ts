@@ -8,10 +8,10 @@ export interface Body {
 type Opt = { key: string; name: string; color?: string };
 const o = (key: string, name: string, color?: string): Opt => ({ key, name, color });
 
-export const RACES = [o('human', 'Humano'), o('elf', 'Elfo'), o('orc', 'Orc'), o('infernal', 'Infernal'), o('feline', 'Felino'), o('robot', 'Androide')];
+export const RACES = [o('human', 'Humano'), o('elf', 'Elfo'), o('orc', 'Orc'), o('angel', 'Anjo'), o('feline', 'Felino'), o('robot', 'Androide')];
 export const SKINS = [
   o('s1', 'Porcelana', '#ffe0cf'), o('s2', 'Rosada', '#f7c9ad'), o('s3', 'Areia', '#eab58c'), o('s4', 'Mel', '#d99a66'), o('s5', 'Caramelo', '#c07f4d'), o('s6', 'Canela', '#a3663a'), o('s7', 'Castanha', '#83502f'), o('s8', 'Café', '#653a23'), o('s9', 'Cacau', '#4a2a1b'), o('s10', 'Ébano', '#331d15'),
-  o('f1', 'Musgo', '#7fa860'), o('f2', 'Oceano', '#5aa7d6'), o('f3', 'Lilás', '#a78be0'), o('f4', 'Brasa', '#d1503f'), o('f5', 'Menta', '#7fe0b8'), o('f6', 'Cromo', '#aab2cc'),
+  o('f1', 'Musgo', '#7fa860'), o('f2', 'Oceano', '#5aa7d6'), o('f3', 'Lilás', '#a78be0'), o('f4', 'Dourada', '#f3cf8a'), o('f5', 'Menta', '#7fe0b8'), o('f6', 'Cromo', '#aab2cc'),
 ];
 export const HEADS = [o('round', 'Redondo'), o('oval', 'Oval'), o('square', 'Quadrado'), o('heart', 'Coração')];
 export const HAIRS = [
@@ -23,7 +23,7 @@ export const EYES = [o('round', 'Atento'), o('soft', 'Sereno'), o('sharp', 'Afia
 export const EYE_COLORS = [o('e1', 'Castanho', '#7a4320'), o('e2', 'Mel', '#c98a2b'), o('e3', 'Verde', '#2f9e5b'), o('e4', 'Azul', '#2f86e0'), o('e5', 'Cinza', '#7d8aa8'), o('e6', 'Violeta', '#8d4be8'), o('e7', 'Vermelho', '#e0344a'), o('e8', 'Neon', '#00ff88')];
 export const BROWS = [o('soft', 'Leve'), o('thick', 'Grossa'), o('angry', 'Brava'), o('worried', 'Preocupada'), o('slit', 'Com risca')];
 export const MOUTHS = [o('smile', 'Sorriso'), o('grin', 'Sorrisão'), o('smirk', 'De lado'), o('flat', 'Séria'), o('cat', 'De gato')];
-export const BEARDS = [o('none', 'Sem barba'), o('stubble', 'Por fazer'), o('goatee', 'Cavanhaque'), o('mustache', 'Bigode'), o('full', 'Cheia'), o('long', 'De mago')];
+export const BEARDS = [o('none', 'Sem barba'), o('stubble', 'Por fazer'), o('goatee', 'Cavanhaque'), o('mustache', 'Bigode'), o('full', 'Cheia'), o('long', 'Comprida')];
 export const MARKS = [o('none', 'Nada'), o('freckles', 'Sardas'), o('scar', 'Cicatriz'), o('war', 'Pintura'), o('mole', 'Pinta'), o('circuit', 'Circuito'), o('bandaid', 'Curativo')];
 export const MOODS = [o('calm', 'Tranquilo'), o('proud', 'Confiante'), o('hyper', 'Elétrico'), o('tired', 'Com sono')];
 export const BODY_OPTIONS = { race: RACES, skin: SKINS, head: HEADS, hair: HAIRS, hairColor: HAIR_COLORS, eyes: EYES, eyeColor: EYE_COLORS, brows: BROWS, mouth: MOUTHS, beard: BEARDS, mark: MARKS, mood: MOODS } as const;
@@ -35,18 +35,18 @@ export const BODY: Body = { race: 'human', height: 0.5, weight: 0.4, muscle: 0.3
 export function reviveBody(x: unknown): Body {
   const b = (x && typeof x === 'object' ? x : {}) as Partial<Record<keyof Body, unknown>>; const n = { ...BODY }; const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : d);
   n.height = num(b.height, BODY.height); n.weight = num(b.weight, BODY.weight); n.muscle = num(b.muscle, BODY.muscle);
-  for (const k of Object.keys(BODY_OPTIONS) as (keyof typeof BODY_OPTIONS)[]) if (BODY_OPTIONS[k].some(q => q.key === b[k])) n[k] = b[k] as string; return n;
+  for (const k of Object.keys(BODY_OPTIONS) as (keyof typeof BODY_OPTIONS)[]) if (BODY_OPTIONS[k].some(q => q.key === b[k])) n[k] = b[k] as string; if (b.race === 'infernal') n.race = 'angel'; /* raça retirada em 31/12/2026 */ return n;
 }
 /** O dado: sorteia um herói coerente (raça puxa o tom de pele). */
 export function randomBody(r: () => number = Math.random): Body {
   const pick = (l: readonly Opt[]) => l[Math.floor(r() * l.length)].key; const race = r() < 0.45 ? 'human' : pick(RACES); const human = SKINS.slice(0, 10);
-  const skin = race === 'orc' ? (r() < 0.7 ? 'f1' : 'f5') : race === 'infernal' ? (r() < 0.5 ? 'f4' : 'f3') : race === 'robot' ? 'f6' : pick(human);
+  const skin = race === 'orc' ? (r() < 0.7 ? 'f1' : 'f5') : race === 'angel' ? (r() < 0.3 ? 'f4' : pick(human)) : race === 'robot' ? 'f6' : pick(human);
   return { race, height: r(), weight: r() * 0.9, muscle: r(), skin, head: pick(HEADS), hair: pick(HAIRS), hairColor: pick(HAIR_COLORS), eyes: pick(EYES), eyeColor: pick(EYE_COLORS), brows: pick(BROWS), mouth: pick(MOUTHS), beard: r() < 0.6 ? 'none' : pick(BEARDS), mark: r() < 0.5 ? 'none' : pick(MARKS), mood: pick(MOODS) };
 }
 
 export interface ClassDef { name: string; short: string; blurb: string; perk: string; color: string; ranks: [string, string, string]; weapon: string }
 export const CLASSES: Record<DevClass, ClassDef> = {
-  security: { name: 'Hacker', short: 'Hacker', color: '#00ff88', weapon: 'Terminal holográfico', blurb: 'Entra, resolve e some sem deixar rastro.', perk: 'O primeiro golpe do dia é crítico e vale o dobro', ranks: ['Curioso da Rede', 'Hacker', 'Fantasma da Rede'] },
+  security: { name: 'Hacker', short: 'Hacker', color: '#00ff88', weapon: 'Terminal holográfico', blurb: 'Entra, resolve e some sem deixar rastro.', perk: 'O primeiro golpe do dia é crítico e vale o dobro', ranks: ['Curioso da Rede', 'Hacker', 'Mestre da Rede'] },
   frontend: { name: 'Gamer', short: 'Gamer', color: '#b06bff', weapon: 'Espada de pixel', blurb: 'Só mais uma fase. Só mais uma.', perk: 'Todo 4º golpe fecha o combo: crítico, vale o dobro', ranks: ['Jogador 1', 'Gamer', 'Chefão Final'] },
   backend: { name: 'Ronin Neon', short: 'Ronin', color: '#ff5a4d', weapon: 'Katana de luz', blurb: 'Um corte só. O mais difícil primeiro.', perk: 'Hábitos difíceis dão 30% mais dano', ranks: ['Lâmina Nova', 'Ronin Neon', 'Lenda da Lâmina'] },
   devops: { name: 'Astronauta', short: 'Astronauta', color: '#ff9f43', weapon: 'Martelo-foguete', blurb: 'Longe se chega um dia de cada vez.', perk: 'Cada dia seguido dá 2% de dano, até 30%', ranks: ['Cadete', 'Astronauta', 'Comandante Estelar'] },

@@ -8,7 +8,7 @@ import { Hud } from '@/components/game/Hud';
 import { PanelFrame } from '@/components/game/Panel';
 import { Tour } from '@/components/game/Tour';
 import { T } from '@/components/ui/kit';
-const TABS = [['/home', 'hoje', 'checkbox-outline'], ['/boss', 'chefe', 'skull-outline'], ['/shop', 'loja', 'storefront-outline'], ['/profile', 'perfil', 'person-outline']] as const;
+const TABS = [['/home', 'hoje', 'checkbox-outline'], ['/boss', 'chefe', 'flash-outline'], ['/shop', 'loja', 'storefront-outline'], ['/profile', 'perfil', 'person-outline']] as const;
 export default function App() {
   const save = useSave(), path = usePathname(), { wide, tabs } = useLayout(); if (!save) return <Redirect href="/start" />;
   const nav = <View accessibilityRole="tablist" style={[{ flexDirection: 'row' }, wide ? { borderBottomWidth: 1.5, borderBottomColor: theme.line } : { position: 'absolute', left: 0, right: 0, bottom: 0, height: tabs, backgroundColor: theme.bg, borderTopWidth: 1.5, borderTopColor: theme.line }]}>

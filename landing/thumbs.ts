@@ -28,7 +28,7 @@ function shot(o: THREE.Object3D, yaw: number, rim: number, frame?: [number, numb
   for (const b of BOSSES) { const g = buildBoss(b.kind as BossKind); g.update(0.9); out['boss_' + b.kind] = shot(g.obj, 0.3, g.color); }
   for (const c of CLASS_KEYS) out['class_' + c] = shot(hero(c, 'set_' + c, 'hat_' + c, { hair: c === 'data' ? 'long' : 'messy' }, 1, true), 0.4, 0x7f7dff, [-0.04, 1.08, 2.36]);
   const head = (b: Partial<Body>) => group(buildHead({ ...BODY, ...b }).obj); const put = (kind: string, list: readonly { key: string }[], b: (k: string) => Partial<Body>, yaw: number, f: [number, number, number]) => { for (const x of list) out[`${kind}_${x.key}`] = shot(head(b(x.key)), yaw, 0x7f7dff, f); };
-  put('hair', HAIRS, k => ({ hair: k }), 0.55, [0, 0.02, 0.98]); put('race', RACES, k => ({ race: k, hair: k === 'robot' || k === 'orc' ? 'bald' : 'messy', skin: k === 'orc' ? 'f1' : k === 'infernal' ? 'f4' : k === 'robot' ? 'f6' : 's3' }), 0.4, [0, 0.07, 0.95]); put('head', HEADS, k => ({ head: k, hair: 'buzz' }), 0, [0, 0, 0.72]);
+  put('hair', HAIRS, k => ({ hair: k }), 0.55, [0, 0.02, 0.98]); put('race', RACES, k => ({ race: k, hair: k === 'robot' || k === 'orc' ? 'bald' : 'messy', skin: k === 'orc' ? 'f1' : k === 'robot' ? 'f6' : 's3' }), 0.4, [0, 0.07, 0.95]); put('head', HEADS, k => ({ head: k, hair: 'buzz' }), 0, [0, 0, 0.72]);
   put('eyes', EYES, k => ({ eyes: k, hair: 'bald' }), 0, [0, 0.02, 0.36]); put('brows', BROWS, k => ({ brows: k, hair: 'buzz' }), 0, [0, 0.06, 0.36]); put('mouth', MOUTHS, k => ({ mouth: k, hair: 'bald' }), 0, [0, -0.08, 0.3]); put('beard', BEARDS, k => ({ beard: k, hair: 'buzz' }), 0.4, [0, -0.09, 0.86]); put('mark', MARKS, k => ({ mark: k, hair: 'buzz' }), k0, [0, 0, 0.62]); return out;
 };
 const k0 = 0.15;

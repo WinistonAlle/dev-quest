@@ -34,6 +34,7 @@ PW=<playwright> node tools/build-telas.mjs   # refaz public/telas (fotos do app 
 | `docs/IDEIAS-RPG.md` | Pesquisa de RPGs: o que entrou e o que vem depois |
 
 ## Regras que não podem quebrar
+- **Nada demoníaco nem do oculto:** o dono é cristão e pediu para tirar (31/12/2026). Sem inferno, demônio, chifre, caveira, fantasma, bruxaria ou ritual, em raça, item, chefe, ícone ou texto. A raça Infernal virou Anjo (`reviveBody` converte saves antigos).
 - **Classes:** mundo neon/geek, nada medieval (o dono não gostou de mago, paladino etc.): Hacker, Gamer, Ronin Neon, Astronauta, Cientista Maluco, Skatista, Caçador de Recompensas, DJ. As **chaves internas são antigas** (`security`, `frontend`, `backend`, `devops`, `data`, `mobile`, `qa`, `indie`) e não mudam, porque estão nos saves.
 - **Item novo:** entra em `catalog.ts` e em `lib/room/items.ts` (quarto) ou `lib/room/look.ts` (roupa) com a mesma chave, e ganha miniatura.
 - **Desfazer** só vale para a última jogada (`undoTo`); voltar um save antigo apagaria as seguintes.
