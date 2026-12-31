@@ -8,5 +8,5 @@ renameSync('dist/index.html', 'dist/app.html');
 // WhatsApp e afins só aceitam a imagem do card com endereço completo.
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const page = readFileSync('dist/landing.html', 'utf8');
-writeFileSync('dist/index.html', host ? page.replace('content="/og-2.jpg"', `content="https://${host}/og-2.jpg"`) : page);
+writeFileSync('dist/index.html', host ? page.replace('content="/og-3.jpg"', `content="https://${host}/og-3.jpg"`) : page);
 rmSync('dist/landing.html');

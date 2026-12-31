@@ -2,36 +2,34 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>habit.exe: hábitos viram XP, progresso vira pixels</title>
-<meta name="description" content="O RPG de hábitos para quem programa. Crie seu herói, cumpra o que prometeu, derrote um chefe por semana e evolua seu quarto em 3D. Grátis, sem criar conta.">
-<meta name="theme-color" content="#07080d"><meta property="og:type" content="website"><meta property="og:title" content="habit.exe"><meta property="og:description" content="Hábitos viram XP. Progresso vira pixels. Um herói, um chefe por semana e um quarto em 3D só seu."><meta property="og:image" content="/og-2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="/room.js"><link rel="stylesheet" href="/landing.css">
+<title>habit.exe: seus hábitos e tarefas numa lista que dá vontade de abrir</title>
+<meta name="description" content="Rastreador de hábitos e lista de tarefas para o dia a dia. Anote, marque o que fez e acompanhe sua constância. Cada item feito rende moedas. Grátis e sem criar conta.">
+<meta name="theme-color" content="#08090d"><meta property="og:type" content="website"><meta property="og:title" content="habit.exe, hábitos e tarefas"><meta property="og:description" content="Anote, marque o que fez e acompanhe sua constância. Cada item feito rende moedas."><meta property="og:image" content="/og-3.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/Bricolage.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/landing.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div id="stage" aria-hidden="true"><canvas id="room"></canvas><i id="scrim"></i></div>
-<div id="boot" aria-hidden="true"><b>habit<em>.exe</em></b><span id="bar"></span></div>
-<a class="skip" href="#classes">Pular para o conteúdo</a>
-<header id="top"><a class="logo" href="#hero" aria-label="habit.exe, início">habit<em>.exe</em></a><nav aria-label="Seções"><a href="#classes">classes</a><a href="#golpe">combate</a><a href="#chefes">chefes</a><a href="#itens">itens</a></nav><a class="btn s" data-play href="/start">jogar</a></header>
+<div id="boot" aria-hidden="true"><i></i><b>habit<em>.exe</em></b></div>
+<a class="skip" href="#semana">Pular para o conteúdo</a>
+<header id="top"><a class="logo" href="#hero" aria-label="habit.exe, início">habit<em>.exe</em></a><div id="prog" role="img" aria-label="Seções lidas"><span id="pt">0 de 5 lidas</span><div id="pb"><i></i><i></i><i></i><i></i><i></i></div></div><a class="btn s" data-play href="/start">começar</a></header>
 <main>
-<section id="hero" data-scene="hero"><div class="copy">
-  <h1><span class="ln"><i>Hábitos</i></span><span class="ln"><i>viram <b>XP.</b></i></span><span class="ln"><i>Progresso</i></span><span class="ln"><i>vira pixels.</i></span></h1>
-  <p>Um RPG que roda em cima da sua rotina. Cumpriu o hábito, seu herói ataca. Falhou, o chefe continua de pé.</p>
-  <div class="cta"><a class="btn" data-play data-magnet href="/start">criar meu herói</a><small>grátis, no navegador, sem conta</small></div></div>
-  <div id="term" aria-hidden="true"><div class="tb"><i></i><i></i><i></i><span>~/quarto</span></div><pre id="log"></pre></div>
+<section id="hero"><canvas id="cells" aria-hidden="true"></canvas>
+  <div class="copy"><h1>Seus hábitos e tarefas numa lista que dá vontade de abrir.</h1><p>Anote o que quer manter e o que precisa resolver. Marque o que fez. O habit.exe guarda sua constância e transforma cada item feito em moedas.</p><div class="cta"><a class="btn" data-play href="/start">montar minha lista</a><small>Grátis, no navegador, sem conta.</small></div></div>
+  <div id="app" class="win"><div class="hd"><div><strong>Hoje</strong><span id="date"></span></div><div id="coins"><b>0</b> moedas</div></div><div id="bar"><i></i></div>
+    <ul id="list"></ul>
+    <form id="add"><input id="nome" aria-label="Escreva um hábito ou tarefa" placeholder="Escreva algo seu" maxlength="60" autocomplete="off"><button class="btn s">anotar</button><div id="freq" role="radiogroup" aria-label="Frequência"><button type="button" role="radio" aria-checked="true" data-f="daily">todo dia</button><button type="button" role="radio" aria-checked="false" data-f="weekly">1x por semana</button><button type="button" role="radio" aria-checked="false" data-f="once">uma vez só</button></div></form><p id="kept" role="status"></p></div>
 </section>
-<section id="classes" data-scene="classes"><div class="cname"><h2><span class="sr">Escolha sua classe: </span><span id="cn">Mago</span></h2><p id="cb"></p><dl><dt>poder</dt><dd id="cp"></dd><dt>arma</dt><dd id="cw"></dd></dl><div class="cta"><button class="btn gold" id="dice" type="button">sortear um herói</button><small id="combo"></small></div></div>
-  <div id="cls" role="group" aria-label="Classes"></div></section>
-<section id="golpe" data-scene="golpe"><div class="hud" aria-live="polite"><div class="hp-n"><strong id="bn">Null, o Bug</strong><span id="hpn"></span></div><div class="hp"><i id="hpg"></i><i id="hpv"></i></div></div><div id="ko" aria-hidden="true">K.O.</div>
-  <div class="copy"><h2>Todo hábito<br>é um golpe</h2><p>Marque um aí. Quanto mais difícil, mais dói.</p><div id="moves"></div></div></section>
-<section id="chefes" data-scene="chefes"><div class="copy"><h2>Toda segunda,<br>um problema novo</h2><p id="bq"></p><p class="drop"><img id="bl" alt="" width="72" height="72"><span id="bd"></span></p></div><div id="bosses" role="group" aria-label="Chefes"></div></section>
-<section id="setup" data-scene="setup"><div class="pin"><div class="copy"><h2>Do pinus<br>ao portal</h2><p>Moeda de hábito compra mesa, monitor, cadeira e bicho. Role e veja o quarto subir de nível.</p></div><div id="lv" aria-live="polite"><span>nível</span><b id="lvn">1</b><p id="lvt"></p></div></div></section>
-<section id="ceu" data-scene="ceu"><div class="copy"><h2>Chove aí?<br>Chove aqui.</h2><p>A janela acompanha a hora do seu dia. Se você deixar, acompanha também o clima da sua cidade.</p><div id="sky" role="group" aria-label="Hora e clima"></div></div></section>
-<section id="itens" data-scene="off"><div class="inv"><div class="copy"><h2>Tudo isso cabe na mochila</h2></div><div class="wrap"><div id="grid" role="group" aria-label="Itens da loja"></div><aside id="det" aria-live="polite"><img id="di" alt="" width="260" height="260"><h3 id="dn"></h3><p id="dt"></p><p id="dp"></p></aside></div></div></section>
-<section id="fim" data-scene="fim"><form id="init" action="/start"><h2>Qual é o nome<br>do seu herói?</h2><label for="nome"><span class="sr">Nome do herói</span><span aria-hidden="true">$ habit init</span><input id="nome" name="nome" maxlength="20" autocomplete="off" spellcheck="false" placeholder="digite aqui"></label><button class="btn" data-play data-magnet>entrar no quarto</button><small>Seu progresso fica gravado neste navegador. Dá para baixar um backup quando quiser.</small></form></section>
+<section id="semana" class="todo"><h2><i class="ck"></i><span>Separar hábito de tarefa</span></h2><p class="lead">Hábito volta amanhã. Tarefa, você resolve e ela sai da lista. Os dois moram na mesma tela.</p>
+  <div id="week" role="img" aria-label="Exemplo de uma semana: beber água em seis dos sete dias, organizar as contas uma vez no sábado e renovar a CNH uma única vez na terça."></div></section>
+<section id="constancia" class="todo"><div class="side"><h2><i class="ck"></i><span>Enxergar a constância</span></h2><p class="lead">Cada dia vira um quadradinho. Quanto mais você fez, mais forte ele acende.</p><p>Faltou ontem? O quadradinho fica apagado e a lista continua lá. A sequência recomeça, mas você não perde nenhuma moeda nem nada do que já comprou.</p></div><div class="hw"><div id="heat" role="img" aria-label="Exemplo de histórico de 17 semanas, com dias apagados no meio e mais conclusões no fim"></div><small>Exemplo de 17 semanas de histórico</small></div></section>
+<section id="recompensa" class="todo"><h2><i class="ck"></i><span>Ganhar algo com isso</span></h2><p class="lead">É aqui que entra o jogo. As moedas dos seus hábitos compram móveis para um quarto só seu. Quem cuida da rotina vê o quarto melhorar.</p>
+  <div class="duo"><div id="earn"><p>Marque os quatro e veja o que semanas de constância fazem.</p><div id="steps"></div></div><div class="win scr"><div class="tb"><span>seu quarto</span><span id="rl">primeiro dia</span></div><div class="rv"><img id="rp" src="/telas/quarto.webp" alt="Quarto em 3D com mesa, computador e um personagem trabalhando" width="1200" height="800" loading="lazy"><canvas id="room" aria-hidden="true"></canvas></div></div></div></section>
+<section id="dentro" class="todo"><h2><i class="ck"></i><span>Conhecer por dentro</span></h2><p class="lead">A lista do dia fica sempre à mão. O resto da tela mostra o que ela já rendeu.</p>
+  <div class="shots"><div class="win big1"><img src="/telas/hoje.webp" alt="Tela do habit.exe no computador, com os hábitos do dia à direita e o quarto à esquerda" width="1440" height="900" loading="lazy"></div><div class="win ph"><img src="/telas/celular.webp" alt="Tela do habit.exe no celular, com a lista do dia embaixo do quarto" width="780" height="1688" loading="lazy"></div></div>
+  <dl><div><dt>Fácil, médio ou difícil</dt><dd>Você diz quanto cada item custa. O difícil rende mais.</dd></div><div><dt>Dias seguidos</dt><dd>Cada hábito conta a própria sequência.</dd></div><div><dt>Marcou sem querer?</dt><dd>Dá para desfazer na hora.</dd></div><div><dt>Seus dados</dt><dd>Ficam neste navegador, e você baixa um backup quando quiser.</dd></div></dl></section>
+<section id="fim" class="todo"><h2><i class="ck"></i><span>Escrever o primeiro hábito</span></h2><form id="last"><label class="sr" for="um">Seu primeiro hábito</label><input id="um" maxlength="60" autocomplete="off" placeholder="Ex.: caminhar 20 minutos"><button class="btn" id="go">começar com este</button></form><p id="hint">Um só já basta para hoje.</p></section>
 </main>
-<footer data-scene="off"><div class="fin"><nav aria-label="Rodapé"><a href="#classes">classes</a><a href="#golpe">combate</a><a href="#chefes">chefes</a><a href="#setup">quarto</a><a href="#itens">itens</a></nav><p>Perder a sequência não tira moeda, XP nem item. A vida já faz isso de graça.</p><p><a href="https://github.com/WinistonAlle/dev-quest">código no GitHub</a><br><a href="https://winiston.com.br">feito por Winiston Alle</a></p></div><div class="big" aria-hidden="true">habit<em>.exe</em></div><p class="egg"><span>© 2026 habit.exe</span><span>↑ ↑ ↓ ↓ ← → ← → B A</span></p></footer>
-<div id="cur" aria-hidden="true"></div><div id="toast" role="status"></div>
-<noscript><style>#boot{display:none}</style></noscript>
+<footer><div class="fin"><nav aria-label="Rodapé"><a href="#semana">hábitos e tarefas</a><a href="#constancia">constância</a><a href="#recompensa">recompensa</a><a href="#dentro">por dentro</a></nav><p>Feito para quem já largou três aplicativos de hábito na segunda semana.</p><p><a href="https://github.com/WinistonAlle/dev-quest">código no GitHub</a><br><a href="https://winiston.com.br">feito por Winiston Alle</a></p></div><div class="huge" aria-hidden="true">habit<em>.exe</em></div><p class="egg"><span>© 2026 habit.exe</span></p></footer>
+<noscript><style>#boot{display:none!important}</style></noscript>
 <script type="module" src="/landing.js"></script>
 </body></html>

@@ -5,7 +5,7 @@
 > "Dev Quest" é o nome antigo e só sobrevive no caminho da pasta (`dev-quest`) e nos docs de `docs/superpowers` (histórico da versão em sprites 2D, não descreve o código atual).
 
 ## O que é
-Jogo de hábitos para devs. Cumprir um hábito dá moedas e XP e acerta um golpe no chefe da semana. Moedas viram móveis e roupas num quarto **3D de verdade**. Web primeiro; o pacote iOS é gerado, mas nunca foi aberto num aparelho e ainda não tem o 3D (`components/game/Stage.tsx` é só um fundo).
+Rastreador de hábitos e lista de tarefas com recompensa de jogo. Por dentro parece um jogo; **na landing e em qualquer divulgação, é hábito e tarefa primeiro** (correção do dono, 31/12/2026). Cumprir um hábito dá moedas e XP e acerta um golpe no chefe da semana. Moedas viram móveis e roupas num quarto **3D de verdade**. Web primeiro; o pacote iOS é gerado, mas nunca foi aberto num aparelho e ainda não tem o 3D (`components/game/Stage.tsx` é só um fundo).
 
 ## Comandos
 ```bash
@@ -14,6 +14,7 @@ npm run check        # tipos + testes
 npm run build        # gera dist/: landing em /, app em /app.html (vercel.json faz o rewrite)
 node tools/build-room.mjs   # refaz public/room.js e public/landing.js. Rodar ao mexer em lib/room ou landing/
 PW=<playwright> node tools/build-thumbs.mjs   # refaz public/itens/*.webp. Rodar ao criar ou mudar item, classe, cabelo ou chefe
+PW=<playwright> node tools/build-telas.mjs   # refaz public/telas (fotos do app na landing), com dist/ servido em BASE
 ```
 
 ## Como está montado
@@ -28,7 +29,8 @@ PW=<playwright> node tools/build-thumbs.mjs   # refaz public/itens/*.webp. Rodar
 | `components/game/Stage.web.tsx` | Um único canvas que nunca desmonta. As telas só pedem câmera e prévia com `useStage()` |
 | `components/game/` | HUD, painel, avisos, tour com máscara |
 | `lib/cloud.ts` + `lib/supabase.ts` | Conta opcional. Sem Supabase configurado, tudo de conta some da interface |
-| `landing/main.ts` + `public/landing.html` + `landing.css` | Landing com o mesmo motor 3D: cada seção pede uma cena |
+| `landing/main.ts` + `public/landing.html` + `landing.css` | Landing: vende um **rastreador de hábitos e lista de tarefas**. A página é uma lista que se risca; o 3D só aparece na seção de recompensa, dentro de uma janela |
+| `lib/core/draft.ts` | O que a pessoa escreve na lista da landing vai para o cadastro (`habitexe.rascunho`) |
 | `docs/IDEIAS-RPG.md` | Pesquisa de RPGs: o que entrou e o que vem depois |
 
 ## Regras que não podem quebrar
