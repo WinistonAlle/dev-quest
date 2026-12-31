@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
@@ -19,6 +19,14 @@ import { buildBoss, type BossKind, type BossRig } from './bosses';
 export type Loadout = Partial<Record<string, string>>;
 export type ViewName = 'room' | 'boss' | 'avatar' | 'face' | 'back' | 'start' | 'crt' | 'desk' | 'chair' | 'monitor' | 'keyboard' | 'peripherals' | 'pc' | 'window' | 'wall' | 'environment' | 'pet';
 export interface Insets { left: number; right: number; top: number; bottom: number }
+/** Só a cena é desenhada com antisserrilhado. Se o composer inteiro tiver amostras, cada efeito de tela cheia paga por elas. */
+class ScenePass extends Pass {
+  private rt: THREE.WebGLRenderTarget; private copy = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D t;varying vec2 v;void main(){gl_FragColor=texture2D(t,v);}', depthTest: false, depthWrite: false, blending: THREE.NoBlending }));
+  constructor(public scene: THREE.Scene, public camera: THREE.Camera, samples: number) { super(); this.needsSwap = false; this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples }); }
+  setSize(w: number, h: number) { this.rt.setSize(w, h); }
+  render(r: THREE.WebGLRenderer, _write: THREE.WebGLRenderTarget, read: THREE.WebGLRenderTarget) { r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, this.camera); (this.copy.material as THREE.ShaderMaterial).uniforms.t.value = this.rt.texture; r.setRenderTarget(this.renderToScreen ? null : read); this.copy.render(r); }
+  dispose() { this.rt.dispose(); this.copy.material.dispose(); this.copy.dispose(); }
+}
 export interface RoomOptions { loadout: Loadout; phase?: DayPhase; weather?: WeatherKind; reducedMotion?: boolean; onReady?: () => void; onPick?: (slot: string) => void; interactive?: boolean; maxPixelRatio?: number; view?: ViewName; quality?: 'high' | 'normal' }
 
 interface View { to: [number, number, number]; dir: [number, number, number]; w: number; h: number; spot: Spot }
@@ -66,10 +74,10 @@ export function createRoom(canvas: HTMLCanvasElement, opt: RoomOptions) {
   const scene = new THREE.Scene(); const bg = new THREE.Color(C.bg); scene.background = bg;
   const pm = new THREE.PMREMGenerator(renderer); const envScene = new RoomEnvironment(); scene.environment = pm.fromScene(envScene, 0.03).texture; scene.environmentIntensity = 0.2; pm.dispose();
   const cam = new THREE.PerspectiveCamera(22, 1, 1, 90);
-  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-  const composer = new EffectComposer(renderer, target); const base = new RenderPass(scene, cam); composer.addPass(base);
+  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+  const composer = new EffectComposer(renderer, target); const base = new ScenePass(scene, cam, (window.devicePixelRatio || 1) > 1.4 ? 2 : 4); composer.addPass(base);
   // oclusão nos cantos: só onde sobra placa de vídeo
-  let ao: GTAOPass | null = null; if (opt.quality === 'high') { ao = new GTAOPass(scene, cam, 4, 4); ao.output = GTAOPass.OUTPUT.Default; ao.blendIntensity = 0.95; ao.updateGtaoMaterial({ radius: 0.34, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 }); const px = ao as unknown as { _overrideVisibility: () => void; _restoreVisibility: () => void; }; const hid: THREE.Object3D[] = []; const h0 = px._overrideVisibility.bind(ao), h1 = px._restoreVisibility.bind(ao); px._overrideVisibility = () => { h0(); base.scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (o.visible && (o.userData.noAO || (m && !Array.isArray(m) && m.transparent))) { o.visible = false; hid.push(o); } }); }; px._restoreVisibility = () => { hid.splice(0).forEach(o => { o.visible = true; }); h1(); }; composer.addPass(ao); }
+  let ao: GTAOPass | null = null; if (opt.quality === 'high') { ao = new GTAOPass(scene, cam, 4, 4); const full = ao.setSize.bind(ao); ao.setSize = (w: number, h: number) => full(Math.ceil(w / 2), Math.ceil(h / 2)); ao.output = GTAOPass.OUTPUT.Default; ao.blendIntensity = 0.95; ao.updateGtaoMaterial({ radius: 0.34, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 }); const px = ao as unknown as { _overrideVisibility: () => void; _restoreVisibility: () => void; }; const hid: THREE.Object3D[] = []; const h0 = px._overrideVisibility.bind(ao), h1 = px._restoreVisibility.bind(ao); px._overrideVisibility = () => { h0(); base.scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (o.visible && (o.userData.noAO || (m && !Array.isArray(m) && m.transparent))) { o.visible = false; hid.push(o); } }); }; px._restoreVisibility = () => { hid.splice(0).forEach(o => { o.visible = true; }); h1(); }; composer.addPass(ao); }
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.62, 0.98); composer.addPass(bloom); composer.addPass(new OutputPass()); const grade = new ShaderPass(GRADE); composer.addPass(grade);
 
   // ---------- casca ----------
@@ -183,7 +191,8 @@ export function createRoom(canvas: HTMLCanvasElement, opt: RoomOptions) {
   if (opt.interactive !== false) { canvas.style.touchAction = 'pan-y'; canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerup', onUp); canvas.addEventListener('pointercancel', onCancel); }
 
   // ---------- laço ----------
-  let raf = 0, last = 0, alive = true, ready = false, dpr = Math.min(window.devicePixelRatio || 1, opt.maxPixelRatio ?? 1.75), slow = 0, visible = true, skyNext = 0;
+  let raf = 0, last = 0, alive = true, ready = false, dpr = Math.min(window.devicePixelRatio || 1, opt.maxPixelRatio ?? 1.75), visible = true, frames = 0, spent = 0, level = 0, first = 0, locked = false, skyNext = 0;
+  const top = dpr; const tune = (n: number) => { level = n; if (ao) ao.enabled = !n; dpr = n < 2 ? top : Math.min(top, n === 2 ? 1.25 : 1); resize(W, H); };
   function resize(w: number, h: number) { if (!w || !h) return; W = w; H = h; cam.aspect = w / h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); composer.setPixelRatio(dpr); composer.setSize(w, h); grade.uniforms.res.value.set(w * dpr, h * dpr); if (!ready) snap = true; }
   function step(dt: number) {
     now += dt; const t = now;
@@ -209,8 +218,8 @@ export function createRoom(canvas: HTMLCanvasElement, opt: RoomOptions) {
   }
   function loop(ms: number) {
     if (!alive) return; raf = requestAnimationFrame(loop); if (document.hidden || !visible) { last = ms; return; } const raw = (ms - last) / 1000; last = ms; const dt = Math.min(0.05, Math.max(0.001, raw)); step(dt); composer.render(dt);
-    // máquina apertada: baixa a resolução em vez de engasgar
-    slow = raw > 0.024 && raw < 0.2 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 50 && ao?.enabled) { ao.enabled = false; slow = 0; } else if (slow > 50 && dpr > 0.8) { dpr = Math.max(0.8, dpr - 0.3); slow = 0; resize(W, H); }
+    // Máquina apertada: tira a oclusão, depois resolução. Se nada disso ajudar, o teto é do navegador (economia de bateria trava em 30) e a qualidade volta.
+    if (raw < 0.2 && !locked) { frames++; spent += raw; if (frames >= 50) { const avg = spent / frames; frames = spent = 0; if (avg > 0.024) { if (!level) first = avg; if (level < 3) tune(level + 1); else { locked = true; if (avg > first * 0.85) tune(0); } } } }
     if (!ready) { ready = true; opt.onReady?.(); }
   }
   setSky(phase, weather); setLoadout(opt.loadout, false); resize(canvas.clientWidth, canvas.clientHeight); hero.go(VIEWS[view].spot, true);
@@ -237,7 +246,7 @@ export function createRoom(canvas: HTMLCanvasElement, opt: RoomOptions) {
     setCamera: (v: Partial<View> | null, z = 1) => { custom = v; zoom = z; },
     setInsets: (i: Insets) => { ins = i; if (!ready) snap = true; },
     setVisible: (v: boolean) => { visible = v; },
-    dispose: () => { alive = false; cancelAnimationFrame(raf); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointercancel', onCancel); disposeTree(scene); scene.environment?.dispose(); sky.tex.dispose(); arena.dispose(); composer.dispose(); target.dispose(); renderer.dispose(); },
+    dispose: () => { alive = false; cancelAnimationFrame(raf); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointercancel', onCancel); disposeTree(scene); scene.environment?.dispose(); sky.tex.dispose(); arena.dispose(); base.dispose(); composer.dispose(); target.dispose(); renderer.dispose(); },
   };
 }
 export type Room = ReturnType<typeof createRoom>;

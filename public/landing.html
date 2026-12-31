@@ -1,88 +1,37 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>habit.exe: hábitos viram XP, progresso vira pixels</title>
-<meta name="description" content="O jogo de hábitos para quem programa. Cumpra o que prometeu, derrote um chefe por semana e evolua seu quarto em 3D. Grátis, sem criar conta.">
-<meta name="theme-color" content="#0d0f1c"><meta property="og:type" content="website"><meta property="og:title" content="habit.exe"><meta property="og:description" content="Hábitos viram XP. Progresso vira pixels. Um chefe por semana, um quarto em 3D só seu."><meta property="og:image" content="/og.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="modulepreload" href="/room.js">
-<style>
-@font-face{font-family:"Press Start 2P";src:url(/fonts/PressStart2P.woff2) format("woff2"),url(/fonts/PressStart2P.ttf);font-display:swap}
-@font-face{font-family:"JetBrains Mono";src:url(/fonts/JetBrainsMono.woff2) format("woff2"),url(/fonts/JetBrainsMono.ttf);font-display:swap}
-@font-face{font-family:"JetBrains Mono";font-weight:700;src:url(/fonts/JetBrainsMono-Bold.woff2) format("woff2"),url(/fonts/JetBrainsMono-Bold.ttf);font-display:swap}
-:root{--bg:#0d0f1c;--panel:#12152a;--raise:#1a1e39;--line:#2c3259;--soft:#20254a;--ink:#f3f1e7;--text:#d5d8ea;--muted:#9aa2c4;--green:#00ff88;--gold:#ffc93c;--red:#ff5470;--boss:#ff4fd8;--ease:cubic-bezier(.05,.7,.1,1);
---notch:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px),0 8px,4px 8px,4px 4px,8px 4px)}
-*{box-sizing:border-box;margin:0}html{background:var(--bg);scrollbar-color:var(--line) transparent}body{font:16px/1.65 "JetBrains Mono",monospace;color:var(--text);overflow-x:clip}
-a{color:inherit}button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid #4fdcff;outline-offset:3px}
-#stage{position:fixed;inset:0;height:100vh;height:100lvh;background:radial-gradient(circle at 66% 48%,#242a50,var(--bg) 62%)}
-#room{width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease-out}#room.on{opacity:1}
-#stage::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(90deg,#0f1226 22%,#0f1226e0 36%,#0f122600 56%)}#stage[data-s=l]::after{opacity:1}#stage[data-s=r]::after{opacity:1;transform:scaleX(-1)}
-nav{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(18px,4vw,56px);pointer-events:none}nav>*{pointer-events:auto}
-.logo{font:16px "Press Start 2P",monospace;color:var(--ink);text-decoration:none;background:none;border:0;cursor:pointer;padding:10px 0}.logo b{font-weight:400;color:var(--green)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border:0;background:var(--green);color:#04160d;font-weight:700;text-decoration:none;clip-path:var(--notch);cursor:pointer;transition:background .12s,transform .12s var(--ease)}.btn:hover{background:#fff}.btn:active{transform:translateY(2px)}.btn.s{min-height:44px;padding:0 20px;font-size:14px}
-main{position:relative;z-index:2;pointer-events:none}section{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:110px clamp(18px,6vw,96px)}section.r{justify-content:flex-end}
-.c{width:min(500px,100%);pointer-events:auto}#hero .c{width:min(620px,100%)}
-h1,h2{color:var(--ink);font-weight:400;font-family:"Press Start 2P",monospace;text-wrap:balance}h1{font-size:clamp(25px,3.5vw,50px);line-height:1.42;letter-spacing:-.045em}h2{font-size:clamp(20px,2.2vw,31px);line-height:1.5;letter-spacing:-.04em}.g{color:var(--green)}.au{color:var(--gold)}
-p.l{margin-top:22px;font-size:17px;max-width:47ch;text-wrap:pretty}.cta{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:32px}.cta small{font-size:13px;color:var(--muted)}
-.card{margin-top:28px;background:var(--line);padding:1.5px;clip-path:var(--notch)}.card>div{background:var(--panel);clip-path:var(--notch);padding:8px 18px}
-.h{display:flex;width:100%;align-items:center;gap:14px;padding:14px 0;background:none;border:0;border-bottom:1px solid var(--soft);text-align:left;cursor:pointer}.h:last-child{border:0}.h i{flex:none;width:28px;height:28px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#04160d;border:2px solid var(--c);transition:background .15s,transform .15s var(--ease)}.h:hover i{transform:scale(1.1)}.h span{flex:1;color:var(--ink)}.h em{font-style:normal;font-size:13px;color:var(--c)}.h[aria-checked=true] i{background:var(--green);border-color:var(--green)}.h[aria-checked=true] span{color:#7079a3;text-decoration:line-through}.h[aria-checked=true] em{color:var(--gold)}
-.hp{display:flex;gap:3px;height:16px;margin:22px 0 8px}.hp u{flex:1;background:var(--soft);transition:background .2s}.hp u.on{background:var(--boss)}
-.row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.tabs button{min-height:42px;padding:0 14px;background:var(--raise);border:0;clip-path:var(--notch);font-size:14px;color:var(--muted);cursor:pointer;transition:background .12s,color .12s}.tabs button:hover{background:var(--line)}.tabs button[aria-pressed=true]{background:var(--boss);color:#0a0b14;font-weight:700}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;cursor:pointer;margin-top:20px}input::-webkit-slider-runnable-track{height:12px;background:linear-gradient(90deg,var(--gold) var(--v,0%),var(--soft) var(--v,0%))}input::-moz-range-track{height:12px;background:linear-gradient(90deg,var(--gold) var(--v,0%),var(--soft) var(--v,0%))}input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-8px;background:var(--ink);border:4px solid var(--gold)}input::-moz-range-thumb{width:20px;height:20px;border-radius:0;background:var(--ink);border:4px solid var(--gold)}
-dl{margin-top:28px;border-top:1px solid var(--line)}dl div{padding:16px 0;border-bottom:1px solid var(--line)}dt{color:var(--ink);font-weight:700}dd{margin:2px 0 0;font-size:15px;color:var(--text)}
-footer{position:relative;z-index:2;padding:26px clamp(18px,6vw,96px);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:13px;color:var(--muted);background:var(--bg);border-top:1px solid var(--soft)}
-#toast{position:fixed;z-index:9;left:50%;bottom:26px;translate:-50% 90px;opacity:0;background:var(--gold);color:#17120a;font-weight:700;font-size:14px;padding:13px 20px;clip-path:var(--notch);transition:translate .35s var(--ease),opacity .2s;width:max-content;max-width:calc(100% - 36px)}#toast.on{translate:-50% 0;opacity:1}
-.in>*{opacity:0;translate:0 18px;transition:opacity .5s var(--ease),translate .5s var(--ease)}.in.on>*{opacity:1;translate:0 0}.in.on>:nth-child(2){transition-delay:.07s}.in.on>:nth-child(3){transition-delay:.14s}.in.on>:nth-child(n+4){transition-delay:.2s}
-@media(max-width:899px){#stage::after{display:none}#stage{position:sticky;inset:0 auto auto 0;height:47vh;height:47svh;z-index:3;overflow:hidden;border-bottom:2px solid var(--line);background:radial-gradient(circle at 50% 50%,#242a50,var(--bg) 75%)}nav{padding:10px 18px}section{min-height:0;padding:36px 20px 20vh;align-items:flex-start}#hero{padding-bottom:12vh}p.l{font-size:16px;margin-top:16px}.cta{margin-top:24px}.btn:not(.s){width:100%}footer{padding-bottom:40px}}
-@media(prefers-reduced-motion:reduce){*,*::before{transition-duration:0s!important}.in>*{opacity:1;translate:0 0}}
-</style>
+<meta name="description" content="O RPG de hábitos para quem programa. Crie seu herói, cumpra o que prometeu, derrote um chefe por semana e evolua seu quarto em 3D. Grátis, sem criar conta.">
+<meta name="theme-color" content="#07080d"><meta property="og:type" content="website"><meta property="og:title" content="habit.exe"><meta property="og:description" content="Hábitos viram XP. Progresso vira pixels. Um herói, um chefe por semana e um quarto em 3D só seu."><meta property="og:image" content="/og-2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="/room.js"><link rel="stylesheet" href="/landing.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<nav><button class="logo" id="logo" aria-label="habit.exe, voltar ao topo">habit<b>.exe</b></button><a class="btn s" href="/start" data-play>jogar</a></nav>
-<div id="stage"><canvas id="room" role="img" aria-label="Quarto de programador em 3D que evolui conforme você rola a página"></canvas></div>
+<div id="stage" aria-hidden="true"><canvas id="room"></canvas><i id="scrim"></i></div>
+<div id="boot" aria-hidden="true"><b>habit<em>.exe</em></b><span id="bar"></span></div>
+<a class="skip" href="#classes">Pular para o conteúdo</a>
+<header id="top"><a class="logo" href="#hero" aria-label="habit.exe, início">habit<em>.exe</em></a><nav aria-label="Seções"><a href="#classes">classes</a><a href="#golpe">combate</a><a href="#chefes">chefes</a><a href="#itens">itens</a></nav><a class="btn s" data-play href="/start">jogar</a></header>
 <main>
-<section id="hero"><div class="c in on"><h1>Hábitos viram <span class="g">XP</span>. Progresso vira <span class="au">pixels</span>.</h1><p class="l">Você cumpre o que prometeu e o seu dev ganha moedas, sobe de nível e troca a cadeira da cozinha por um setup de respeito.</p><div class="cta"><a class="btn" href="/start" data-play>jogar agora</a><small>Grátis e sem criar conta.</small></div></div></section>
-<section id="play" class="r"><div class="c in"><h2>Todo hábito é um golpe.</h2><p class="l">Tem um bug no seu quarto. Marque um hábito aqui e veja o que acontece com ele.</p>
-<div class="card"><div id="habits"><button class="h" role="checkbox" aria-checked="false" data-d="12" data-r="+15 xp" style="--c:var(--green)"><i></i><span>Ler 10 páginas</span><em>fácil</em></button><button class="h" role="checkbox" aria-checked="false" data-d="20" data-r="+30 xp" style="--c:var(--gold)"><i></i><span>Codar 30 minutos</span><em>médio</em></button><button class="h" role="checkbox" aria-checked="false" data-d="34" data-r="+60 xp" style="--c:var(--red)"><i></i><span>Treinar</span><em>difícil</em></button></div></div>
-<div class="hp" id="hp" role="progressbar" aria-label="Vida do chefe"></div><div class="row"><span id="hpn" aria-live="polite"></span><span>hábito difícil bate mais forte</span></div></div></section>
-<section id="boss"><div class="c in"><h2>Um chefe por semana.</h2><p class="l">Ele chega na segunda e foge no domingo. A vida dele é calculada pelos seus hábitos: dá para vencer sem uma semana perfeita. Venceu, leva um item que não se compra.</p><div class="tabs" id="bosses" role="group" aria-label="Escolha um chefe"></div><p class="l" id="bossline" aria-live="polite" style="min-height:3.4em"></p></div></section>
-<section id="setup" class="r"><div class="c in"><h2>O quarto mostra quanto você andou.</h2><p class="l">São mais de 50 itens, entre móveis, mascotes e roupas. Na loja você vê cada um dentro do seu quarto antes de gastar. Arraste para avançar no tempo.</p><input type="range" id="lvl" min="0" max="4" value="0" step="1" aria-label="Evolução do quarto"><div class="row"><span id="lvln" style="color:var(--gold)"></span><span id="lvlt"></span></div></div></section>
-<section id="regras"><div class="c in"><h2>Feito para você voltar amanhã.</h2><dl><div><dt>Falhou um dia?</dt><dd>A sequência recomeça. Moedas, XP e itens continuam seus.</dd></div><div><dt>Sete dias seguidos</dt><dd>O sétimo paga 50% a mais e acerta um golpe crítico.</dd></div><div><dt>Seu céu na janela</dt><dd>Amanhece, anoitece e chove no quarto junto com a sua cidade, se você deixar.</dd></div><div><dt>Seus dados</dt><dd>O progresso fica no seu navegador. Dá para baixar um backup quando quiser.</dd></div></dl></div></section>
-<section id="fim" class="r"><div class="c in"><h2>Seu quarto está uma bagunça. <span class="g">Ainda bem.</span></h2><p class="l">É daí que todo mundo começa. O primeiro hábito leva um minuto para criar.</p><div class="cta"><a class="btn" href="/start" data-play>entrar no quarto</a></div></div></section>
+<section id="hero" data-scene="hero"><div class="copy">
+  <h1><span class="ln"><i>Hábitos</i></span><span class="ln"><i>viram <b>XP.</b></i></span><span class="ln"><i>Progresso</i></span><span class="ln"><i>vira pixels.</i></span></h1>
+  <p>Um RPG que roda em cima da sua rotina. Cumpriu o hábito, seu herói ataca. Falhou, o chefe continua de pé.</p>
+  <div class="cta"><a class="btn" data-play data-magnet href="/start">criar meu herói</a><small>grátis, no navegador, sem conta</small></div></div>
+  <div id="term" aria-hidden="true"><div class="tb"><i></i><i></i><i></i><span>~/quarto</span></div><pre id="log"></pre></div>
+</section>
+<section id="classes" data-scene="classes"><div class="cname"><h2><span class="sr">Escolha sua classe: </span><span id="cn">Mago</span></h2><p id="cb"></p><dl><dt>poder</dt><dd id="cp"></dd><dt>arma</dt><dd id="cw"></dd></dl><div class="cta"><button class="btn gold" id="dice" type="button">sortear um herói</button><small id="combo"></small></div></div>
+  <div id="cls" role="group" aria-label="Classes"></div></section>
+<section id="golpe" data-scene="golpe"><div class="hud" aria-live="polite"><div class="hp-n"><strong id="bn">Null, o Bug</strong><span id="hpn"></span></div><div class="hp"><i id="hpg"></i><i id="hpv"></i></div></div><div id="ko" aria-hidden="true">K.O.</div>
+  <div class="copy"><h2>Todo hábito<br>é um golpe</h2><p>Marque um aí. Quanto mais difícil, mais dói.</p><div id="moves"></div></div></section>
+<section id="chefes" data-scene="chefes"><div class="copy"><h2>Toda segunda,<br>um problema novo</h2><p id="bq"></p><p class="drop"><img id="bl" alt="" width="72" height="72"><span id="bd"></span></p></div><div id="bosses" role="group" aria-label="Chefes"></div></section>
+<section id="setup" data-scene="setup"><div class="pin"><div class="copy"><h2>Do pinus<br>ao portal</h2><p>Moeda de hábito compra mesa, monitor, cadeira e bicho. Role e veja o quarto subir de nível.</p></div><div id="lv" aria-live="polite"><span>nível</span><b id="lvn">1</b><p id="lvt"></p></div></div></section>
+<section id="ceu" data-scene="ceu"><div class="copy"><h2>Chove aí?<br>Chove aqui.</h2><p>A janela acompanha a hora do seu dia. Se você deixar, acompanha também o clima da sua cidade.</p><div id="sky" role="group" aria-label="Hora e clima"></div></div></section>
+<section id="itens" data-scene="off"><div class="inv"><div class="copy"><h2>Tudo isso cabe na mochila</h2></div><div class="wrap"><div id="grid" role="group" aria-label="Itens da loja"></div><aside id="det" aria-live="polite"><img id="di" alt="" width="260" height="260"><h3 id="dn"></h3><p id="dt"></p><p id="dp"></p></aside></div></div></section>
+<section id="fim" data-scene="fim"><form id="init" action="/start"><h2>Qual é o nome<br>do seu herói?</h2><label for="nome"><span class="sr">Nome do herói</span><span aria-hidden="true">$ habit init</span><input id="nome" name="nome" maxlength="20" autocomplete="off" spellcheck="false" placeholder="digite aqui"></label><button class="btn" data-play data-magnet>entrar no quarto</button><small>Seu progresso fica gravado neste navegador. Dá para baixar um backup quando quiser.</small></form></section>
 </main>
-<footer><span>habit.exe © 2026</span><span>dica: ↑ ↑ ↓ ↓ ← → ← → B A</span></footer>
-<div id="toast" role="status"></div>
-<script type="module">
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-try{if(localStorage.getItem('habitexe.save'))$$('[data-play]').forEach(a=>{a.href='/home';a.textContent='continuar jogando'})}catch{}
-const you={skin_tone:'tone_1',hair:'hair_basic'};
-const SET=[['nível 1','cadeira emprestada, pizza de terça',{desk:'desk_basic',chair:'chair_simple',monitor:'monitor_crt',keyboard:'keyboard_membrane',peripherals:'periph_simple_mouse',pc:'pc_beige',window:'window_round',wall:'wall_poster',environment:'env_messy',pet:'pet_duck',outfit:'outfit_tshirt',...you}],
-['nível 3','a faxina e a cadeira gamer',{desk:'desk_normal',chair:'chair_gamer',monitor:'monitor_24',keyboard:'keyboard_mechanical',peripherals:'periph_gaming_mouse',pc:'pc_beige',window:'window_round',wall:'wall_neon',environment:'env_plant',pet:'pet_duck',outfit:'outfit_hoodie',...you}],
-['nível 5','ultrawide, vidro e um gato',{desk:'desk_waterfall',chair:'chair_gamer',monitor:'monitor_ultrawide',keyboard:'keyboard_custom_rgb',peripherals:'periph_gaming_mouse',pc:'pc_glass',window:'window_round',wall:'wall_neon',environment:'env_plant',pet:'pet_cat',outfit:'outfit_hoodie',accessory:'acc_headphones',...you}],
-['nível 9','três telas e a cidade na janela',{desk:'desk_standing',chair:'chair_herman_miller',monitor:'monitor_triple',keyboard:'keyboard_custom_rgb',peripherals:'periph_stream_deck',pc:'pc_glass',window:'window_panoramic',wall:'wall_neon',environment:'env_pro_lighting',pet:'pet_drone',outfit:'outfit_hoodie_python',accessory:'acc_headphones',...you}],
-['nível 12','todos os chefes na prateleira',{desk:'desk_waterfall',chair:'chair_throne',monitor:'monitor_triple',keyboard:'keyboard_custom_rgb',peripherals:'periph_stream_deck',pc:'pc_reactor',window:'window_neon',wall:'wall_floppy',environment:'env_pro_lighting',pet:'pet_bug',outfit:'outfit_cape',accessory:'acc_crown',...you}]];
-const B=[['bug','Null, o Bug','#ff4fd8','"Na sua máquina eu não existo." Deixa cair um bug domesticado.'],['deadline','Deadline','#ff5470','"Tique. Taque. Cadê a entrega?" Deixa cair o próprio relógio, que marca a hora certa.'],['legacy','Golem Legado','#9dff57','"Se funciona, não encoste." Deixa cair um disquete de ouro.'],['merge','Conflito de Merge','#00ff88','"Aceite a minha!" "Não, a minha!" Deixa cair um portal neon.'],['meeting','Reunião Infinita','#6f9dff','"Alguém está com o microfone aberto." Deixa cair a Coroa do Foco.'],['panic','Kernel Panic','#4d9dff','"Você salvou antes, né?" Deixa cair o Núcleo do Kernel.']];
-let room=null,at='hero',boss='bug',lvl=0,hp=66;const wide=()=>innerWidth>=900,MAX=66;
-const drawHp=()=>{const h=$('#hp');h.innerHTML='';for(let i=0;i<22;i++){const u=document.createElement('u');if(i/22<hp/MAX)u.className='on';h.append(u)}h.setAttribute('aria-valuenow',Math.round(hp/MAX*100));$('#hpn').textContent=hp?`${hp} de ${MAX} de vida`:'chefe derrotado'};drawHp();
-const drawLvl=()=>{$('#lvln').textContent=SET[lvl][0];$('#lvlt').textContent=SET[lvl][1];$('#lvl').style.setProperty('--v',lvl*25+'%');$('#lvl').setAttribute('aria-valuetext',SET[lvl][0]+': '+SET[lvl][1])};drawLvl();
-const drawBoss=()=>{const b=B.find(x=>x[0]===boss);document.documentElement.style.setProperty('--boss',at==='boss'?b[2]:'#ff4fd8');$('#bossline').textContent=b[3];$$('#bosses button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===boss))};
-B.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.onclick=()=>{boss=k;drawBoss();room?.setBoss(k)};$('#bosses').append(b)});
-const PLAN={hero:{view:'start',set:0},play:{view:'boss',set:0},boss:{view:'boss',set:1},setup:{view:'room'},regras:{view:'room',set:3},fim:{view:'room',set:0}};
-function apply(){drawBoss();if(!room)return;const p=PLAN[at],right=$('#'+at).classList.contains('r'),W=innerWidth,side=Math.min(W*.44,640);$('#stage').dataset.s=at==='play'?'r':at==='boss'?'l':'';
- room.setInsets(wide()?{left:right?24:side,right:right?side:24,top:60,bottom:30}:{left:0,right:0,top:44,bottom:8});room.setView(p.view);room.setLoadout(SET[p.set??lvl][2]);room.setTrophies(at==='setup'&&lvl===4?B.map(b=>b[0]):[]);room.setBoss(at==='play'?(hp?'bug':null):at==='boss'?boss:null)}
-$('#lvl').oninput=e=>{lvl=+e.target.value;drawLvl();apply()};
-$$('#habits .h').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-checked')==='true')return;b.setAttribute('aria-checked','true');b.querySelector('i').textContent='✓';b.querySelector('em').textContent=b.dataset.r;const d=+b.dataset.d;hp=Math.max(0,hp-d);room?.attack(d,d===34,hp===0);setTimeout(drawHp,room&&!still?760:0);if(!hp)setTimeout(()=>toast('Null, o Bug caiu! No jogo isso leva uma semana.'),2300)});
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4200)}
-const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.12});$$('.in').forEach(x=>io.observe(x));
-// a seção que cruza a linha de leitura manda na câmera
-let q=false;const read=()=>{q=false;const y=wide()?innerHeight*.5:innerHeight*.74;const s=$$('main section').find(x=>{const r=x.getBoundingClientRect();return r.top<=y&&r.bottom>y});if(s&&s.id!==at){at=s.id;apply()}};
-addEventListener('scroll',()=>{if(!q){q=true;requestAnimationFrame(read)}},{passive:true});
-const size=()=>{if(room){const s=$('#stage');room.resize(s.clientWidth,s.clientHeight);apply()}};new ResizeObserver(size).observe($('#stage'));
-const seq=[38,38,40,40,37,39,37,39,66,65];let k=0;addEventListener('keydown',e=>{k=e.keyCode===seq[k]?k+1:e.keyCode===38?1:0;if(k===seq.length){k=0;document.documentElement.style.setProperty('--green','#ffc93c');lvl=4;$('#lvl').value=4;drawLvl();$('#setup').scrollIntoView({behavior:still?'auto':'smooth'});toast('Modo dourado ativado. Bem-vindo ao clube.')}});
-$('#logo').onclick=()=>scrollTo({top:0,behavior:still?'auto':'smooth'});
-const h=new Date().getHours(),phase=h>=6&&h<=10?'morning':h>=11&&h<=16?'day':h>=17&&h<=19?'sunset':'night';
-import('/room.js').then(({createRoom})=>{room=createRoom($('#room'),{loadout:SET[0][2],phase,reducedMotion:still,maxPixelRatio:1.5,interactive:wide(),onReady:()=>$('#room').classList.add('on')});window.room=room;read();size()}).catch(()=>{$('#stage').dataset.off=1});
-</script>
-</body>
-</html>
+<footer data-scene="off"><div class="fin"><nav aria-label="Rodapé"><a href="#classes">classes</a><a href="#golpe">combate</a><a href="#chefes">chefes</a><a href="#setup">quarto</a><a href="#itens">itens</a></nav><p>Perder a sequência não tira moeda, XP nem item. A vida já faz isso de graça.</p><p><a href="https://github.com/WinistonAlle/dev-quest">código no GitHub</a><br><a href="https://winiston.com.br">feito por Winiston Alle</a></p></div><div class="big" aria-hidden="true">habit<em>.exe</em></div><p class="egg"><span>© 2026 habit.exe</span><span>↑ ↑ ↓ ↓ ← → ← → B A</span></p></footer>
+<div id="cur" aria-hidden="true"></div><div id="toast" role="status"></div>
+<noscript><style>#boot{display:none}</style></noscript>
+<script type="module" src="/landing.js"></script>
+</body></html>
