@@ -10,7 +10,7 @@ import { BODY, reviveBody, type Body } from '../core/hero';
 export interface Look { body: Body; cls: string; rank: number; outfit: string; hat?: string; face?: string; back?: string }
 export type Spot = 'desk' | 'window' | 'show' | 'arena';
 /** As telas mandam só textos; aqui eles viram um visual completo. */
-export function lookOf(l: Partial<Record<string, string>>): Look { let b: unknown = null; try { b = l.body ? JSON.parse(l.body) : null; } catch { /* corpo padrão */ } return { body: b ? reviveBody(b) : BODY, cls: l.cls ?? 'frontend', rank: +(l.rank ?? 0), outfit: l.outfit ?? 'outfit_hoodie', hat: l.hat, face: l.face, back: l.back }; }
+export function lookOf(l: Partial<Record<string, string>>): Look { let b: unknown = null; try { b = l.body ? JSON.parse(l.body) : null; } catch { /* corpo padrão */ } return { body: b ? reviveBody(b) : BODY, cls: l.cls ?? 'security', rank: +(l.rank ?? 0), outfit: l.outfit ?? 'outfit_hoodie', hat: l.hat, face: l.face, back: l.back }; }
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), X = V(1, 0, 0);
 const SPOTS: Record<Spot, { x: number; z: number; yaw: number }> = {
@@ -56,7 +56,7 @@ export class Character {
   get at() { return this.spot; }
   /** topo da cabeça, para textos e brilhos acompanharem a altura */
   get top() { return this.pose.hip + 1.2 * this.k; }
-  handWorld(out: THREE.Vector3) { return (this.weapon.float && this.weapon.move === 'cast' ? this.wf : this.weapon.move === 'shoot' ? this.hands[0] : this.hands[1]).getWorldPosition(out); }
+  handWorld(out: THREE.Vector3) { return (this.weapon.float && this.weapon.move === 'cast' ? this.wf : this.hands[1]).getWorldPosition(out); }
 
   go(spot: Spot, instant = false) {
     if (spot === this.spot && !instant) return; const from = this.spot; this.spot = spot; const s = SPOTS[spot], end = V(s.x, 0, s.z); this.nextEmote = 2.5;
@@ -85,13 +85,14 @@ export class Character {
       if (mood === 'hyper' && !moving) q.hip += Math.abs(Math.sin(t * 4.2)) * 0.018; const low = q.hip - 0.03 + br * 0.008; q.hL.set(hx, low, 0.07); q.hR.set(-hx, low, 0.07); if (mood === 'proud') q.hL.set(W * 0.98 + fat * 0.12, q.hip + 0.05, 0.1 + fat * 0.12);
       if (this.drawn > 0.3) {
         const c = this.look.cls;
-        if (c === 'frontend') { q.hR.set(-hx - 0.19, q.hip + 0.2 * K, 0.2); }
-        if (c === 'backend') { q.hR.set(-hx - 0.06, q.hip + 0.02, 0.2); q.wR.set(0.5, 0, 0.5); q.hL.set(hx - 0.03, q.hip + 0.16 * K, 0.3); q.wL.set(0, 0.25, 0); }
-        if (c === 'devops') { q.hR.set(-hx + 0.0, q.hip + 0.26 * K, 0.24); q.wR.set(-0.5, 0, 0.62); }
-        if (c === 'security') { q.hR.set(-hx - 0.04, q.hip + 0.1, 0.2); q.wR.set(1.1, 0, 0.35); q.hL.set(hx + 0.04, q.hip + 0.12, 0.2); q.wL.set(1.1, 0, -0.35); }
-        if (c === 'data') { q.hR.set(-hx - 0.09, q.hip + 0.22 * K + br * 0.02, 0.3); q.hL.set(hx + 0.02, q.hip + 0.08, 0.16); }
-        if (c === 'mobile') { q.hL.set(hx + 0.06, q.hip + 0.16 * K, 0.24); q.wL.set(0.1, 0.3, 0.16); }
-        if (c === 'qa') { q.hR.set(-hx - 0.17, q.hip + 0.2 * K, 0.26); q.wR.set(0.12, 0.15, 0.32); }
+        const tap = (o: number) => Math.max(0, Math.sin(t * 12 + o)) * 0.035;
+        if (c === 'security') { q.hR.set(-0.15 * K, q.hip + 0.2 * K + tap(0), 0.37 + fat * 0.25); q.hL.set(0.15 * K, q.hip + 0.2 * K + tap(2.4), 0.37 + fat * 0.25); q.hp += 0.06; }
+        if (c === 'frontend') { q.hR.set(-hx - 0.06, q.hip + 0.1 * K, 0.22); q.wR.set(0.35, 0, 0.42); }
+        if (c === 'backend') { q.hR.set(-hx - 0.05, q.hip + 0.06, 0.2); q.wR.set(2.15, 0, 0.16); q.hL.set(hx - 0.05, q.hip + 0.07, 0.12); }
+        if (c === 'devops') { q.hR.set(-hx - 0.08, q.hip + 0.12 * K, 0.24); q.wR.set(-0.1, 0, 0.85); }
+        if (c === 'data') { q.hR.set(-hx - 0.07, q.hip + 0.32 * K + br * 0.02, 0.27); q.wR.set(0, 0, Math.sin(t * 2.2) * 0.14); }
+        if (c === 'mobile') { q.hR.set(-hx - 0.12, q.hip + 0.05, 0.1); q.wR.set(0, 0.15, 0.1); }
+        if (c === 'qa') { q.hR.set(-hx + 0.06, q.hip + 0.44 * K, 0.27); q.wR.set(-1.15, 0, 0.12); q.hL.set(hx - 0.03, q.hip + 0.06, 0.08); }
         if (c === 'indie') { q.hR.set(-0.2 * K, q.hip + 0.13 * K, 0.4 + fat * 0.3); q.hL.set(0.42 * K, q.hip + 0.24 * K, 0.33 + fat * 0.3); }
       }
     }
@@ -100,16 +101,16 @@ export class Character {
     if (this.emoteT > 0) {
       this.emoteT -= dt; const u = 1 - this.emoteT / 1.7, sp = ease(u * 1.25), on = Math.sin(Math.min(1, u) * Math.PI); face = 'happy'; q.hp -= 0.1 * on;
       if (mv === 'strum') { q.hR.x += Math.sin(t * 22) * 0.07 * on; q.hy += Math.sin(t * 9) * 0.14; q.hp += Math.sin(t * 11) * 0.16 * on; q.hip -= Math.abs(Math.sin(t * 5.5)) * 0.05; }
-      else if (mv === 'shoot') { q.hL.set(hx + 0.1, q.hip + 0.5 * K * on + 0.12, 0.46); q.wL.set(0, 0, 0.1); q.hR.set(-0.1, q.hip + 0.44 * K, 0.18 - 0.12 * on); q.twist = -0.3 * on; }
-      else if (this.look.cls === 'data') { q.hR.y += 0.28 * on; q.hL.set(hx + 0.12, q.hip + 0.5 * K * on, 0.3); }
-      else { q.hR.set(-hx - 0.2, q.hip + (0.3 + 0.42 * on) * K, 0.24); q.wR.set(0, 0, 0.18); if (this.look.cls !== 'frontend') q.wR.x = sp * Math.PI * 4; }
+      else if (mv === 'cast') { const w = Math.sin(t * 26) * 0.03; q.hR.set(-0.17 * K, q.hip + (0.2 + 0.2 * on) * K + w, 0.4 + fat * 0.25); q.hL.set(0.17 * K, q.hip + (0.2 + 0.2 * on) * K - w, 0.4 + fat * 0.25); }
+      else if (mv === 'throw') { q.hR.set(-hx - 0.1, q.hip + (0.32 + 0.34 * on) * K, 0.26); q.wR.set(0, 0, Math.sin(t * 16) * 0.35 * on); }
+      else { q.hR.set(-hx - 0.2, q.hip + (0.3 + 0.42 * on) * K, 0.24); q.wR.set(sp * Math.PI * 4, 0, 0.18); }
     }
     if (this.cheerT > 0) { this.cheerT -= dt; face = 'happy'; const w = Math.sin(t * 15) * 0.06; if (!sit) { const j = Math.abs(Math.sin(t * 7)) * 0.19; q.hip += j; q.fL.y += j; q.fR.y += j; q.fL.z -= j * 0.6; } q.hL.set(W + 0.3, q.hip + 0.86 * K + w, 0.12); q.hR.set(-W - 0.3, q.hip + 0.86 * K - w, 0.12); q.hp = -0.2; q.lean = -0.06; }
     if (this.actT > 0) {
       const was = this.actT; this.actT -= dt; const wind = this.actT > 0.46; face = 'fierce'; q.hp = 0; if (!sit) { q.fL.z = 0.2; q.fR.z = -0.2; q.hip -= 0.055; }
       if (mv === 'slash') { if (wind) { q.hR.set(-0.3 * K, q.hip + 0.92 * K, -0.16); q.wR.set(-1.25, 0, 0.3); q.lean = -0.14; q.twist = -0.42; } else { q.hR.set(0.1, q.hip + 0.24 * K, 0.6); q.wR.set(1.55, 0, -0.35); q.lean = 0.3; q.twist = 0.4; } }
       else if (mv === 'throw') { if (wind) { q.hR.set(-0.42, q.hip + 0.66 * K, -0.22); q.wR.set(-0.9, 0, 0); q.hL.set(0.3, q.hip + 0.4 * K, 0.42); q.twist = -0.5; } else { q.hR.set(0.02, q.hip + 0.44 * K, 0.62); q.wR.set(1.5, 0, 0); q.hL.set(0.42, q.hip + 0.2, -0.2); q.lean = 0.24; q.twist = 0.5; } }
-      else if (mv === 'shoot') { q.hL.set(0.1, q.hip + 0.47 * K, 0.64); q.wL.set(0, 0, 0); if (wind) { q.hR.set(-0.26, q.hip + 0.47 * K, 0.0); q.twist = -0.5; } else { q.hR.set(-0.48, q.hip + 0.5 * K, -0.18); q.twist = -0.3; } }
+      else if (mv === 'blast') { q.hL.set(0.02, q.hip + 0.42 * K, wind ? 0.44 : 0.4); q.hR.set(-0.06, q.hip + (wind ? 0.47 : 0.58) * K, wind ? 0.62 : 0.5); q.wR.set(wind ? 0 : -0.5, 0, 0); q.lean = wind ? 0.06 : -0.1; q.twist = 0.12; }
       else if (mv === 'strum') { q.hR.set(-0.2 + (wind ? -0.05 : 0.16) + Math.sin(t * 40) * 0.03, q.hip + 0.1, 0.42 + fat * 0.3); q.hL.set(0.44, q.hip + (wind ? 0.3 : 0.52) * K, 0.36); q.lean = wind ? 0.12 : -0.22; q.hp = wind ? 0.25 : -0.3; }
       else { if (wind) { q.hR.set(-0.44, q.hip + 0.74 * K, 0.02); q.hL.set(0.38, q.hip + 0.5 * K, 0.3); q.lean = -0.12; q.wR.set(-0.35, 0, 0.25); } else { q.hR.set(-0.12, q.hip + 0.5 * K, 0.62); q.hL.set(0.28, q.hip + 0.5 * K, 0.52); q.lean = 0.22; q.wR.set(0.85, 0, 0); } }
       if (was > 0.42 && this.actT <= 0.42) { const g = this.onRelease; this.onRelease = undefined; g?.(); }
@@ -128,8 +129,6 @@ export class Character {
     this.ik(this.limbs[0], at(sh, 0.425), p.hL, V(0.7, -0.7, -0.6)); this.ik(this.limbs[1], at(-sh, 0.425), p.hR, V(-0.7, -0.7, -0.6)); this.ik(this.limbs[2], V(p.sx + hx, p.hip - 0.02, 0), p.fL, V(0.08, 0.3, 1)); this.ik(this.limbs[3], V(p.sx - hx, p.hip - 0.02, 0), p.fR, V(-0.08, 0.3, 1));
     [p.hL, p.hR].forEach((h, i) => { this.hands[i].position.copy(h); const l = this.limbs[i].b; const d = V(0, -1, 0).applyQuaternion(l.quaternion); this.hands[i].quaternion.setFromUnitVectors(V(0, 0, 1), d.lerp(V(0, 0, 1), this.seated * 0.8).normalize()); }); this.feet[0].position.copy(p.fL); this.feet[1].position.copy(p.fR); this.feet[0].rotation.y = this.seated < 0.5 && !moving ? 0.2 : 0; this.feet[1].rotation.y = -this.feet[0].rotation.y;
     const s = Math.max(0.001, this.drawn * K); this.wr.position.copy(p.hR); this.wr.rotation.copy(p.wR); this.wl.position.copy(p.hL); this.wl.rotation.copy(p.wL); for (const w of [this.wr, this.wl, this.wf]) { w.scale.setScalar(s); w.visible = s > 0.02; }
-    // o cajado encosta no chão quando está em repouso
-    if (this.look.cls === 'frontend' && this.weapon.right) { const rest = this.actT > 0 || this.emoteT > 0 ? 0 : (0.62 * K - p.hR.y) / K; this.weapon.right.position.y += (rest - this.weapon.right.position.y) * Math.min(1, dt * 12); }
     if (this.weapon.float) { if (this.weapon.move === 'strum') { this.wf.position.set(p.sx - 0.02, p.hip + 0.1 * K, 0.27 + Math.max(0, this.look.body.weight - 0.4) * 0.4); this.wf.rotation.set(-0.15, 0, 0.32 + p.lean); } else this.wf.position.copy(p.hR).add(V(0, 0.24 * K + Math.sin(t * 2.1) * 0.02, 0.03)); } this.weapon.tick?.(t);
   }
 

@@ -5,7 +5,7 @@ export { CLASSES };
 export interface Item { key: string; name: string; slot: Slot; price: number; level: number; loot?: BossKind; cls?: DevClass; note: string }
 const i = (key: string, name: string, slot: Slot, price: number, level: number, note: string, loot?: BossKind): Item => ({ key, name, slot, price, level, note, loot });
 
-const HAT: Record<DevClass, string> = { frontend: 'Chapéu de mago', backend: 'Elmo de crista', devops: 'Elmo alado', security: 'Capuz', data: 'Diadema', mobile: 'Chapéu de pena', qa: 'Chapéu com lentes', indie: 'Boina com pluma' };
+const HAT: Record<DevClass, string> = { security: 'Capuz com máscara', frontend: 'Headset de gato', backend: 'Chapéu de ronin', devops: 'Capacete espacial', data: 'Óculos de laboratório', mobile: 'Boné para trás', qa: 'Chapéu com mira', indie: 'Fone e visor de luz' };
 export const ITEMS: Item[] = [
   i('desk_basic', 'Mesa de pinus', 'desk', 0, 1, 'Quatro pernas e muita esperança.'),
   i('desk_normal', 'Mesa de escritório', 'desk', 120, 2, 'Com gaveta para esconder cabos.'),

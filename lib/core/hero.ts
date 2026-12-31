@@ -46,14 +46,14 @@ export function randomBody(r: () => number = Math.random): Body {
 
 export interface ClassDef { name: string; short: string; blurb: string; perk: string; color: string; ranks: [string, string, string]; weapon: string }
 export const CLASSES: Record<DevClass, ClassDef> = {
-  frontend: { name: 'Mago da Rotina', short: 'Mago', color: '#b06bff', weapon: 'Cajado do clique', blurb: 'Transforma cinco minutos em progresso.', perk: 'Todo 4º golpe é crítico e vale o dobro', ranks: ['Aprendiz de Feitiço', 'Mago da Rotina', 'Arquimago do Tempo'] },
-  backend: { name: 'Guerreiro de Ferro', short: 'Guerreiro', color: '#ff5a4d', weapon: 'Espada e escudo', blurb: 'Bate pouco, bate pesado.', perk: 'Hábitos difíceis dão 30% mais dano', ranks: ['Escudeiro', 'Guerreiro de Ferro', 'Senhor da Batalha'] },
-  devops: { name: 'Paladino da Constância', short: 'Paladino', color: '#ffc93c', weapon: 'Martelo de luz', blurb: 'Um dia depois do outro.', perk: 'Cada dia seguido dá 2% de dano, até 30%', ranks: ['Noviço', 'Paladino da Constância', 'Guardião dos Dias'] },
-  security: { name: 'Ladino da Madrugada', short: 'Ladino', color: '#00ff88', weapon: 'Adagas gêmeas', blurb: 'Resolve antes de alguém notar.', perk: 'O primeiro golpe do dia é crítico e vale o dobro', ranks: ['Gatuno', 'Ladino da Madrugada', 'Sombra Sem Rastro'] },
-  data: { name: 'Vidente dos Hábitos', short: 'Vidente', color: '#4fdcff', weapon: 'Orbe do amanhã', blurb: 'Já sabia que você ia escolher esta.', perk: 'Cada hábito já feito no dia dá 10% de dano, até 50%', ranks: ['Leitor de Sinais', 'Vidente dos Hábitos', 'Oráculo do Amanhã'] },
-  mobile: { name: 'Arqueiro Veloz', short: 'Arqueiro', color: '#8fe04a', weapon: 'Arco leve', blurb: 'Leve, rápido e certeiro.', perk: 'Hábitos fáceis dão 60% mais dano', ranks: ['Batedor', 'Arqueiro Veloz', 'Olho de Falcão'] },
-  qa: { name: 'Caçador de Pendências', short: 'Caçador', color: '#ff9a3c', weapon: 'Lupa de batalha', blurb: 'Se ficou para trás, ele acha.', perk: 'Chefe com menos de 40% de vida leva 50% mais dano', ranks: ['Farejador', 'Caçador de Pendências', 'Terror das Pendências'] },
-  indie: { name: 'Bardo Livre', short: 'Bardo', color: '#ff6fb5', weapon: 'Keytar encantada', blurb: 'Faz tudo sozinho, e ainda canta.', perk: 'Tarefas avulsas dão o dobro de dano', ranks: ['Artista de Garagem', 'Bardo Livre', 'Lenda dos Palcos'] },
+  security: { name: 'Hacker', short: 'Hacker', color: '#00ff88', weapon: 'Terminal holográfico', blurb: 'Entra, resolve e some sem deixar rastro.', perk: 'O primeiro golpe do dia é crítico e vale o dobro', ranks: ['Curioso da Rede', 'Hacker', 'Fantasma da Rede'] },
+  frontend: { name: 'Gamer', short: 'Gamer', color: '#b06bff', weapon: 'Espada de pixel', blurb: 'Só mais uma fase. Só mais uma.', perk: 'Todo 4º golpe fecha o combo: crítico, vale o dobro', ranks: ['Jogador 1', 'Gamer', 'Chefão Final'] },
+  backend: { name: 'Ronin Neon', short: 'Ronin', color: '#ff5a4d', weapon: 'Katana de luz', blurb: 'Um corte só. O mais difícil primeiro.', perk: 'Hábitos difíceis dão 30% mais dano', ranks: ['Lâmina Nova', 'Ronin Neon', 'Lenda da Lâmina'] },
+  devops: { name: 'Astronauta', short: 'Astronauta', color: '#ff9f43', weapon: 'Martelo-foguete', blurb: 'Longe se chega um dia de cada vez.', perk: 'Cada dia seguido dá 2% de dano, até 30%', ranks: ['Cadete', 'Astronauta', 'Comandante Estelar'] },
+  data: { name: 'Cientista Maluco', short: 'Cientista', color: '#4fdcff', weapon: 'Frasco instável', blurb: 'Se explodiu, é porque funcionou.', perk: 'Reação em cadeia: cada hábito já feito no dia dá 10% de dano, até 50%', ranks: ['Estagiário do Laboratório', 'Cientista Maluco', 'Gênio Incompreendido'] },
+  mobile: { name: 'Skatista', short: 'Skatista', color: '#b6f04a', weapon: 'Skate turbinado', blurb: 'Cai, levanta e tenta de novo.', perk: 'Hábitos fáceis dão 60% mais dano', ranks: ['Joelho Ralado', 'Skatista', 'Dono da Pista'] },
+  qa: { name: 'Caçador de Recompensas', short: 'Caçador', color: '#ffc93c', weapon: 'Pistola de plasma', blurb: 'Nenhuma pendência escapa.', perk: 'Chefe com menos de 40% de vida leva 50% mais dano', ranks: ['Novato da Mira', 'Caçador de Recompensas', 'O Mais Procurado'] },
+  indie: { name: 'DJ', short: 'DJ', color: '#ff6fb5', weapon: 'Keytar elétrica', blurb: 'A vida dele tem trilha sonora.', perk: 'Tarefas avulsas dão o dobro de dano', ranks: ['Som de Garagem', 'DJ', 'Lenda da Pista'] },
 };
 export const CLASS_KEYS = Object.keys(CLASSES) as DevClass[];
 /** Promoção: nível 5 e nível 12, como as classes que evoluem nos RPGs clássicos. */

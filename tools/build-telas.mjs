@@ -12,6 +12,7 @@ const seed = async p => {
 };
 const desk = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }); await seed(desk); await webp(desk, 'hoje', 1600, 84);
 const cel = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await seed(cel); await webp(cel, 'celular', 780, 84);
+if (process.env.SO_APP) { await b.close(); process.exit(); } // SO_APP=1 refaz só as fotos do app
 // o quarto da seção de recompensa: uma foto por combinação das quatro marcas (bit 0 = primeira)
 const js = (await build({ stdin: { contents: "import { createRoom } from './lib/room/index'; import { BODY } from './lib/core/hero'; window.mk = createRoom; window.BODY = BODY;", resolveDir: process.cwd() }, bundle: true, write: false, format: 'iife', minify: true })).outputFiles[0].text;
 const l = await b.newPage({ viewport: { width: 1200, height: 800 } }); await l.goto(B + '/'); await l.evaluate(() => Promise.all([document.fonts.load('32px "Press Start 2P"'), document.fonts.load('700 32px "JetBrains Mono"')])); await l.evaluate(() => { document.body.innerHTML = '<canvas id="c" style="position:fixed;inset:0;width:1200px;height:800px;z-index:99"></canvas>'; }); await l.addScriptTag({ content: js });

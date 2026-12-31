@@ -14,7 +14,7 @@ const sky = canvasTex(320, 200, (g, w, h) => { const v = g.createLinearGradient(
 const hero = (cls: string, outfit: string, hat?: string, body: Partial<Body> = {}, rank = 1, keepWeapon = false) => { const c = new Character({ body: { ...BODY, ...body }, cls, rank, outfit, hat }); if (keepWeapon) c.go('show', true); else { c.go('window', true); } for (let i = 0; i < 60; i++) c.update(1 + i / 60, 0.03); c.root.position.set(0, 0, 0); c.root.rotation.y = 0; return c.root; };
 function item(key: string, slot: string): [THREE.Object3D, number] {
   if (WINDOWS[key]) return [WINDOWS[key](sky).obj, 0.35]; if (MODELS[key]) { const p = MODELS[key](); p.update?.(1.2, 0.016); return [p.obj, key.startsWith('wall') ? 0.3 : 0.65]; }
-  if (slot === 'hat') return [headgear(key)!, 0.5]; if (slot === 'face') return [faceGear(key)!, 0.45]; if (slot === 'back') return [backGear(key)!.obj, 2.7]; return [hero('frontend', key), 0.4];
+  if (slot === 'hat') return [headgear(key)!, 0.5]; if (slot === 'face') return [faceGear(key)!, 0.45]; if (slot === 'back') return [backGear(key)!.obj, 2.7]; return [hero('security', key), 0.4];
 }
 /** `frame`: [x, y, altura] recorta um pedaço em vez de enquadrar tudo */
 const FULL: [number, number, number] = [0, 0.98, 2.06];
