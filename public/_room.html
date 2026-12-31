@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#0a0b14}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas><script type=module>
+import {createRoom} from './room.js';
+const L={start:{desk:'desk_basic',monitor:'monitor_crt',keyboard:'keyboard_membrane',peripherals:'periph_simple_mouse',pc:'pc_beige',chair:'chair_simple',window:'window_round',environment:'env_messy',pet:'pet_duck',wall:'wall_poster',hair:'hair_basic',outfit:'outfit_tshirt',skin_tone:'tone_1'},
+top:{desk:'desk_waterfall',monitor:'monitor_ultrawide',keyboard:'keyboard_custom_rgb',peripherals:'periph_gaming_mouse',pc:'pc_glass',chair:'chair_gamer',window:'window_round',environment:'env_plant',pet:'pet_cat',wall:'wall_neon',hair:'hair_basic',outfit:'outfit_hoodie',accessory:'acc_headphones',skin_tone:'tone_1'},
+max:{desk:'desk_standing',monitor:'monitor_triple',keyboard:'keyboard_custom_rgb',peripherals:'periph_stream_deck',pc:'pc_reactor',chair:'chair_herman_miller',window:'window_panoramic',environment:'env_pro_lighting',pet:'pet_drone',wall:'wall_clock',hair:'hair_spiky',outfit:'outfit_cape',accessory:'acc_crown',skin_tone:'tone_3'}};
+const q=new URLSearchParams(location.search);const r=createRoom(c,{loadout:L[q.get('l')||'top'],phase:q.get('p')||'night',onReady:()=>{window.ready=1}});window.room=r;r.setView(q.get('v')||'room');if(q.get('b'))r.setBoss(q.get('b'));r.setTrophies(['bug','deadline','legacy','merge','meeting','panic']);
+</script>
