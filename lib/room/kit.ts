@@ -10,7 +10,10 @@ export const C = {
 };
 
 /** Uma parte do quarto: malha + animação opcional por quadro. */
-export interface Part { obj: THREE.Object3D; update?: (t: number, dt: number) => void }
+export interface Part { obj: THREE.Object3D; update?: (t: number, dt: number) => void; /** resposta ao toque */ tap?: () => void }
+export const part = (obj: THREE.Object3D, update?: Part['update'], tap?: Part['tap']): Part => ({ obj, update, tap });
+/** O que o mundo lá fora está fazendo. O motor escreve, os móveis leem (abajur, girassol, relógio). */
+export const ambient = { night: 1, hour: 0 };
 
 type MatOpts = { rough?: number; metal?: number; glow?: number; opacity?: number };
 
@@ -119,11 +122,11 @@ export function planks(size = 1024, n = 9, tone: [number, number, number] = [21,
   const map = paint(false), roughnessMap = paint(true); roughnessMap.colorSpace = THREE.NoColorSpace; return new THREE.MeshStandardMaterial({ map, roughnessMap, roughness: 0.86, metalness: 0.05 });
 }
 /** Parede: tinta com variação leve e ripado até a altura da mesa. */
-export function plaster() {
+export function plaster([hi, mid, low, wain]: [string, string, string, string] = ['#2d3468', '#262c5a', '#1f244b', '#1c2147']) {
   const tex = canvasTex(1024, 768, (g, w, h) => {
-    const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, '#2d3468'); v.addColorStop(0.7, '#262c5a'); v.addColorStop(1, '#1f244b'); g.fillStyle = v; g.fillRect(0, 0, w, h);
+    const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, hi); v.addColorStop(0.7, mid); v.addColorStop(1, low); g.fillStyle = v; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rand(i) > 0.5 ? '150,165,255' : '4,5,22'},${0.012 + rand(i * 3) * 0.022})`; g.beginPath(); g.ellipse(rand(i * 5) * w, rand(i * 7) * h, 8 + rand(i * 11) * 46, 6 + rand(i * 13) * 30, rand(i) * 3, 0, 7); g.fill(); }
-    const top = h * 0.715; g.fillStyle = '#1c2147'; g.fillRect(0, top, w, h - top); const nn = 26; for (let i = 0; i < nn; i++) { const x = i * w / nn; g.fillStyle = 'rgba(3,4,16,.62)'; g.fillRect(x, top, 5, h); g.fillStyle = 'rgba(130,145,230,.13)'; g.fillRect(x + 5, top, 3, h); }
+    const top = h * 0.715; g.fillStyle = wain; g.fillRect(0, top, w, h - top); const nn = 26; for (let i = 0; i < nn; i++) { const x = i * w / nn; g.fillStyle = 'rgba(3,4,16,.62)'; g.fillRect(x, top, 5, h); g.fillStyle = 'rgba(130,145,230,.13)'; g.fillRect(x + 5, top, 3, h); }
   }).tex; return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88 });
 }
 /** Mancha de contato: ancora o objeto no chão. */

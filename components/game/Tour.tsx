@@ -10,7 +10,8 @@ const STEPS = [
   { id: 'tour-add', title: 'Crie os seus', body: 'Escreva um hábito, escolha a dificuldade e confirme. Difícil paga mais.' },
   { id: 'tour-boss', title: 'Todo hábito é um golpe', body: 'Cada semana um chefe invade seu quarto. Seus hábitos tiram a vida dele. Se vencer até domingo, o item raro é seu.' },
   { id: 'tour-hud', title: 'Seu progresso', body: 'Nível, moedas e dias seguidos. Perder a sequência nunca tira o que você já ganhou.' },
-  { id: 'tour-shop', title: 'Melhore o quarto', body: 'Na loja você vê cada item dentro do seu quarto antes de comprar. Arraste a cena para girar.' },
+  { id: 'tour-rooms', title: 'Sua casa cresce com você', body: 'Aqui você troca de cômodo. A sala abre no nível 3, a cozinha no 5 e o terraço no 8. O relógio é o de verdade: se é manhã aí, é manhã aqui. Toque nas coisas, elas respondem.' },
+  { id: 'tour-shop', title: 'Melhore a casa', body: 'Na loja você vê cada item no lugar antes de comprar. Todo dia três deles entram em oferta. Arraste a cena para girar.' },
   { id: 'tour-hero', title: 'O herói é você', body: 'No perfil você muda raça, corpo, rosto, cabelo e classe quando quiser. Nos níveis 5 e 12 sua classe evolui.' },
 ];
 export function Tour() {

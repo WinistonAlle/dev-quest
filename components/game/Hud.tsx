@@ -12,9 +12,9 @@ const Stat = ({ v, l, color }: { v: string; l: string; color: string }) => <View
 export function Hud({ save }: { save: Save }) {
   const { wide, panel } = useLayout(); const today = dayKey(new Date()), lv = levelInfo(save.xp), b = save.boss, def = b ? bossOf(b.kind) : null, left = daysLeft(today);
   return <View role="region" aria-label="Seu progresso" pointerEvents="box-none" style={{ position: 'absolute', top: wide ? 20 : 10, left: wide ? 24 : 12, right: wide ? panel + 40 : 12, flexDirection: 'row', gap: wide ? 14 : 8, alignItems: 'stretch' }}>
-    <Box nativeID="tour-hud" n={3} inner={{ paddingHorizontal: wide ? 16 : 10, paddingVertical: wide ? 11 : 8, justifyContent: 'center' }} style={{ flex: wide ? undefined : 1, minWidth: 0, minHeight: wide ? 84 : 58 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: wide ? 20 : 10, justifyContent: 'space-between' }}>
-        <View style={{ width: wide ? 128 : 62 }}>{wide ? <T size={14} bold tone="ink">nível {lv.level}</T> : <T size={13} bold tone="ink">nv {lv.level}</T>}<View style={{ marginTop: 4 }}><Bar label={`Experiência: ${lv.current} de ${lv.required}`} value={lv.current} max={lv.required} color={theme.green} blocks={wide ? 16 : 8} h={7} /></View>{wide && <T size={11} tone="muted" style={{ marginTop: 3 }}>{lv.current}/{lv.required} xp</T>}</View>
+    <Box nativeID="tour-hud" n={3} inner={{ paddingHorizontal: wide ? 16 : 10, paddingVertical: wide ? 11 : 8, justifyContent: 'center' }} style={{ flex: wide ? undefined : 1.25, minWidth: 0, minHeight: wide ? 84 : 58 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: wide ? 20 : 8, justifyContent: 'space-between' }}>
+        <View style={{ width: wide ? 128 : 44 }}>{wide ? <T size={14} bold tone="ink">nível {lv.level}</T> : <T size={13} bold tone="ink">nv {lv.level}</T>}<View style={{ marginTop: 4 }}><Bar label={`Experiência: ${lv.current} de ${lv.required}`} value={lv.current} max={lv.required} color={theme.green} blocks={wide ? 16 : 6} h={7} /></View>{wide && <T size={11} tone="muted" style={{ marginTop: 3 }}>{lv.current}/{lv.required} xp</T>}</View>
         <Stat v={String(save.coins)} l="moedas" color={theme.gold} /><Stat v={String(globalStreak(save, today))} l={wide ? 'dias seguidos' : 'dias'} color={theme.red} />
       </View>
     </Box>

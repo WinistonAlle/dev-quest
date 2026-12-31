@@ -1,6 +1,6 @@
 // As regras do jogo. Tudo puro: recebe o save e a hora, devolve outro save e a
 // lista do que aconteceu. Quem encena (3D, som, avisos) só lê os eventos.
-import { ACHIEVEMENTS, BOSSES, DIFF, ITEMS, QUESTS, ROOM_SLOTS, STARTER, bossOf, itemOf } from './catalog';
+import { ACHIEVEMENTS, BOSSES, DIFF, ITEMS, QUESTS, CORE_SLOTS, STARTER, bossOf, itemOf, priceOf, rarityOf } from './catalog';
 import { BODY, CLASS_KEYS, hatOf, outfitOf, rankOf, reviveBody, type Body } from './hero';
 import { addDays, dayKey, daysLeft, weekKey } from './dates';
 import type { DevClass, Difficulty, Frequency, GameEvent, Habit, Outcome, Save, Slot } from './types';
@@ -66,7 +66,7 @@ function award(s: Save, today: string): Outcome {
   const starter = new Set(Object.values(STARTER)); const daily = s.habits.filter(h => h.freq === 'daily');
   const test: Record<string, boolean> = {
     first_commit: s.stats.habits >= 1, code_streak: s.streak.n >= 7, no_days_off: s.streak.n >= 30, senior_dev: levelInfo(s.xp).level >= 10, big_brain: s.stats.todos >= 100, hotfix: s.trophies.length >= 1, exterminador: s.trophies.length >= BOSSES.length,
-    setup_master: ROOM_SLOTS.every(sl => s.owned.some(k => itemOf(k)?.slot === sl && !starter.has(k))), perfect_day: daily.length >= 3 && daily.every(h => isDone(h, today)), poliglota: CLASS_KEYS.filter(c => s.owned.includes(outfitOf(c))).length >= 4, promovido: levelInfo(s.xp).level >= 12, full_stack: (['easy', 'medium', 'hard'] as const).every(d => s.habits.some(h => h.diff === d)),
+    open_house: levelInfo(s.xp).level >= 8, collector: s.owned.filter(k => { const x = itemOf(k); return !!x && !x.cls && (x.price > 0 || !!x.loot); }).length >= 30, legendary: s.owned.some(k => { const x = itemOf(k); return !!x && rarityOf(x) === 'lendario'; }), setup_master: CORE_SLOTS.every(sl => s.owned.some(k => itemOf(k)?.slot === sl && !starter.has(k))), perfect_day: daily.length >= 3 && daily.every(h => isDone(h, today)), poliglota: CLASS_KEYS.filter(c => s.owned.includes(outfitOf(c))).length >= 4, promovido: levelInfo(s.xp).level >= 12, full_stack: (['easy', 'medium', 'hard'] as const).every(d => s.habits.some(h => h.diff === d)),
   };
   const keys = ACHIEVEMENTS.map(a => a.key).filter(k => test[k] && !s.achievements[k]); if (!keys.length) return { save: s, events: [] };
   return { save: { ...s, achievements: { ...s.achievements, ...Object.fromEntries(keys.map(k => [k, today])) } }, events: keys.map(key => ({ type: 'achievement', key })) };
@@ -90,8 +90,8 @@ export const removeTodo = (s: Save, id: string): Save => ({ ...s, todos: s.todos
 export function setClass(s: Save, cls: DevClass, now: Date): Outcome { if (s.cls === cls) return { save: s, events: [] }; const e = { ...s.equipped }; if (e.outfit === outfitOf(s.cls)) e.outfit = outfitOf(cls); if (e.hat === hatOf(s.cls)) e.hat = hatOf(cls); return award({ ...s, cls, equipped: e, owned: [...new Set([...s.owned, outfitOf(cls), hatOf(cls)])] }, dayKey(now)); }
 
 export type BuyBlock = 'owned' | 'loot' | 'class' | 'level' | 'coins' | null;
-export function buyBlock(s: Save, key: string): BuyBlock { const it = itemOf(key); if (!it || s.owned.includes(key)) return 'owned'; if (it.loot) return 'loot'; if (it.cls) return 'class'; if (levelInfo(s.xp).level < it.level) return 'level'; return s.coins < it.price ? 'coins' : null; }
-export function buy(s: Save, key: string, now: Date): Outcome { if (buyBlock(s, key)) return { save: s, events: [] }; const it = itemOf(key)!; return award({ ...s, coins: s.coins - it.price, owned: [...s.owned, key], equipped: { ...s.equipped, [it.slot]: key } }, dayKey(now)); }
+export function buyBlock(s: Save, key: string, day = dayKey(new Date())): BuyBlock { const it = itemOf(key); if (!it || s.owned.includes(key)) return 'owned'; if (it.loot) return 'loot'; if (it.cls) return 'class'; if (levelInfo(s.xp).level < it.level) return 'level'; return s.coins < priceOf(key, day) ? 'coins' : null; }
+export function buy(s: Save, key: string, now: Date): Outcome { const day = dayKey(now); if (buyBlock(s, key, day)) return { save: s, events: [] }; const it = itemOf(key)!; return award({ ...s, coins: s.coins - priceOf(key, day), owned: [...s.owned, key], equipped: { ...s.equipped, [it.slot]: key } }, day); }
 export function equip(s: Save, key: string): Save { const it = itemOf(key); if (!it || !s.owned.includes(key)) return s; const off = ['hat', 'face', 'back'].includes(it.slot) && s.equipped[it.slot] === key; return { ...s, equipped: { ...s.equipped, [it.slot]: off ? undefined : key } as Partial<Record<Slot, string>> }; }
 
 const OLD_HAIR: Record<string, Partial<Body>> = { hair_basic: { hair: 'messy' }, hair_long: { hair: 'long' }, hair_spiky: { hair: 'spiky', hairColor: 'h5' }, hair_mohawk: { hair: 'mohawk', hairColor: 'h12' } }, OLD_TONE: Record<string, string> = { tone_1: 's2', tone_2: 's4', tone_3: 's7', tone_4: 's9', tone_5: 'f5' }, REFUND: Record<string, number> = { tone_5: 250, hair_spiky: 90, hair_mohawk: 280 };

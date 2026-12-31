@@ -1,32 +1,12 @@
-import { getDayPhase, mapWeatherCode, SKY_PALETTES } from '@/lib/game/sky';
+import { getDayPhase, clockText, hourOf, mapWeatherCode, routineAt, skyAt, solarHour } from '@/lib/game/sky';
 
-describe('getDayPhase', () => {
-  it('manhã: 6h-10h', () => {
-    expect(getDayPhase(6)).toBe('morning');
-    expect(getDayPhase(10)).toBe('morning');
-  });
-  it('dia: 11h-16h', () => {
-    expect(getDayPhase(11)).toBe('day');
-    expect(getDayPhase(16)).toBe('day');
-  });
-  it('entardecer: 17h-19h', () => {
-    expect(getDayPhase(17)).toBe('sunset');
-    expect(getDayPhase(19)).toBe('sunset');
-  });
-  it('noite: 20h-5h', () => {
-    expect(getDayPhase(20)).toBe('night');
-    expect(getDayPhase(0)).toBe('night');
-    expect(getDayPhase(5)).toBe('night');
-  });
-});
-
-describe('SKY_PALETTES', () => {
-  it('tem paleta completa para as 4 fases', () => {
-    for (const phase of ['morning', 'day', 'sunset', 'night'] as const) {
-      expect(SKY_PALETTES[phase].top).toMatch(/^#/);
-      expect(SKY_PALETTES[phase].bottom).toMatch(/^#/);
-    }
-  });
+describe('a hora do quarto é a hora de verdade', () => {
+  it('fases do dia', () => { for (const [h, p] of [[5, 'night'], [6, 'morning'], [9.4, 'morning'], [12, 'day'], [17.5, 'sunset'], [21, 'night'], [0, 'night']] as const) expect(getDayPhase(h)).toBe(p); });
+  it('relógio com minutos', () => { expect(hourOf(new Date(2026, 11, 31, 9, 24))).toBeCloseTo(9.4); expect(clockText(9.4)).toBe('09:24'); expect(clockText(23.999)).toBe('23:59'); });
+  it('às 9h24 é dia claro e às 22h é noite', () => { const m = skyAt(9.4), n = skyAt(22); expect(m.night).toBe(0); expect(m.wall).toBeGreaterThan(1.8); expect(n.night).toBeGreaterThan(0.9); expect(n.lamp).toBe(1); });
+  it('a luz desliza, sem pulo entre um minuto e outro, nem na meia-noite', () => { for (let i = 0; i < 1440; i++) { const a = skyAt(i / 60), b = skyAt(((i + 1) % 1440) / 60); expect(Math.abs(a.night - b.night)).toBeLessThan(0.02); expect(Math.abs(a.hi - b.hi)).toBeLessThan(0.03); } });
+  it('nascer e pôr do sol reais esticam o dia', () => { expect(solarHour(5.2, 5.2, 18.8)).toBeCloseTo(6); expect(solarHour(18.8, 5.2, 18.8)).toBeCloseTo(18); expect(solarHour(9.4)).toBe(9.4); });
+  it('o herói dorme de madrugada e trabalha de dia', () => { expect(routineAt(2)).toBe('sleep'); expect(routineAt(7)).toBe('coffee'); expect(routineAt(9.4)).toBe('desk'); expect(routineAt(21)).toBe('relax'); });
 });
 
 describe('mapWeatherCode (WMO / Open-Meteo)', () => {

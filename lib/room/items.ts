@@ -1,16 +1,17 @@
 // Todos os móveis do quarto, modelados em código. Convenção: cada peça é
 // construída olhando para +z; a montagem (engine.ts) a encosta na parede certa.
 import * as THREE from 'three';
-import { C, Part, at, ball, box, canvasTex, codeScreen, crtScreen, cone, cyl, group, hsl, mat, mesh, screenMat, torus, tube } from './kit';
+import { ambient, C, Part, at, ball, box, canvasTex, codeScreen, crtScreen, cone, cyl, group, hsl, mat, mesh, part, screenMat, torus, tube } from './kit';
+import { HOUSE } from './items-casa';
+import { BEDROOM, BEDROOM_WINDOWS } from './items-quarto';
 
 export const DESK_H = 1.0;
 export const SEAT_H = 0.66;
 
-const part = (obj: THREE.Object3D, update?: Part['update']): Part => ({ obj, update });
 const grainTex = (base: string, dark: string) => { const t = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 150; i++) { const y = (i * 53.7) % h; g.strokeStyle = `rgba(${dark},${0.05 + (i % 6) * 0.035})`; g.lineWidth = 0.7 + (i % 4) * 0.6; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 9 * Math.sin(i), w * 0.6, y - 9 * Math.cos(i), w, y + 4); g.stroke(); } }).tex; return t; };
-const pine = () => new THREE.MeshStandardMaterial({ map: grainTex('#c08550', '70,32,10'), roughness: 0.5 });
-const walnut = () => new THREE.MeshStandardMaterial({ map: grainTex('#7d4a30', '25,8,2'), roughness: 0.42 });
-const metal = () => mat(0x30344d, { rough: 0.35, metal: 0.7 });
+export const pine = () => new THREE.MeshStandardMaterial({ map: grainTex('#c08550', '70,32,10'), roughness: 0.5 });
+export const walnut = () => new THREE.MeshStandardMaterial({ map: grainTex('#7d4a30', '25,8,2'), roughness: 0.42 });
+export const metal = () => mat(0x30344d, { rough: 0.35, metal: 0.7 });
 
 // ---------- mesas (3.6 de largura, 1.15 de profundidade) ----------
 function deskBasic() {
@@ -100,7 +101,7 @@ const kbMech = () => keyboard({ body: 0x1d2036, keys: x => new THREE.Color(x > 0
 const kbRgb = () => keyboard({ body: 0x10121f, keys: (x, t) => hsl(x * 0.8 - t * 0.25, 1, 0.55).multiplyScalar(0.95), glow: 1, anim: true });
 
 // ---------- mouse e periféricos ----------
-const mouse = (c: number) => group(ball(0.075, c, 0, 0.035, 0, 0.72, 0.6, 1.15), box(0.012, 0.012, 0.04, 0x222539, 0, 0.078, -0.035, 0.005));
+export const mouse = (c: number) => group(ball(0.075, c, 0, 0.035, 0, 0.72, 0.6, 1.15), box(0.012, 0.012, 0.04, 0x222539, 0, 0.078, -0.035, 0.005));
 const perSimple = () => part(at(mouse(0xe8dfc6), 0.68, 0, 0.12));
 function perGaming(): Part {
   const rim = mat(C.pink, { glow: 2.4 }); const g = group(box(1.75, 0.012, 0.5, rim, 0.18, 0.005, 0.1, 0.006), box(1.72, 0.018, 0.47, mat(0x12142a, { rough: 0.95 }), 0.18, 0.008, 0.1, 0.008));
@@ -147,7 +148,7 @@ function pcReactor() {
 }
 
 // ---------- cadeiras: assento sempre em SEAT_H ----------
-function casters(g: THREE.Group, m: THREE.Material) {
+export function casters(g: THREE.Group, m: THREE.Material) {
   for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 + 0.3; const leg = box(0.42, 0.05, 0.07, m, 0.2, 0, 0, 0.02); const p = at(group(leg), 0, 0.12, 0, -a); g.add(p, ball(0.055, 0x0d0e18, Math.cos(a) * 0.4, 0.055, Math.sin(a) * 0.4)); }
   g.add(cyl(0.04, 0.05, 0.42, mat(0x8890b0, { metal: 0.8, rough: 0.3 }), 0, 0.34, 0));
 }
@@ -174,8 +175,8 @@ function chErgo() {
 }
 
 // ---------- janelas (z = 0 é a parede; o céu vem do motor) ----------
-type Win = (sky: THREE.Texture) => Part;
-const skyPane = (geo: THREE.BufferGeometry, sky: THREE.Texture) => mesh(geo, screenMat(sky, 1.15), 0, 0, 0.03, false);
+export type Win = (sky: THREE.Texture) => Part;
+export const skyPane = (geo: THREE.BufferGeometry, sky: THREE.Texture) => mesh(geo, screenMat(sky, 1.15), 0, 0, 0.03, false);
 const winRound: Win = sky => {
   const f = mat(0x4c55a0, { rough: 0.5 }); const pane = new THREE.CircleGeometry(0.72, 48);
   return part(group(skyPane(pane, sky), torus(0.76, 0.085, f, 0, 0, 0.05), box(0.05, 1.44, 0.06, f, 0, 0, 0.06), box(1.44, 0.05, 0.06, f, 0, 0, 0.06)));
@@ -206,7 +207,7 @@ function wallPoster(): Part {
 function wallClock(): Part {
   const g = group(cyl(0.52, 0.52, 0.09, mat(C.red, { rough: 0.4 }), 0, 0, 0.05, 40).rotateX(Math.PI / 2), mesh(new THREE.CircleGeometry(0.44, 40), mat(0xfff3dc), 0, 0, 0.1)); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.add(box(0.025, i % 3 ? 0.05 : 0.1, 0.01, 0x1b1e33, Math.sin(a) * 0.37, Math.cos(a) * 0.37, 0.108, 0.004)); (g.children[g.children.length - 1] as THREE.Object3D).rotation.z = -a; }
   const hand = (len: number, w: number, c: number) => { const p = group(box(w, len, 0.015, c, 0, len / 2, 0, 0.005)); p.position.z = 0.12; g.add(p); return p; }; const h = hand(0.2, 0.035, 0x1b1e33), m = hand(0.31, 0.025, 0x1b1e33), s = hand(0.35, 0.012, C.red);
-  return part(g, () => { const d = new Date(); s.rotation.z = -d.getSeconds() / 60 * 6.283; m.rotation.z = -d.getMinutes() / 60 * 6.283; h.rotation.z = -((d.getHours() % 12) + d.getMinutes() / 60) / 12 * 6.283; });
+  return part(g, () => { const d = new Date(); s.rotation.z = -d.getSeconds() / 60 * 6.283; m.rotation.z = -(ambient.hour % 1) * 6.283; h.rotation.z = -(ambient.hour % 12) / 12 * 6.283; });
 }
 function wallFloppy(): Part {
   const au = mat(C.gold, { metal: 0.85, rough: 0.28 }); return part(group(box(1.15, 1.15, 0.06, 0x14162a, 0, 0, 0.03), box(0.8, 0.8, 0.06, au, 0, 0, 0.08, 0.04), box(0.44, 0.24, 0.03, mat(0xfff0b8, { metal: 0.6, rough: 0.3 }), 0.03, 0.27, 0.12, 0.01), box(0.09, 0.17, 0.035, 0x14162a, 0.13, 0.27, 0.125, 0.005), box(0.58, 0.34, 0.02, 0xfff3dc, 0, -0.18, 0.115, 0.01), ...[0, 1, 2].map(i => box(0.44, 0.02, 0.01, 0xb99b45, 0, -0.1 - i * 0.08, 0.128, 0.003))));
@@ -220,24 +221,20 @@ function envMessy(): Part {
   [[1.55, 1.05, C.red], [1.7, 1.2, C.green]].forEach(([x, z, c]) => g.add(cyl(0.06, 0.06, 0.2, mat(c, { metal: 0.6, rough: 0.3 }), x, 0.1, z))); const fallen = cyl(0.06, 0.06, 0.2, mat(C.cyan, { metal: 0.6, rough: 0.3 }), 1.35, 0.06, 0.85); fallen.rotation.set(Math.PI / 2, 0, 0.6); g.add(fallen);
   [0x3f6fb5, 0x35609e, 0x4d7dc4].forEach((c, i) => g.add(ball(0.2, c, 0.15 + i * 0.16, 0.07, 1.6 + (i % 2) * 0.12, 1.1, 0.42, 0.9))); return part(g);
 }
-function plantPot(leaf: number, n = 9, s = 1) {
+export function plantPot(leaf: number, n = 9, s = 1) {
   const g = group(cyl(0.27, 0.2, 0.42, 0xd2693c, 0, 0.21, 0), cyl(0.3, 0.3, 0.08, 0xde7a4b, 0, 0.42, 0), cyl(0.25, 0.25, 0.02, 0x3a2418, 0, 0.455, 0)); const sway: THREE.Object3D[] = [];
   const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.bezierCurveTo(0.26, 0.03, 0.24, 0.34, 0, 0.5); shape.bezierCurveTo(-0.24, 0.34, -0.26, 0.03, 0, 0); const lg = new THREE.ShapeGeometry(shape, 12); const pos = lg.attributes.position; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); pos.setZ(i, -Math.abs(x) * 0.35 - y * y * 0.5); } lg.computeVertexNormals();
   for (let i = 0; i < n; i++) { const a = i * 2.4, tilt = 0.3 + (i % 3) * 0.27, len = 0.5 + ((i * 7) % 5) * 0.09; const lm = mat(leaf, { rough: 0.5 }); lm.color.offsetHSL((i % 3) * 0.012, 0, (i % 4 - 1.5) * 0.03); lm.side = THREE.DoubleSide; const lf = mesh(lg, lm, 0, len, 0); lf.rotation.x = -0.5; const p = group(cyl(0.014, 0.018, len, 0x2f7a45, 0, len / 2, 0, 8), lf); p.rotation.order = 'YXZ'; p.rotation.set(tilt, a, 0); p.position.y = 0.44; g.add(p); sway.push(p); }
   g.scale.setScalar(s); return part(g, t => sway.forEach((p, i) => { p.rotation.z = Math.sin(t * 0.9 + i) * 0.025; }));
 }
-function rug(c1: string, c2: string, x: number, z: number, r = 1.05) {
-  const tex = canvasTex(256, 256, (g, w) => { for (let i = 6; i > 0; i--) { g.fillStyle = i % 2 ? c1 : c2; g.beginPath(); g.arc(w / 2, w / 2, w / 2 * i / 6, 0, 7); g.fill(); } }).tex; const o = mesh(new THREE.CylinderGeometry(r, r, 0.025, 56), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }), x, 0.013, z); o.castShadow = false; return o;
-}
-function envPlant(): Part { const p = plantPot(0x35a85a, 11, 1.15); at(p.obj, 2.02, 0, -1.98); const q = plantPot(0x57b86b, 7, 0.6); at(q.obj, 2.12, 0, -1.25); return part(group(p.obj, q.obj, rug('#3f4a9a', '#323b80', 0.75, 0.75)), (t, d) => { p.update!(t, d); q.update!(t + 2, d); }); }
+function envPlant(): Part { const p = plantPot(0x35a85a, 11, 1.15); at(p.obj, 1.86, 0, -2.02); const q = plantPot(0x57b86b, 7, 0.6); at(q.obj, -2.1, 0, 1.75); return part(group(p.obj, q.obj), (t, d) => { p.update!(t, d); q.update!(t + 2, d); }); }
 function envPro(): Part {
-  const p = plantPot(0x35a85a, 11, 1.1); at(p.obj, 2.02, 0, -1.98); const a = mat(C.cyan, { glow: 2.6 }), b = mat(C.pink, { glow: 2.6 }); const g = group(p.obj, rug('#2d2a63', '#46308a', 0.75, 0.75, 1.15), box(4.9, 0.035, 0.035, a, 0, 0.2, -2.4, 0.015), box(0.035, 0.035, 4.9, b, -2.4, 0.2, 0, 0.015));
-  const lamp = group(cyl(0.18, 0.2, 0.04, metal(), 0, 0.02, 0), box(0.05, 2.1, 0.05, metal(), 0, 1.06, 0, 0.02), box(0.03, 1.9, 0.03, mat(C.gold, { glow: 2.2 }), 0.035, 1.08, 0.035, 0.01)); g.add(at(lamp, -2.1, 0, 2.1)); const l = new THREE.PointLight(0xffb13c, 4, 3.4, 1.9); l.position.set(-1.8, 1.3, 1.9); g.add(l);
+  const p = plantPot(0x35a85a, 11, 1.1); at(p.obj, 1.86, 0, -2.02); const a = mat(C.cyan, { glow: 2.6 }), b = mat(C.pink, { glow: 2.6 }); const g = group(p.obj, box(5.7, 0.035, 0.035, a, 0.4, 0.2, -2.4, 0.015), box(0.035, 0.035, 5.7, b, -2.4, 0.2, 0.4, 0.015));
   return part(g, (t, d) => { p.update!(t, d); a.emissive.copy(hsl(t * 0.05 + 0.5)); a.color.copy(a.emissive); b.emissive.copy(hsl(t * 0.05 + 0.85)); b.color.copy(b.emissive); });
 }
 
 // ---------- mascotes (andam/flutuam num laço perto da origem local) ----------
-const eye = (x: number, y: number, z: number, r = 0.035, c = 0x10121f) => { const e = group(ball(r, c), ball(r * 0.35, mat(0xffffff, { glow: 1 }), r * 0.35, r * 0.4, r * 0.75)); e.position.set(x, y, z); return e; };
+export const eye = (x: number, y: number, z: number, r = 0.035, c = 0x10121f) => { const e = group(ball(r, c), ball(r * 0.35, mat(0xffffff, { glow: 1 }), r * 0.35, r * 0.4, r * 0.75)); e.position.set(x, y, z); return e; };
 function petDuck(): Part {
   const y = mat(0xffd23c, { rough: 0.35 }); const g = group(ball(0.2, y, 0, 0.18, 0, 0.95, 0.82, 1.2), ball(0.14, y, 0, 0.42, 0.1), cone(0.05, 0.1, 0xff8a2b, 0, 0.4, 0.26), eye(-0.06, 0.46, 0.21, 0.022), eye(0.06, 0.46, 0.21, 0.022), cone(0.07, 0.15, y, 0, 0.27, -0.24)); g.children[2].rotation.x = Math.PI / 2; g.children[5].rotation.x = -0.9;
   const o = group(g); return part(o, t => { const hop = Math.abs(Math.sin(t * 3)) * (Math.sin(t * 0.4) > 0 ? 1 : 0); g.position.y = hop * 0.09; g.rotation.y = Math.sin(t * 0.4) * 0.9 + 0.7; });
@@ -263,19 +260,22 @@ export function deskLamp() {
   const headG = group(shade, ball(0.052, mat(0xffd9a0, { glow: 4 }), 0, -0.05, 0)); headG.position.set(0.12, 0.56, 0.2); headG.rotation.set(-0.45, 0, 0.35);
   return group(cyl(0.12, 0.135, 0.035, m, 0, 0.017, 0), tube([[0, 0.02, 0], [-0.1, 0.34, -0.02], [0.1, 0.64, 0.14]], 0.012, k, false, 0.1), ball(0.024, k, -0.1, 0.34, -0.02), headG);
 }
-/** Estante baixa sob a janela: livros, cacto, rádio, disquetes. */
+/** Mostrador que acompanha a hora do quarto. */
+export function clockFace(w: number, h: number, color = '#ffb347') { let seen = -1; const s = canvasTex(256, 96, (g, W, H) => { g.fillStyle = '#120c08'; g.fillRect(0, 0, W, H); const m = Math.floor(ambient.hour * 60 + 0.001) % 1440; g.fillStyle = color; g.font = 'bold 74px "JetBrains Mono", JetBrainsMono_700Bold, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`, W / 2, H / 2 + 5, W * 0.92); }); return { obj: mesh(new THREE.PlaneGeometry(w, h), screenMat(s.tex, 1.3), 0, 0, 0, false), tick: () => { const m = Math.floor(ambient.hour * 60 + 0.001); if (m !== seen) { seen = m; s.redraw(); } } }; }
+/** Estante baixa sob a janela: livros, cacto, rádio-relógio, disquetes. */
 export function lowShelf() {
   const w = walnut(), d = mat(0x3b2118); const g = group(box(2.3, 0.06, 0.38, w, 0, 0.62, 0), box(2.3, 0.05, 0.38, w, 0, 0.06, 0), box(0.05, 0.6, 0.38, w, -1.12, 0.32, 0), box(0.05, 0.6, 0.38, w, 1.12, 0.32, 0), box(0.04, 0.54, 0.34, w, -0.25, 0.33, 0), box(2.24, 0.56, 0.02, d, 0, 0.33, -0.17));
   const cs = [0xe94560, 0x2f6fb0, 0xffc93c, 0x35a85a, 0x8b5cff, 0xe9e2cf, 0xd2693c, 0x24305f]; let x = -1.05; for (let i = 0; x < -0.33; i++) { const t = 0.045 + (i * 7 % 5) * 0.011, h = 0.3 + (i * 11 % 6) * 0.028; const b = box(t, h, 0.25, mat(cs[(i * 3) % 8], { rough: 0.75 }), x + t / 2, 0.09 + h / 2, 0.02, 0.006); if (i % 6 === 5) b.rotation.z = -0.12; g.add(b, box(t * 0.7, 0.014, 0.004, mat(0xf4e7c0), x + t / 2, 0.09 + h * 0.8, 0.147, 0.001)); x += t + 0.006; }
   g.add(box(0.5, 0.34, 0.3, mat(0xb98555, { rough: 0.95 }), 0.1, 0.26, 0.01, 0.015), box(0.5, 0.045, 0.302, mat(0xd8b27e, { rough: 0.9 }), 0.1, 0.3, 0.011, 0.004)); [0, 1, 2, 3].forEach(i => g.add(at(box(0.34, 0.034, 0.27, cs[(i + 1) % 8], 0, 0, 0, 0.006), 0.72, 0.105 + i * 0.038, 0.01, i * 0.12)));
   const cactus = group(cyl(0.075, 0.058, 0.1, 0xd2693c, 0, 0.05, 0), mesh(new THREE.CapsuleGeometry(0.05, 0.13, 6, 14), 0x4fa866, 0, 0.18, 0), at(mesh(new THREE.CapsuleGeometry(0.022, 0.05, 5, 10), 0x4fa866), 0.07, 0.21, 0), ball(0.022, mat(C.pink, { glow: 0.4 }), 0, 0.3, 0)); g.add(at(cactus, 0.92, 0.65, 0.03));
-  const radio = group(box(0.36, 0.2, 0.13, mat(0x2b6f77, { rough: 0.4 }), 0, 0.1, 0, 0.03), cyl(0.06, 0.06, 0.012, 0xe9e2cf, -0.09, 0.1, 0.068).rotateX(Math.PI / 2), box(0.11, 0.045, 0.01, mat(0xffb347, { glow: 1.6 }), 0.085, 0.13, 0.066, 0.004), box(0.008, 0.24, 0.008, metal(), 0.14, 0.31, -0.03, 0.003)); g.add(at(radio, -0.72, 0.65, 0.02, 0.18));
-  return g;
+  const radio = group(box(0.56, 0.25, 0.16, mat(0x2b6f77, { rough: 0.4 }), 0, 0.125, 0, 0.035), box(0.46, 0.17, 0.01, 0x120c08, 0, 0.13, 0.078, 0.01), box(0.008, 0.24, 0.008, metal(), 0.22, 0.36, -0.03, 0.003)); const face = clockFace(0.42, 0.157); radio.add(at(face.obj, 0, 0.13, 0.085)); g.add(at(radio, -0.62, 0.65, 0.04, 0.22));
+  return part(g, face.tick);
 }
 /** Varal de lâmpadas no alto da parede da janela. */
-export function fairyLights() { const pts: [number, number, number][] = Array.from({ length: 25 }, (_, i) => { const u = i / 24; return [-2.3 + u * 4.6, 3.5 - Math.abs(Math.sin(u * Math.PI * 3)) * 0.3, 0.05]; }); const bulbs = [0, 1, 2].map(() => mat(0xffb765, { glow: 2.6 })); const g = group(tube(pts, 0.007, 0x0d0f1c, false, 0.5)); pts.forEach((p, i) => { const b = ball(0.032, bulbs[i % 3], p[0], p[1] - 0.045, p[2]); b.castShadow = false; g.add(b); }); return { obj: g, update: (t: number) => bulbs.forEach((b, i) => { b.emissiveIntensity = 2.1 + Math.sin(t * 1.3 + i * 2.1) * 0.9; }) }; }
+export function fairyLights() { const pts: [number, number, number][] = Array.from({ length: 25 }, (_, i) => { const u = i / 24; return [-2.3 + u * 4.6, 3.5 - Math.abs(Math.sin(u * Math.PI * 3)) * 0.3, 0.05]; }); const bulbs = [0, 1, 2].map(() => mat(0xffb765, { glow: 2.6 })); const g = group(tube(pts, 0.007, 0x0d0f1c, false, 0.5)); pts.forEach((p, i) => { const b = ball(0.032, bulbs[i % 3], p[0], p[1] - 0.045, p[2]); b.castShadow = false; g.add(b); }); return { obj: g, update: (t: number) => bulbs.forEach((b, i) => { b.emissiveIntensity = (2.1 + Math.sin(t * 1.3 + i * 2.1) * 0.9) * (0.06 + 0.94 * ambient.night); }) }; }
 
 export const ITEMS: Record<string, () => Part> = {
+  ...BEDROOM, ...HOUSE,
   desk_basic: deskBasic, desk_normal: deskNormal, desk_waterfall: deskWaterfall, desk_standing: deskStanding,
   monitor_crt: monCrt, monitor_24: mon24, monitor_ultrawide: monUltra, monitor_triple: monTriple,
   keyboard_membrane: kbMembrane, keyboard_mechanical: kbMech, keyboard_custom_rgb: kbRgb,
@@ -286,4 +286,4 @@ export const ITEMS: Record<string, () => Part> = {
   env_messy: envMessy, env_plant: envPlant, env_pro_lighting: envPro,
   pet_duck: petDuck, pet_cat: petCat, pet_drone: petDrone, pet_bug: petBug,
 };
-export const WINDOWS: Record<string, Win> = { window_round: winRound, window_panoramic: winPano, window_neon: winNeon };
+export const WINDOWS: Record<string, Win> = { window_round: winRound, window_panoramic: winPano, window_neon: winNeon, ...BEDROOM_WINDOWS };

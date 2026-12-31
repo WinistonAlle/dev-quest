@@ -1,6 +1,6 @@
 import { addHabit, bossHp, buy, buyBlock, completeHabit, completeTodo, addTodo, damage, editHabit, equip, globalStreak, isDone, levelInfo, liveStreak, newSave, refresh, removeHabit, reviveSave, setClass } from '@/lib/core/game';
 import { addDays, dayKey, daysLeft, weekKey } from '@/lib/core/dates';
-import { BOSSES, ITEMS, STARTER } from '@/lib/core/catalog';
+import { BOSSES, ITEMS, ROOMS, STARTER, SLOT_LABEL, dealsOf, itemOf, priceOf, rarityOf, roomOf } from '@/lib/core/catalog';
 import { BODY, BODY_OPTIONS, CLASS_KEYS, SKINS, randomBody, reviveBody } from '@/lib/core/hero';
 import type { Save } from '@/lib/core/types';
 
@@ -86,5 +86,20 @@ describe('aparência', () => {
   it('save antigo: pele e cabelo viram corpo, compra volta em moedas, capa e acessório continuam', () => {
     const { body: _b, ...old } = start({ coins: 10 }); const r = reviveSave({ ...old, owned: ['tone_5', 'hair_mohawk', 'outfit_cape', 'acc_glasses'], equipped: { ...STARTER, skin_tone: 'tone_4', hair: 'hair_mohawk', outfit: 'outfit_cape', accessory: 'acc_glasses' } }, at(MON))!;
     expect(r.coins).toBe(540); expect(r.body).toMatchObject({ skin: 's9', hair: 'mohawk' }); expect(r.equipped).toMatchObject({ outfit: 'outfit_cape', back: 'back_cape', face: 'acc_glasses' }); expect(r.equipped.hat).toBeUndefined(); expect(reviveSave(r, at(MON))!.coins).toBe(540);
+  });
+});
+
+describe('casa, raridade e ofertas', () => {
+  it('chaves únicas, e todo canto tem peça inicial grátis e um cômodo', () => {
+    expect(new Set(ITEMS.map(i => i.key)).size).toBe(ITEMS.length);
+    for (const r of ROOMS) for (const sl of r.slots) { expect(roomOf(sl)).toBe(r.key); expect(SLOT_LABEL[sl]).toBeTruthy(); expect(itemOf(STARTER[sl]!)?.price).toBe(0); }
+  });
+  it('nada à venda num cômodo antes de ele abrir', () => { for (const i of ITEMS) { const r = ROOMS.find(x => x.slots.includes(i.slot)); if (r && !i.loot) expect(i.level).toBeGreaterThanOrEqual(r.level); } });
+  it('tudo na casa responde ao toque', () => { expect(ITEMS.filter(i => ROOMS.some(r => r.slots.includes(i.slot)) && !i.say).map(i => i.key)).toEqual([]); });
+  it('raridade acompanha o preço', () => { expect(rarityOf(itemOf('sofa_old')!)).toBe('comum'); expect(rarityOf(itemOf('pet_bug')!)).toBe('lendario'); });
+  it('três ofertas por dia, iguais o dia todo e trocadas no seguinte', () => { const a = dealsOf(MON); expect(Object.keys(a)).toHaveLength(3); expect(dealsOf(MON)).toEqual(a); expect(dealsOf('2026-12-29')).not.toEqual(a); for (const [k, v] of Object.entries(a)) { expect(v).toBeLessThan(itemOf(k)!.price); expect(priceOf(k, MON)).toBe(v); } });
+  it('comprar na oferta cobra o preço da oferta', () => { const [k, v] = Object.entries(dealsOf(MON))[0]; const r = buy(start({ coins: v, xp: 99999 }), k, at(MON)); expect(r.save.coins).toBe(0); expect(r.save.owned).toContain(k); });
+  it('save antigo ganha as peças iniciais dos cômodos novos sem perder nada', () => {
+    const s = start({ coins: 777 }); const old = { ...s, owned: s.owned.filter(k => !k.startsWith('sofa')), equipped: { ...s.equipped, desk: 'desk_basic' } } as Save; delete old.equipped.sofa; const r = reviveSave(old, at(MON))!; expect(r.coins).toBe(777); expect(r.equipped.sofa).toBe('sofa_old'); expect(r.owned).toContain('sofa_old');
   });
 });

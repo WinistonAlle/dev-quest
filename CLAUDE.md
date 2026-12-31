@@ -22,10 +22,12 @@ PW=<playwright> node tools/build-telas.mjs   # refaz public/telas (fotos do app 
 |---|---|
 | `lib/core/game.ts` | Todas as regras, puras: `(save, agora) => { save, events }`. Sem tela, sem rede |
 | `lib/core/catalog.ts` | Itens, preços, níveis, chefes, classes, conquistas, missões |
+| `lib/core/home.ts` | Os 4 cômodos (quarto nv 1, sala 3, cozinha 5, terraço 8), os cantos de cada um e uns 140 itens. Raridade sai do preço (`rarityOf`); 3 ofertas por dia (`dealsOf`) |
+| `lib/game/sky.ts` + `lib/weather.ts` | Luz contínua pela hora do aparelho (`skyAt`), nascer e pôr do sol reais se a pessoa liberar a localização, rotina do herói (`routineAt`). `?hora=21:30` na URL finge outro horário |
 | `lib/core/hero.ts` | Corpo do herói (raça, pele, cabelo, altura, peso...) e as 8 classes com promoção nos níveis 5 e 12 |
 | `lib/core/dates.ts` | "Hoje" e "semana" no fuso do aparelho. Nunca usar `toISOString()` para o dia |
 | `lib/core/store.ts` | O save vivo em `localStorage` (`habitexe.save`), eventos e desfazer |
-| `lib/room/` | Motor 3D em three.js puro: `engine` (cena, câmera, golpes), `items`, `character` (corpo e movimento), `look` (rosto, cabelo, roupa, arma), `bosses`, `arena` (palco do chefe) |
+| `lib/room/` | Motor 3D em three.js puro: `engine` (cena, câmera, golpes), `places` (onde cada canto fica e a casca de cada cômodo), `items` + `items-quarto` + `items-casa` (modelos), `bits` (peças de montar), `character` (corpo e movimento), `look` (rosto, cabelo, roupa, arma), `bosses`, `arena` (palco do chefe) |
 | `components/game/Stage.web.tsx` | Um único canvas que nunca desmonta. As telas só pedem câmera e prévia com `useStage()` |
 | `components/game/` | HUD, painel, avisos, tour com máscara |
 | `lib/cloud.ts` + `lib/supabase.ts` | Conta opcional. Sem Supabase configurado, tudo de conta some da interface |
@@ -36,7 +38,7 @@ PW=<playwright> node tools/build-telas.mjs   # refaz public/telas (fotos do app 
 ## Regras que não podem quebrar
 - **Nada demoníaco nem do oculto:** o dono é cristão e pediu para tirar (31/12/2026). Sem inferno, demônio, chifre, caveira, fantasma, bruxaria ou ritual, em raça, item, chefe, ícone ou texto. A raça Infernal virou Anjo (`reviveBody` converte saves antigos).
 - **Classes:** mundo neon/geek, nada medieval (o dono não gostou de mago, paladino etc.): Hacker, Gamer, Ronin Neon, Astronauta, Cientista Maluco, Skatista, Caçador de Recompensas, DJ. As **chaves internas são antigas** (`security`, `frontend`, `backend`, `devops`, `data`, `mobile`, `qa`, `indie`) e não mudam, porque estão nos saves.
-- **Item novo:** entra em `catalog.ts` e em `lib/room/items.ts` (quarto) ou `lib/room/look.ts` (roupa) com a mesma chave, e ganha miniatura.
+- **Item novo:** entra em `catalog.ts` e em `lib/room/items-quarto.ts` ou `items-casa.ts` (casa) ou `lib/room/look.ts` (roupa) com a mesma chave, e ganha miniatura.
 - **Desfazer** só vale para a última jogada (`undoTo`); voltar um save antigo apagaria as seguintes.
 - **Perder a sequência** nunca tira moedas, XP ou itens.
 - **Nada inventado na landing:** sem depoimento, número de usuários ou uptime falsos.
@@ -44,6 +46,8 @@ PW=<playwright> node tools/build-telas.mjs   # refaz public/telas (fotos do app 
 - Texto para o usuário sem travessão. Fonte de pixel (`Px`) só em múltiplos de 8.
 - Feature nova ganha passo no `Tour.tsx`.
 
+- **Hora real:** nada de luz fixa. Item que depende da hora lê `ambient.hour`/`ambient.night` (`kit.ts`). De dia o quarto tem que parecer dia (pedido do dono).
+- **Toque:** todo item da casa tem `say` e reage (`tap`). Cômodo só é montado na primeira visita (`fill`), e o corte espera os shaders (`visit`).
 - **Motor 3D:** mudança de cena passa pela fila `safe()` até os shaders compilarem. Antisserrilhado só na `ScenePass`: no composer inteiro dobra o custo por quadro.
 - **Aparência e troca de classe** são sempre grátis.
 

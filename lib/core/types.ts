@@ -4,7 +4,13 @@ export type Frequency = 'daily' | 'weekly';
 export type DevClass = 'frontend' | 'backend' | 'devops' | 'security' | 'data' | 'mobile' | 'qa' | 'indie';
 export type Slot =
   | 'desk' | 'chair' | 'monitor' | 'keyboard' | 'peripherals' | 'pc' | 'window' | 'wall' | 'environment' | 'pet'
+  | 'bed' | 'rug' | 'lamp' | 'hobby' | 'toy'
+  | 'sofa' | 'tv' | 'table' | 'art' | 'music' | 'nook' | 'play'
+  | 'fridge' | 'stove' | 'coffee' | 'food' | 'dining' | 'helper'
+  | 'train' | 'garden' | 'lounge' | 'grill' | 'air'
   | 'outfit' | 'hat' | 'face' | 'back';
+export type RoomKey = 'quarto' | 'sala' | 'cozinha' | 'terraco';
+export type Rarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario';
 export type BossKind = 'bug' | 'deadline' | 'legacy' | 'merge' | 'meeting' | 'panic';
 
 export interface Habit { id: string; name: string; freq: Frequency; diff: Difficulty; streak: number; best: number; last: string | null; created: string }

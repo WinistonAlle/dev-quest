@@ -34,13 +34,13 @@ export function Toasts() {
       } }); const t = timers.current; return () => { off(); t.forEach(clearTimeout); }; }, []);
   const it = loot?.item ? itemOf(loot.item) : null;
   return <>
-    <View pointerEvents="box-none" aria-live="polite" style={{ position: 'absolute', left: wide ? 24 : 12, right: wide ? panel + 40 : 12, bottom: wide ? 24 : height - stageH + 22, gap: 8, alignItems: wide ? 'flex-start' : 'stretch', zIndex: 30 }}>
+    <View pointerEvents="box-none" aria-live="polite" style={{ position: 'absolute', left: wide ? 24 : 12, right: wide ? panel + 40 : 12, bottom: wide ? 88 : height - stageH + 64, gap: 8, alignItems: wide ? 'flex-start' : 'stretch', zIndex: 30 }}>
       {list.slice(wide ? -3 : -2).map(t => <Rise key={t.id}><Box line={t.color} n={3} inner={{ paddingLeft: 16, paddingRight: 8, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52 }}><View style={{ flexShrink: 1, flexGrow: 1 }}><T size={14} bold tone="ink">{t.title}</T>{t.body && <T size={12} tone="muted">{t.body}</T>}</View>{t.undo?.live() && <Btn small kind="ghost" label="desfazer" onPress={() => { t.undo!.run(); close(t.id); }} />}</Box></Rise>)}
     </View>
     {loot && <View role="dialog" aria-modal aria-label="Chefe derrotado" style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(8,9,18,.78)', alignItems: 'center', justifyContent: 'center', padding: 20, zIndex: 40 }}><Rise style={{ width: '100%', maxWidth: 440 }}><Box line={theme.gold} n={6} inner={{ padding: 28, alignItems: 'center' }}>
       <Px size={15} color={theme.gold} style={{ textAlign: 'center' }}>{bossOf(loot.boss).name} caiu!</Px><T style={{ textAlign: 'center', marginTop: 14 }}>Seus hábitos venceram a semana. Uma estátua foi para a prateleira e você ganhou {loot.coins} moedas e 100 de XP.</T>
       {it && <Box n={3} fill={theme.field} style={{ marginTop: 18, alignSelf: 'stretch' }} inner={{ padding: 16, alignItems: 'center' }}><T size={12} tone="muted">item raro</T><T size={17} bold tone="ink">{it.name}</T><T size={13} tone="muted" style={{ textAlign: 'center' }}>{it.note}</T></Box>}
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 22, flexWrap: 'wrap', justifyContent: 'center' }}>{it && <Btn kind="gold" label="colocar no quarto" onPress={() => { patch(s => equip(s, it.key)); setLoot(null); }} />}<Btn kind={it ? 'ghost' : 'primary'} label={it ? 'guardar' : 'continuar'} onPress={() => setLoot(null)} /></View>
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 22, flexWrap: 'wrap', justifyContent: 'center' }}>{it && <Btn kind="gold" label="colocar em casa" onPress={() => { patch(s => equip(s, it.key)); setLoot(null); }} />}<Btn kind={it ? 'ghost' : 'primary'} label={it ? 'guardar' : 'continuar'} onPress={() => setLoot(null)} /></View>
     </Box></Rise></View>}
   </>;
 }

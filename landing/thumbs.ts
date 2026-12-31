@@ -17,14 +17,16 @@ function item(key: string, slot: string): [THREE.Object3D, number] {
   if (slot === 'hat') return [headgear(key)!, 0.5]; if (slot === 'face') return [faceGear(key)!, 0.45]; if (slot === 'back') return [backGear(key)!.obj, 2.7]; return [hero('security', key), 0.4];
 }
 /** `frame`: [x, y, altura] recorta um pedaço em vez de enquadrar tudo */
+/** peças espalhadas pelo cômodo: a miniatura mostra só o pedaço mais bonito */
+const CROP: Record<string, [number, number, number, number]> = { env_vines: [2.55, 2.75, 2.1, -2.4], periph_stick: [0.76, 0.24, 0.62, 0.1], env_galaxy: [2.2, 2.85, 1.5, -1.9], tv_projector: [0, 1.4, 2.5, 0.2] };
 const FULL: [number, number, number] = [0, 0.98, 2.06];
-function shot(o: THREE.Object3D, yaw: number, rim: number, frame?: [number, number, number]) {
+function shot(o: THREE.Object3D, yaw: number, rim: number, frame?: [x: number, y: number, h: number, z?: number]) {
   const s = new THREE.Scene(); s.environment = env; s.environmentIntensity = 0.4; const k = new THREE.DirectionalLight(0xfff0da, 2.6); k.position.set(2, 4, 4); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.normalBias = 0.02; for (const d of ['left', 'bottom'] as const) k.shadow.camera[d] = -2; for (const d of ['right', 'top'] as const) k.shadow.camera[d] = 2; const b = new THREE.DirectionalLight(rim, 2.4); b.position.set(-4, 2, -3); s.add(k, b, new THREE.HemisphereLight(0xaab4ff, 0x201a38, 0.9), o); o.updateMatrixWorld(true);
-  const bb = new THREE.Box3().setFromObject(o), c = frame ? new THREE.Vector3(frame[0], frame[1], 0) : bb.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(Math.sin(yaw), frame ? 0.06 : 0.42, Math.cos(yaw)).normalize(); const cam = new THREE.PerspectiveCamera(20, 1, 0.05, 80); cam.position.copy(c).addScaledVector(dir, frame ? 6 : 30); cam.lookAt(c); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  const bb = new THREE.Box3().setFromObject(o), c = frame ? new THREE.Vector3(frame[0], frame[1], frame[3] ?? 0) : bb.getCenter(new THREE.Vector3()), dir = new THREE.Vector3(Math.sin(yaw), frame ? 0.06 : 0.42, Math.cos(yaw)).normalize(); const cam = new THREE.PerspectiveCamera(20, 1, 0.05, 80); cam.position.copy(c).addScaledVector(dir, frame ? 6 : 30); cam.lookAt(c); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
   if (frame) cam.fov = 2 * Math.atan(frame[2] / 2 / 6) * 180 / Math.PI; else { let m = 0; for (let i = 0; i < 8; i++) { const v = new THREE.Vector3(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).project(cam); m = Math.max(m, Math.abs(v.x), Math.abs(v.y)); } cam.fov = 2 * Math.atan(Math.tan(10 * Math.PI / 180) * m * 1.04) * 180 / Math.PI; } cam.updateProjectionMatrix(); r.render(s, cam); return r.domElement.toDataURL('image/webp', 0.84);
 }
 (window as unknown as { shoot: () => Record<string, string> }).shoot = () => {
-  const out: Record<string, string> = {}; for (const i of ITEMS) { const [o, y] = item(i.key, i.slot); out[i.key] = shot(o, y, 0x7f7dff, i.slot === 'outfit' ? FULL : undefined); }
+  const out: Record<string, string> = {}; for (const i of ITEMS) { const [o, y] = item(i.key, i.slot); out[i.key] = shot(o, y, 0x7f7dff, i.slot === 'outfit' ? FULL : CROP[i.key]); }
   for (const b of BOSSES) { const g = buildBoss(b.kind as BossKind); g.update(0.9); out['boss_' + b.kind] = shot(g.obj, 0.3, g.color); }
   for (const c of CLASS_KEYS) out['class_' + c] = shot(hero(c, 'set_' + c, 'hat_' + c, { hair: c === 'data' ? 'long' : 'messy' }, 1, true), 0.4, 0x7f7dff, [-0.04, 1.08, 2.36]);
   const head = (b: Partial<Body>) => group(buildHead({ ...BODY, ...b }).obj); const put = (kind: string, list: readonly { key: string }[], b: (k: string) => Partial<Body>, yaw: number, f: [number, number, number]) => { for (const x of list) out[`${kind}_${x.key}`] = shot(head(b(x.key)), yaw, 0x7f7dff, f); };
